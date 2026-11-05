@@ -21,6 +21,8 @@
 
 **Reading guide:** [Start here](../README.md) · [Publication requirements](PUBLICATION_GUIDE.md) · [Evidence register and original screenshot checklist](EVIDENCE_REGISTER.md). Use actual approved environment screenshots where they establish live behavior, not generated illustrations.
 
+**Evidence correction (06-Nov-2026):** The actual GoldenGate Receiver statistics image `image(20261105-171713).png` reports **Transfer Protocol: WS**, while source Distribution statistics are separately shown in `image(20261105-171443).png`. Port 443 alone does not prove WSS/TLS end-to-end. Treat the observed transport as **WebSocket (WS in the Receiver UI)** and require network/PKI verification of TLS termination and certificate validation. Original screenshots are held in the current project files, but **not yet committed or approved for GitHub/Confluence publication**.
+
 ## Executive decision
 
 **The POC has demonstrated that an AWS EKS-based GoldenGate Microservices environment can be deployed through the reviewed GitHub Actions/Argo CD implementation and that one synthetic PostgreSQL → Microsoft SQL Server data-change sequence was replicated successfully.** The test captured one INSERT, one UPDATE and one DELETE at the source, with corresponding target states and GoldenGate Extract/Replicat table statistics of **1 / 1 / 1**, with zero reported discards/conflicts.
@@ -121,7 +123,7 @@ The manager's legacy Oracle 19c PROD/DR diagram remains a **reference for migrat
 - The six-phase MAIN execution was reported successful on **05-Nov-2026** (run **#92**). The exact corporate workflow URL/commit, phase-level logs and approver records still need to be attached to this documentation.
 - All four runtime descriptors were used for a DEV POC topology across the two named logical pipelines, with private images, Argo CD desired state and protected runtime persistence.
 - Bank CA trustpoint labels `ADCB_ROOTCA` and `ADCB_SUBCA01` were observed in all four GoldenGate Service Manager UIs in the earlier POC evidence.
-- The PostgreSQL→SQL Server path carried a controlled source-only INSERT, UPDATE, DELETE sequence through Extract `EPG001`, local trail `pa`, WSS Distribution/Receiver Path `DP_PG_MSSQL_001`, remote trail `ra` and Replicat `RMS001`.
+- The PostgreSQL→SQL Server path carried a controlled source-only INSERT, UPDATE, DELETE sequence through Extract `EPG001`, local trail `pa`, WebSocket Distribution/Receiver Path `DP_PG_MSSQL_001`, remote trail `ra` and Replicat `RMS001`.
 - The SQL Server target row was independently observed after INSERT and UPDATE, and both source and target reported **zero test rows after DELETE**.
 - The recorded Extract and Replicat statistics for the test showed **one of each DML type**, with zero reported discards/conflicts. Distribution reported **six total LCRs** and **three table-level DML LCRs**; six total LCRs must not be described as six business transactions.
 - Platform and monitor code supports active-runtime acceptance, lease/fenced state, scoped metrics publication and dedicated logging. Presence of these controls alone does not establish successful metric ingestion, alarms, recovery or CDC guarantees.
@@ -477,7 +479,7 @@ No names, signatures or operational dates are invented in this assessment.
 
 **Architecture result:** A declarative, multi-phase DevSecOps deployment model was implemented for four GoldenGate runtimes on a private EKS foundation, using GitHub Actions, Terraform application prerequisites, private Helm OCI/Argo CD, separate EFS state, managed secrets, shared telemetry and a passive process monitor.
 
-**Functional result:** PostgreSQL→SQL Server successfully replicated one synthetic INSERT, UPDATE and DELETE sequence via EPG001, WSS Distribution/Receiver, and RMS001. Both database row states matched at each checkpoint and GG statistics recorded one of each operation.
+**Functional result:** PostgreSQL→SQL Server successfully replicated one synthetic INSERT, UPDATE and DELETE sequence via EPG001, WebSocket Distribution/Receiver, and RMS001. Both database row states matched at each checkpoint and GG statistics recorded one of each operation.
 
 **Scope qualification:** The second Oracle→PostgreSQL runtime pair has not yet passed its data-plane test. Infrastructure acceptance is not a standalone CDC success certificate, and current log/metric/alert/recovery proofs are incomplete.
 
