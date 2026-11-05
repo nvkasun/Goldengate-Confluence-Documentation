@@ -432,14 +432,14 @@ No names, signatures or operational dates are invented in this assessment.
 
 **Evidence ref details**
 
-- ****EV-01**** — Manager `GoldenGate_EKS_POC_Extracted_Document.docx` §§4, 10–13; Original goals, explicit tests, rollback and deliverables
-- ****EV-02**** — Manager's three architecture image references; Existing Oracle19c baseline and proposed container/AWS target
-- ****EV-03**** — Manager's reference-code ZIP; Proposed example only; **not** the as-built implementation
-- ****EV-04**** — Implementation repo `nvkasun/implementation` `main` SHA `ca6e0b...`; Live source basis for Terraform/Helm/Actions/monitoring
-- ****EV-05**** — Corporate MAIN workflow #92, 05-Nov-2026; Reported six-phase top-level Deploy success; exact corporate SHA/logs pending
-- ****EV-06**** — Chapter [08 — CDC Validation](08-pg-to-mssql-replication.md); Synthetic PostgreSQL→MSSQL test description and observed results
-- ****EV-07**** — Chapter [09 — Operations](09-operations-troubleshooting-recovery.md); Source-backed safeguards, diagnostic and recovery gaps
-- ****EV-08**** — All remaining chapters 00–07; Architecture, source index, phase implementation/acceptance contracts
+- **EV-01** — Manager `GoldenGate_EKS_POC_Extracted_Document.docx` §§4, 10–13; Original goals, explicit tests, rollback and deliverables
+- **EV-02** — Manager's three architecture image references; Existing Oracle19c baseline and proposed container/AWS target
+- **EV-03** — Manager's reference-code ZIP; Proposed example only; **not** the as-built implementation
+- **EV-04** — Implementation repo `nvkasun/implementation` `main` SHA `ca6e0b...`; Live source basis for Terraform/Helm/Actions/monitoring
+- **EV-05** — Corporate MAIN workflow #92, 05-Nov-2026; Reported six-phase top-level Deploy success; exact corporate SHA/logs pending
+- **EV-06** — Chapter [08 — CDC Validation](08-pg-to-mssql-replication.md); Synthetic PostgreSQL→MSSQL test description and observed results
+- **EV-07** — Chapter [09 — Operations](09-operations-troubleshooting-recovery.md); Source-backed safeguards, diagnostic and recovery gaps
+- **EV-08** — All remaining chapters 00–07; Architecture, source index, phase implementation/acceptance contracts
 
 
 ### 13.2 Original evidence attachments still required
