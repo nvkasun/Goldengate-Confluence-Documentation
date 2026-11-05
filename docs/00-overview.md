@@ -37,6 +37,8 @@
 
 **Reading guide:** [Start here](../README.md) · [Evidence and original screenshots](EVIDENCE_REGISTER.md) · [Publication standard](PUBLICATION_GUIDE.md). Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
 
+**CDC transport evidence clarification (06-Nov-2026):** The genuine receiver screenshot `image(20261105-171713).png` labels **Transfer Protocol: WS** and shows a port-443 endpoint. It supports WebSocket traffic and target trail writes; it does **not by itself establish WSS/TLS end-to-end or certificate validation**. Verify GoldenGate Distribution path security, ALB termination and the receiver endpoint separately before making a TLS compliance claim.
+
 ## 1. Executive summary
 
 The Oracle GoldenGate on Amazon Elastic Kubernetes Service (EKS) POC evaluates a modern, cloud-native operating model for GoldenGate without changing the existing production GoldenGate 19c Classic estate. It establishes a repeatable pattern for onboarding GoldenGate runtime deployments through a privately networked EKS platform, approved private container registries, persistent storage, declarative configuration, automated reconciliation, managed secrets, observability and rigorous deployment gates.
@@ -57,7 +59,7 @@ These findings establish a **successful functional deployment and CDC demonstrat
 | Persistent GoldenGate state | EFS-mounted `/u02` with explicit protective policies; `/u03` ephemeral where configured | **Implemented:** persistence safeguards; **pending:** formal restart/reschedule/restore test |
 | Private artifact delivery | Oracle image import/sync and approved Engineering private ECR; charts published as OCI artifacts | **Implemented:** workflow/chart architecture; image provenance and scan evidence to attach |
 | Secrets and CA trust | IAM/IRSA, AWS Secrets Manager → Secrets Store CSI, TLS, Phase 5B CA trustpoint registration | **Validated:** both ADCB CA certificates shown on all four runtime UIs |
-| Functional data replication | PostgreSQL Extract → encrypted trail → Distribution/Receiver over WSS → SQL Server Replicat | **Validated:** INSERT/UPDATE/DELETE propagated and independently confirmed |
+| Functional data replication | PostgreSQL Extract → local trail → Distribution/Receiver over WebSocket (WS shown in receiver UI) → SQL Server Replicat | **Validated:** INSERT/UPDATE/DELETE propagated and independently confirmed |
 | Runtime observability | Passive monitor + DynamoDB state; Fluent Bit and CloudWatch layers | **Validated:** monitor discovers active processes; **pending:** complete alerting/metric-delivery acceptance |
 | Operational assurance | Health/ownership gates, read-only discovery, structured acceptance and incident runbooks | **Partly implemented:** formal backup/rollback/failover/load tests pending |
 
@@ -194,7 +196,7 @@ GoldenGate Extract EPG001 (source runtime)
     │ encrypted local trail: pa  [/u02 / EFS]
     ▼
 Distribution Path DP_PG_MSSQL_001
-    │ authenticated WSS over approved private ingress
+    │ WebSocket through the approved private ingress (receiver reports WS; TLS not independently attested by this screenshot)
     ▼
 SQL Server GoldenGate Receiver Path DP_PG_MSSQL_001
     │ remote trail: ra  [/u02 / EFS]
@@ -316,7 +318,7 @@ The data-plane results were corroborated by **GoldenGate-native process statisti
 | --- | --- | --- |
 | PostgreSQL Extract `EPG001` | RUNNING; 1 INSERT, 1 UPDATE, 1 DELETE; 0 discards | GoldenGate Extract statistics screen |
 | Distribution Path `DP_PG_MSSQL_001` | RUNNING; 3 table-level DML LCRs sent; 6 total LCRs sent; no filtered LCRs | Distribution statistics; **6 LCRs ≠ six user transactions** |
-| SQL Server Receiver Path | RUNNING; WSS transport, nonzero bytes/messages and remote-trail file writes | Receiver Network Statistics |
+| SQL Server Receiver Path | RUNNING; WebSocket transport, nonzero bytes/messages and remote-trail file writes | Receiver Network Statistics |
 | SQL Server Replicat `RMS001` | RUNNING; 1 INSERT, 1 UPDATE, 1 DELETE; zero discards/conflicts/ignores | Replicat statistics |
 | Custom monitor | Source Extract + Distribution and target Replicat shown RUNNING; deployments UP/Fresh | Monitor fleet screenshot |
 
@@ -361,7 +363,7 @@ There are three distinct trust relationships, each with its own acceptance evide
 | Boundary | Current implementation / observation | Remaining verification |
 | --- | --- | --- |
 | Operator HTTPS / ingress | Internal ALB, ACM-backed private HTTPS ingress, bank-provided certificate material for runtime access | Confirm approved DNS, ingress hostnames, live certificate chain, policy and TLS settings |
-| GoldenGate-to-GoldenGate administration / transport | Phase 5B registered `ADCB_ROOTCA` and `ADCB_SUBCA01` in four Service Manager truststores; the validated CDC path used WSS | Record effective endpoint validation and certificate rotation rehearsal |
+| GoldenGate-to-GoldenGate administration / transport | Phase 5B registered `ADCB_ROOTCA` and `ADCB_SUBCA01` in four Service Manager truststores; the validated CDC path used WebSocket | Record effective endpoint validation and certificate rotation rehearsal |
 | GoldenGate-to-RDS PostgreSQL | Pinned region-specific RDS CA bundle mounted read-only by the chart; `sslmode=verify-full` is documented as the supported strict operator alias setting in the implementation README | Verify **each actual POC production-like credential alias** is configured for hostname and certificate validation; a mounted bundle alone does not prove the existing source alias uses strict verification |
 
 The initial functional POC PostgreSQL credential configuration was known to allow encrypted connectivity without strict server-certificate validation. Avoid upgrading that original test into a claim of fully enforced DB-level `verify-full` unless the alias settings and successful strict connection test are independently captured. Database-TLS hardening is separate from GoldenGate CA trustpoint registration.
@@ -493,7 +495,7 @@ This is the **parent page**. Technical page owners should maintain the following
 | --- | --- | --- | --- |
 | A | Current GoldenGate 19c Classic PROD/DR reference | §2 | Reference-only attribution; no implied migration |
 | B | Detailed as-built multi-account EKS architecture | §3 | All arrows/resources grounded in code and live scope; no utility or Fluent Bit sidecars |
-| C | Verified PostgreSQL→SQL Server CDC pipeline | §4.3 | Real process names, source/target tables, trails and WSS |
+| C | Verified PostgreSQL→SQL Server CDC pipeline | §4.3 | Real process names, source/target tables, trails and WebSocket |
 | D | Oracle image → Engineering ECR → Helm OCI → Argo CD → EKS | §4.1 | Exact registry/build responsibilities and digest controls |
 | E | Security/observability trust and telemetry paths | §4.4 | Distinguish Fluent Bit, CloudWatch Observability and monitor |
 | F | MAIN six-phase DAG / approval and validation | §5 | Match actual conditional workflow and control gates |
