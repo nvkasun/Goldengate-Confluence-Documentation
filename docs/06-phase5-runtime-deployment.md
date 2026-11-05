@@ -3,24 +3,27 @@
 > **Oracle GoldenGate on AWS EKS — implementation guide and architecture reference**  
 > How runtime descriptors become safely managed GoldenGate StatefulSets, with private ECR/Helm OCI delivery, ApplicationSet reconciliation, EFS-backed state, AWS Secrets Manager CSI integration, registered-deployment identity resolution, and idempotent enterprise CA trust registration.
 
-| Document control | Value |
-| --- | --- |
-| Document ID | GG-EKS-POC-PH5-001 |
-| Version / baseline | **1.0 — 05 November 2026** |
-| Documentation status | **Engineering implementation draft — architecture, cloud platform, GoldenGate DBA and security sign-off pending** |
-| Environment | DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`, namespace `goldengate-dev` |
-| GoldenGate runtime version | `23.26.3.0.6` in reviewed runtime descriptors; Oracle GoldenGate for PostgreSQL, SQL Server and Oracle |
-| Code baseline | [`nvkasun/implementation`](https://github.com/nvkasun/implementation), reviewed `main` commit `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` |
-| Corporate deployment reference | Successful MAIN six-phase run **#92**, 05-Nov-2026, user-provided evidence; exact corporate source SHA and job logs require attachment |
-| Manager references | `GoldenGate_EKS_POC_Extracted_Document.docx`; existing 19c PROD/DR, conceptual GoldenGate pod and AWS multi-account architecture diagrams |
-| Parent / preceding chapters | [00 — Solution Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md) · [05 — Phase 4](05-phase4-platform-observability.md) |
-| Document classification / accountable reviewers | **[TO CONFIRM — bank-approved Confluence classification, DBA, cloud/platform, PKI/security and application owner]** |
+**Document details**
+
+- **Document ID** — GG-EKS-POC-PH5-001
+- **Version / baseline** — **1.0 — 05 November 2026**
+- **Documentation status** — **Engineering implementation draft — architecture, cloud platform, GoldenGate DBA and security sign-off pending**
+- **Environment** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`, namespace `goldengate-dev`
+- **GoldenGate runtime version** — `23.26.3.0.6` in reviewed runtime descriptors; Oracle GoldenGate for PostgreSQL, SQL Server and Oracle
+- **Code baseline** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), reviewed `main` commit `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Corporate deployment reference** — Successful MAIN six-phase run **#92**, 05-Nov-2026, user-provided evidence; exact corporate source SHA and job logs require attachment
+- **Manager references** — `GoldenGate_EKS_POC_Extracted_Document.docx`; existing 19c PROD/DR, conceptual GoldenGate pod and AWS multi-account architecture diagrams
+- **Parent / preceding chapters** — [00 — Solution Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md) · [05 — Phase 4](05-phase4-platform-observability.md)
+- **Document classification / accountable reviewers** — **[TO CONFIRM — bank-approved Confluence classification, DBA, cloud/platform, PKI/security and application owner]**
+
 
 > **Source-of-truth and scope:** This page documents the **implemented** runtime deployment model, not an imagined GoldenGate installation. The manager's drawing with utility, logging and alerting sidecars was a reference proposal; the current POC uses **one vendor GoldenGate main container per pod plus one preparation init container**, separate platform Fluent Bit, a separate monitor, and **operator-managed** Extract/Replicat processes. Successful runtime deployment is not itself evidence that a database transaction was replicated.
 
+**Reading guide:** [Start here](../README.md) · [Publication and real screenshot requirements](PUBLICATION_GUIDE.md) · [Original evidence register](EVIDENCE_REGISTER.md). Explanatory SVG diagrams are not substitutes for live evidence.
+
 ## Quick navigation
 
-[Purpose and prerequisites](#1-purpose-prerequisites-and-architecture-boundaries) · [Terminology](#2-terminology-for-new-engineers) · [Lifecycle](#3-four-job-phase-5-runtime-lifecycle) · [Inventory](#4-deployed-goldengate-runtime-inventory) · [Artifact delivery](#5-runtime-image-and-helm-oci-delivery) · [StatefulSet anatomy](#6-statefulset-and-service-architecture) · [Storage](#7-efs-pvc-and-goldengate-state-protection) · [Secrets](#8-secrets-store-csi-and-administrative-identity) · [Registered name](#9-persistent-service-manager-registration-and-nginx-routing) · [CA trust](#10-enterprise-ca-trustpoint-registration) · [ApplicationSet](#11-argocd-applicationset-and-safe-runtime-presence) · [Strict acceptance](#12-runtime-acceptance-and-evidence) · [Runbooks](#13-operational-checks-and-troubleshooting) · [Traceability](#14-manager-requirements-traceability) · [Risks](#15-known-limitations-and-production-readiness) · [References](#16-implementation-references-and-change-history)
+[Purpose and prerequisites](#1-purpose-prerequisites-and-architecture-boundaries) · [Terminology](#2-terminology-for-new-engineers) · [Lifecycle](#3-four-job-phase-5-runtime-lifecycle) · [Inventory](#4-deployed-goldengate-runtime-inventory) · [Artifact delivery](#5-runtime-image-and-helm-oci-delivery) · [StatefulSet anatomy](#6-statefulset-and-service-architecture) · [Storage](#7-efs-pvc-and-goldengate-state-protection) · [Secrets](#8-secrets-store-csi-and-administrative-identity) · [Registered name](#9-persistent-service-manager-registration-and-nginx-routing) · [CA trust](#10-enterprise-ca-trustpoint-registration) · [ApplicationSet](#11-argo-cd-applicationset-and-runtime-presence) · [Strict acceptance](#12-strict-runtime-acceptance--phase-5d) · [Runbooks](#13-operational-checks-and-troubleshooting) · [Traceability](#14-manager-poc-requirements-traceability) · [Risks](#15-known-limitations-and-production-readiness) · [References](#16-implementation-references-and-change-history)
 
 ---
 
@@ -60,24 +63,25 @@ The manager's POC success criteria require a repeatable container deployment, se
 
 ## 2. Terminology for new engineers
 
-| Term | Meaning in plain language | Our implementation example |
-| --- | --- | --- |
-| **Canonical** | The single authoritative definition of a setting or runtime identity | Folder name identifies a runtime; `environment.yaml` defines shared values |
-| **`singleRuntime`** | One isolated GoldenGate runtime per Kubernetes StatefulSet/Helm release | Each `gg-...` descriptor produces one deployment |
-| **StatefulSet** | Kubernetes controller intended for workloads with a stable pod identity and persistent state | GoldenGate pod `<runtime>-0` |
-| **Init container** | Container that completes preparation before the main application starts | `prepare-u02-permissions` |
-| **PersistentVolumeClaim (PVC)** | Kubernetes claim that binds a stable volume to a pod | `<runtime>-u02` |
-| **EFS CSI** | Driver that dynamically mounts AWS EFS into Kubernetes | EFS access point, StorageClass and PVC mount at `/u02` |
-| **`Retain`** | Storage reclaim behavior that prevents automatic underlying PV deletion after claim release | Per-runtime EFS StorageClass reclaim policy |
-| **Secrets Store CSI** | Driver/provider that mounts approved external secrets into a pod | AWS admin and certificate objects |
-| **Helm OCI chart** | A versioned Kubernetes application package stored in a registry | `oci://<approved-ecr>/helm/goldengate` |
-| **ApplicationSet** | Argo CD controller resource that generates and manages an Application | One per GoldenGate runtime |
-| **Reconciliation** | Apply the current version-controlled Kubernetes desired state | Refresh a runtime ApplicationSet/child Application |
-| **Service Manager** | GoldenGate management service that holds registered application deployments | Local REST discovery of the real registered deployment name |
-| **Trail** | GoldenGate stream file with captured/received change records | Source `pa`, target `ra` in the verified CDC pipeline |
-| **Trustpoint** | Trusted CA certificate registered in GoldenGate's certificate store | `ADCB_SUBCA01`, `ADCB_ROOTCA` |
-| **`AWSCURRENT`** | Current-version marker in Secrets Manager | Metadata verified in Phase 4G; not a proof the secret is valid for login |
-| **Strict acceptance** | Independent read-only verification that live resources fully match required state | Phase 5D `HEALTHY`/ `BROKEN` classifier |
+**Term reference**
+
+- ****Canonical**** — The single authoritative definition of a setting or runtime identity; Folder name identifies a runtime; `environment.yaml` defines shared values
+- ****`singleRuntime`**** — One isolated GoldenGate runtime per Kubernetes StatefulSet/Helm release; Each `gg-...` descriptor produces one deployment
+- ****StatefulSet**** — Kubernetes controller intended for workloads with a stable pod identity and persistent state; GoldenGate pod `<runtime>-0`
+- ****Init container**** — Container that completes preparation before the main application starts; `prepare-u02-permissions`
+- ****PersistentVolumeClaim (PVC)**** — Kubernetes claim that binds a stable volume to a pod; `<runtime>-u02`
+- ****EFS CSI**** — Driver that dynamically mounts AWS EFS into Kubernetes; EFS access point, StorageClass and PVC mount at `/u02`
+- ****`Retain`**** — Storage reclaim behavior that prevents automatic underlying PV deletion after claim release; Per-runtime EFS StorageClass reclaim policy
+- ****Secrets Store CSI**** — Driver/provider that mounts approved external secrets into a pod; AWS admin and certificate objects
+- ****Helm OCI chart**** — A versioned Kubernetes application package stored in a registry; `oci://<approved-ecr>/helm/goldengate`
+- ****ApplicationSet**** — Argo CD controller resource that generates and manages an Application; One per GoldenGate runtime
+- ****Reconciliation**** — Apply the current version-controlled Kubernetes desired state; Refresh a runtime ApplicationSet/child Application
+- ****Service Manager**** — GoldenGate management service that holds registered application deployments; Local REST discovery of the real registered deployment name
+- ****Trail**** — GoldenGate stream file with captured/received change records; Source `pa`, target `ra` in the verified CDC pipeline
+- ****Trustpoint**** — Trusted CA certificate registered in GoldenGate's certificate store; `ADCB_SUBCA01`, `ADCB_ROOTCA`
+- ****`AWSCURRENT`**** — Current-version marker in Secrets Manager; Metadata verified in Phase 4G; not a proof the secret is valid for login
+- ****Strict acceptance**** — Independent read-only verification that live resources fully match required state; Phase 5D `HEALTHY`/ `BROKEN` classifier
+
 
 **Key distinction:** A **runtime ID** in Git/Kubernetes is not necessarily the same as the **registered GoldenGate deployment name** retained in the Service Manager database. The runtime startup hooks determine the real registered name without renaming existing GoldenGate state.
 
@@ -663,26 +667,27 @@ All images are stored under `docs/assets/diagrams/` and embedded as SVG directly
 
 ### 16.2 Source-to-feature implementation index
 
-| Source | Role |
-| --- | --- |
-| `.github/workflows/50-phase-goldengate-runtimes.yaml` | Internal Phase 5A–5D orchestrator and exact downstream results |
-| `automation/phases/phase5/phase5_runtime.py` | Deployment, live input/ECR/EFS resolution, render validation, package integrity, chart publication, Argo CD reconciliation, removal and summary |
-| `automation/phases/phase5/runtime_state.py` | Read-only runtime ownership, ApplicationSet/Application/storage footprint preflight |
-| `automation/phases/phase5/runtime_acceptance.py` | Read-only strict active-runtime acceptance, including pod mounts/identity/StorageClass/CSI and parent/child ownership |
-| `automation/phases/phase5/ca_trust.py` | CSI-mounted enterprise CA chain validation and REST trustpoint reconciliation |
-| `automation/phases/phase5/tests/` | Unit tests for runtime deployment, ownership, acceptance and CA handling |
-| `helm/goldengate/Chart.yaml`, `values.yaml` | Helm chart metadata and library defaults |
-| `helm/goldengate/templates/runtime-statefulset.yaml` | Pod init/main containers, mounts, probes and identity runtime |
-| `helm/goldengate/templates/runtime-pvc.yaml`, `efs-storageclass.yaml` | PVC anti-prune, EFS CSI access point provisioning and Retain |
-| `helm/goldengate/templates/runtime-secretproviderclass.yaml` | Admin/certificate AWS Secrets Store CSI projection |
-| `helm/goldengate/templates/runtime-service.yaml`, `runtime-headless-service.yaml`, `runtime-ingress.yaml` | Runtime network/access contracts |
-| `helm/goldengate/templates/runtime-identity-configmap.yaml` | Identity resolver/hooks packed into Kubernetes ConfigMap |
-| `helm/goldengate/files/goldengate-identity/` | Service Manager registered-name resolver and setup/startup scripts |
-| `helm/goldengate/templates/runtime-database-trust-configmap.yaml` and `files/database-trust/` | Pinned PostgreSQL RDS database CA trust material |
-| `envs/dev/pipelines/` | Four actual enabled runtime descriptors |
-| `envs/dev/efs.tf`, `goldengate_inventory.tf` | Terraform-managed EFS inventory/ownership safety |
-| `helm/goldengate-platform/templates/runtime-serviceaccounts.yaml` | Shared protected `gg-runtime-sa` identity |
-| `.github/workflows/91-ops-ecr-image-sync.yaml` | Approved vendor image import/sync before runtime deployment |
+**Source reference**
+
+- **`.github/workflows/50-phase-goldengate-runtimes.yaml`** — Internal Phase 5A–5D orchestrator and exact downstream results
+- **`automation/phases/phase5/phase5_runtime.py`** — Deployment, live input/ECR/EFS resolution, render validation, package integrity, chart publication, Argo CD reconciliation, removal and summary
+- **`automation/phases/phase5/runtime_state.py`** — Read-only runtime ownership, ApplicationSet/Application/storage footprint preflight
+- **`automation/phases/phase5/runtime_acceptance.py`** — Read-only strict active-runtime acceptance, including pod mounts/identity/StorageClass/CSI and parent/child ownership
+- **`automation/phases/phase5/ca_trust.py`** — CSI-mounted enterprise CA chain validation and REST trustpoint reconciliation
+- **`automation/phases/phase5/tests/`** — Unit tests for runtime deployment, ownership, acceptance and CA handling
+- **`helm/goldengate/Chart.yaml`, `values.yaml`** — Helm chart metadata and library defaults
+- **`helm/goldengate/templates/runtime-statefulset.yaml`** — Pod init/main containers, mounts, probes and identity runtime
+- **`helm/goldengate/templates/runtime-pvc.yaml`, `efs-storageclass.yaml`** — PVC anti-prune, EFS CSI access point provisioning and Retain
+- **`helm/goldengate/templates/runtime-secretproviderclass.yaml`** — Admin/certificate AWS Secrets Store CSI projection
+- **`helm/goldengate/templates/runtime-service.yaml`, `runtime-headless-service.yaml`, `runtime-ingress.yaml`** — Runtime network/access contracts
+- **`helm/goldengate/templates/runtime-identity-configmap.yaml`** — Identity resolver/hooks packed into Kubernetes ConfigMap
+- **`helm/goldengate/files/goldengate-identity/`** — Service Manager registered-name resolver and setup/startup scripts
+- **`helm/goldengate/templates/runtime-database-trust-configmap.yaml` and `files/database-trust/`** — Pinned PostgreSQL RDS database CA trust material
+- **`envs/dev/pipelines/`** — Four actual enabled runtime descriptors
+- **`envs/dev/efs.tf`, `goldengate_inventory.tf`** — Terraform-managed EFS inventory/ownership safety
+- **`helm/goldengate-platform/templates/runtime-serviceaccounts.yaml`** — Shared protected `gg-runtime-sa` identity
+- **`.github/workflows/91-ops-ecr-image-sync.yaml`** — Approved vendor image import/sync before runtime deployment
+
 
 ### 16.3 Related documentation
 
@@ -692,10 +697,10 @@ All images are stored under `docs/assets/diagrams/` and embedded as SVG directly
 - [03 — Phase 2 AWS Infrastructure & Prerequisites](03-phase2-aws-prerequisites.md)
 - [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md)
 - [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md)
-- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) *(planned)*
-- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) *(planned)*
-- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) *(planned)*
-- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) *(planned)*
+- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) 
+- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) 
+- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 **[CONFLUENCE PAGE LINK PLACEHOLDER]** Replace uncreated child Markdown references with approved internal Confluence links after publication.
 
@@ -710,3 +715,6 @@ All images are stored under `docs/assets/diagrams/` and embedded as SVG directly
 ---
 
 *This is a version-controlled description of the reviewed DEV POC, not a runbook authorizing destructive production operations. Update this page whenever GoldenGate images, registered-name logic, chart templates, storage/CSI identity, trustpoint workflow or acceptance evidence changes.*
+
+
+*Publication QA (06-Nov-2026): Reframed selected reference tables as concise lists, added a reader path and checked navigation and evidence boundaries. Final browser/Confluence diagram inspection and bank sign-off remain pending.*
