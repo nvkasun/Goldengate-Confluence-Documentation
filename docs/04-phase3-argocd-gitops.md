@@ -24,17 +24,17 @@
 
 **Term reference**
 
-- ****GitOps**** — Managing a system's desired configuration through version-controlled declarations, then reconciling the running state to match; Argo CD consumes approved Helm/application configuration managed by our deployment workflows
-- ****Desired state**** — The configuration we intend to run, as expressed in versioned files; Argo CD replicas, image tags, repository entries and internal ingress settings
-- ****Reconciliation**** — Detecting and applying changes needed to bring a system closer to its desired state; `helm upgrade --install` reconciles the Argo CD release on each approved Deploy
-- ****Canonical**** — Single authoritative place to define a configuration value, rather than manually duplicating it; `envs/dev/environment.yaml` supplies region, ECR, EKS and shared identity
-- ****Helm chart**** — Versioned package of Kubernetes resource templates and settings; `helm/argocd` bundles the upstream Argo CD chart and enterprise extensions
-- ****Helm OCI artifact**** — Helm chart packaged and stored using a container-registry standard; `oci://<approved-ecr>/helm/argocd`
-- ****IRSA**** — IAM Roles for Service Accounts; lets a Kubernetes workload obtain limited AWS permissions; `argocd-ecr-token-sync` obtains ECR authorization without static access keys
-- ****Ingress**** — Kubernetes object defining how incoming HTTPS traffic routes to a service; `argocd-server-ingress` joins the private ALB group
-- ****ApplicationSet**** — Argo CD resource that generates one or more Applications from a template; Used later for runtime/application lifecycle; **not created by Phase 3**
-- ****Ownership preflight**** — Read-only check that existing cluster resources belong to our expected Helm release; `ABSENT`, `OWNED`, or `BROKEN`
-- ****Acceptance check**** — Independent validation after reconciliation to confirm exact required resource health and configuration; Phase 3D requires `HEALTHY`
+- **GitOps** — Managing a system's desired configuration through version-controlled declarations, then reconciling the running state to match; Argo CD consumes approved Helm/application configuration managed by our deployment workflows
+- **Desired state** — The configuration we intend to run, as expressed in versioned files; Argo CD replicas, image tags, repository entries and internal ingress settings
+- **Reconciliation** — Detecting and applying changes needed to bring a system closer to its desired state; `helm upgrade --install` reconciles the Argo CD release on each approved Deploy
+- **Canonical** — Single authoritative place to define a configuration value, rather than manually duplicating it; `envs/dev/environment.yaml` supplies region, ECR, EKS and shared identity
+- **Helm chart** — Versioned package of Kubernetes resource templates and settings; `helm/argocd` bundles the upstream Argo CD chart and enterprise extensions
+- **Helm OCI artifact** — Helm chart packaged and stored using a container-registry standard; `oci://<approved-ecr>/helm/argocd`
+- **IRSA** — IAM Roles for Service Accounts; lets a Kubernetes workload obtain limited AWS permissions; `argocd-ecr-token-sync` obtains ECR authorization without static access keys
+- **Ingress** — Kubernetes object defining how incoming HTTPS traffic routes to a service; `argocd-server-ingress` joins the private ALB group
+- **ApplicationSet** — Argo CD resource that generates one or more Applications from a template; Used later for runtime/application lifecycle; **not created by Phase 3**
+- **Ownership preflight** — Read-only check that existing cluster resources belong to our expected Helm release; `ABSENT`, `OWNED`, or `BROKEN`
+- **Acceptance check** — Independent validation after reconciliation to confirm exact required resource health and configuration; Phase 3D requires `HEALTHY`
 
 
 ---
@@ -539,11 +539,12 @@ The manager's illustrative diagram contains runtime utility/Fluent Bit sidecars,
 
 ### 16.1 Diagram files
 
-| Figure | Asset | Purpose |
-| --- | --- | --- |
-| 1 | [`diagram-p-phase3-control-flow.svg`](assets/diagrams/diagram-p-phase3-control-flow.svg) | Ownership, approval, reconciliation and strict acceptance |
-| 2 | [`diagram-q-phase3-oci-private-ecr.svg`](assets/diagrams/diagram-q-phase3-oci-private-ecr.svg) | Private ECR chart publication and in-cluster token refresh |
-| 3 | [`diagram-r-phase3-alb-and-drift.svg`](assets/diagrams/diagram-r-phase3-alb-and-drift.svg) | Argo CD resident internal ALB ingress and post-reconcile health |
+**Figure details**
+
+- **1** — [`diagram-p-phase3-control-flow.svg`](assets/diagrams/diagram-p-phase3-control-flow.svg); Ownership, approval, reconciliation and strict acceptance
+- **2** — [`diagram-q-phase3-oci-private-ecr.svg`](assets/diagrams/diagram-q-phase3-oci-private-ecr.svg); Private ECR chart publication and in-cluster token refresh
+- **3** — [`diagram-r-phase3-alb-and-drift.svg`](assets/diagrams/diagram-r-phase3-alb-and-drift.svg); Argo CD resident internal ALB ingress and post-reconcile health
+
 
 All diagrams follow the documentation set's white/navy/teal visual theme and are embedded as **complete native SVG illustrations**. The three files were rebuilt in revision 1.1 after an SVG-generation defect escaped portions of the diagram markup into a footer text field. Diagram content now includes its intended panels, connectors and labels as native SVG elements. Export to approved Confluence formats as needed.
 
