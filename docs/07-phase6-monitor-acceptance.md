@@ -3,20 +3,23 @@
 > **Oracle GoldenGate on AWS EKS — Microsoft Learn–style implementation and operations reference**  
 > Deploy the shared passive monitor, understand its state and process-discovery contracts, safely control optional CloudWatch publishing, and verify the six-job end-to-end deployment acceptance chain.
 
-| Document control | Value |
-| --- | --- |
-| Document ID | GG-EKS-POC-PH6-001 |
-| Version / baseline | **1.0 — 06 November 2026** |
-| Status | **Engineering draft — corporate log/evidence review and cloud/DBA/security acceptance pending** |
-| Environment | DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev` |
-| Runtime namespaces | `goldengate-dev`, `goldengate-monitoring`, `argocd` |
-| Code reviewed | [`nvkasun/implementation`](https://github.com/nvkasun/implementation), `main` at `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` |
-| Reference baseline | Manager's GoldenGate EKS POC document and proposed architecture diagrams, compared with the actual monitor/workflow/Helm/DynamoDB source |
-| Known integration proof | Corporate MAIN workflow **#92** on 05-Nov-2026 completed its six top-level phases; precise Phase 6A–6F logs and live monitoring screenshots to attach |
-| Related pages | [00 — Overview](00-overview.md) · [01 — Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md) · [05 — Phase 4](05-phase4-platform-observability.md) · [06 — Phase 5](06-phase5-runtime-deployment.md) |
-| Owner, classification and approval | **[TO CONFIRM — bank-approved classification, DevSecOps owner, GoldenGate DBA, monitoring/on-call and security reviewers]** |
+**Document details**
+
+- **Document ID** — GG-EKS-POC-PH6-001
+- **Version / baseline** — **1.0 — 06 November 2026**
+- **Status** — **Engineering draft — corporate log/evidence review and cloud/DBA/security acceptance pending**
+- **Environment** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`
+- **Runtime namespaces** — `goldengate-dev`, `goldengate-monitoring`, `argocd`
+- **Code reviewed** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), `main` at `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Reference baseline** — Manager's GoldenGate EKS POC document and proposed architecture diagrams, compared with the actual monitor/workflow/Helm/DynamoDB source
+- **Known integration proof** — Corporate MAIN workflow **#92** on 05-Nov-2026 completed its six top-level phases; precise Phase 6A–6F logs and live monitoring screenshots to attach
+- **Related pages** — [00 — Overview](00-overview.md) · [01 — Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md) · [05 — Phase 4](05-phase4-platform-observability.md) · [06 — Phase 5](06-phase5-runtime-deployment.md)
+- **Owner, classification and approval** — **[TO CONFIRM — bank-approved classification, DevSecOps owner, GoldenGate DBA, monitoring/on-call and security reviewers]**
+
 
 **Read first:** A successful **Phase 6 deployment acceptance** means that the configured platform and shared monitor can observe all enabled runtime deployments, that those deployments are current and healthy, and that any *discovered* GoldenGate processes pass generic safety checks. **It does not require the DBA to have configured an Extract or Replicat yet** and is **not** a substitute for synthetic INSERT/UPDATE/DELETE proof. The manager's proposed active alerter, automatic process recovery, and Kafka/DAA path are not assumed implemented just because a monitor dashboard exists.
+
+**Reading guide:** [Start here](../README.md) · [Publication and real screenshot requirements](PUBLICATION_GUIDE.md) · [Original evidence register](EVIDENCE_REGISTER.md). Explanatory SVG diagrams are not substitutes for live evidence.
 
 ## Quick navigation
 
@@ -53,24 +56,25 @@ Phase 6 adds a shared, **passive** monitoring service that discovers GoldenGate 
 
 ## 2. Terminology and operating model
 
-| Term | Plain-English meaning | Application here |
-| --- | --- | --- |
-| **Canonical** | One authoritative source of a setting or runtime identity | Active runtime list generated from `envs/dev/pipelines/` descriptor files |
-| **Passive monitor** | Observes/report health without changing the observed workload | Collector reads GoldenGate REST and writes monitor state, never controls replication |
-| **Leader / lease** | Temporary exclusive right for a monitor worker to update a deployment's state | DynamoDB `LEASE` item per deployment |
-| **Fencing** | Guard preventing a previously valid leader from writing after losing ownership | Conditional DynamoDB state writes tied to current lease |
-| **DynamoDB partition key** | First component of a stored item's identity | `pipeline` attribute uses the **runtime deployment ID** |
-| **Sort key / record type** | Second component identifying CONFIG, LEASE or a state record | `recordType=CONFIG`, `LEASE`, `STATE#_deployment`, or `STATE#<process>` |
-| **Stale** | Monitoring data too old to trust as a current observation | `staleAfterSeconds: 120` in DEV |
-| **PMS** | GoldenGate Performance Metrics Service data | Bounded `/services/v2/mpoints/processes` inventory and details |
-| **Critical service** | GoldenGate service whose reachability matters to runtime health | `adminsrvr`, `distsrvr`, `recvsrvr` |
-| **Liveness `/healthz`** | Verifies HTTP process is alive | Does **not** query DynamoDB |
-| **Readiness `/readyz`** | Verifies collector readiness and bounded DynamoDB `DescribeTable` | Required for pod readiness and Phase 6D |
-| **Discovery `EMPTY`** | No actual Extract/Replicat has yet been configured | Accepted in automated deployment-health gate |
-| **Discovery `OK`** | Valid process inventory retrieved | Each reported row checked for stale/ABENDED/malformed state |
-| **CloudWatch kill switch** | Hard global publication control | `CLOUDWATCH_PUBLISH_ENABLED` must be literal true |
-| **Per-runtime metrics gate** | Additional permission to publish a selected runtime's metrics | DynamoDB `CONFIG.metricsEnabled` must also be literal true |
-| **Strict final acceptance** | Evaluates required and legitimately skipped jobs against the actual resolved workflow mode | Phase 6F `phase6_final.py` |
+**Term reference**
+
+- ****Canonical**** — One authoritative source of a setting or runtime identity; Active runtime list generated from `envs/dev/pipelines/` descriptor files
+- ****Passive monitor**** — Observes/report health without changing the observed workload; Collector reads GoldenGate REST and writes monitor state, never controls replication
+- ****Leader / lease**** — Temporary exclusive right for a monitor worker to update a deployment's state; DynamoDB `LEASE` item per deployment
+- ****Fencing**** — Guard preventing a previously valid leader from writing after losing ownership; Conditional DynamoDB state writes tied to current lease
+- ****DynamoDB partition key**** — First component of a stored item's identity; `pipeline` attribute uses the **runtime deployment ID**
+- ****Sort key / record type**** — Second component identifying CONFIG, LEASE or a state record; `recordType=CONFIG`, `LEASE`, `STATE#_deployment`, or `STATE#<process>`
+- ****Stale**** — Monitoring data too old to trust as a current observation; `staleAfterSeconds: 120` in DEV
+- ****PMS**** — GoldenGate Performance Metrics Service data; Bounded `/services/v2/mpoints/processes` inventory and details
+- ****Critical service**** — GoldenGate service whose reachability matters to runtime health; `adminsrvr`, `distsrvr`, `recvsrvr`
+- ****Liveness `/healthz`**** — Verifies HTTP process is alive; Does **not** query DynamoDB
+- ****Readiness `/readyz`**** — Verifies collector readiness and bounded DynamoDB `DescribeTable`; Required for pod readiness and Phase 6D
+- ****Discovery `EMPTY`**** — No actual Extract/Replicat has yet been configured; Accepted in automated deployment-health gate
+- ****Discovery `OK`**** — Valid process inventory retrieved; Each reported row checked for stale/ABENDED/malformed state
+- ****CloudWatch kill switch**** — Hard global publication control; `CLOUDWATCH_PUBLISH_ENABLED` must be literal true
+- ****Per-runtime metrics gate**** — Additional permission to publish a selected runtime's metrics; DynamoDB `CONFIG.metricsEnabled` must also be literal true
+- ****Strict final acceptance**** — Evaluates required and legitimately skipped jobs against the actual resolved workflow mode; Phase 6F `phase6_final.py`
+
 
 **Important naming:** In the DynamoDB table the partition-key attribute is called `pipeline`, but the monitor writes **one partition per runtime deployment ID**. The UI groups multiple deployments into two logical POC pipelines; these are different identity levels.
 
@@ -128,38 +132,40 @@ The whole-stack MAIN workflow previously demonstrated six-phase success, but rec
 
 ### 4.1 Workload layout and identity
 
-| Component | DEV configuration / contract |
-| --- | --- |
-| Helm chart | `helm/goldengate-monitor`, chart source version `0.1.0`, appVersion `1.0.0` |
-| Namespace | `goldengate-monitoring` |
-| Deployment / container | `gg-monitor` / `gg-monitor` |
-| Replica count | `1` by default; RollingUpdate `maxUnavailable:0`, `maxSurge:1` |
-| ServiceAccount | `gg-monitor` with dedicated monitor IAM/IRSA |
-| Kubernetes Service | ClusterIP, HTTP **8080** |
-| Ingress | Shared internal ALB group, external HTTPS **443** to monitor backend HTTP **8080** |
-| Registry mount | Read-only `goldengate-monitor-canonical-config` ConfigMap at `/etc/gg-canonical` |
-| Secret mount | Read-only Secrets Store CSI mount at `/mnt/secrets-store` |
-| Monitoring stale threshold | **120 seconds** |
-| UI refresh interval | **30 seconds** |
-| Pod security | UID/GID **10001**, non-root, no privilege escalation, read-only root filesystem, no Linux capabilities, RuntimeDefault seccomp |
-| NetworkPolicy | Ingress-only template exists, **disabled by default** until actual cluster egress/network dependencies are approved |
-| Resource requests/limits | CPU 25m/200m; memory 64Mi/256Mi |
-| Service liveness | `GET /healthz` |
-| Service readiness | `GET /readyz` |
+**Component reference**
+
+- **Helm chart** — `helm/goldengate-monitor`, chart source version `0.1.0`, appVersion `1.0.0`
+- **Namespace** — `goldengate-monitoring`
+- **Deployment / container** — `gg-monitor` / `gg-monitor`
+- **Replica count** — `1` by default; RollingUpdate `maxUnavailable:0`, `maxSurge:1`
+- **ServiceAccount** — `gg-monitor` with dedicated monitor IAM/IRSA
+- **Kubernetes Service** — ClusterIP, HTTP **8080**
+- **Ingress** — Shared internal ALB group, external HTTPS **443** to monitor backend HTTP **8080**
+- **Registry mount** — Read-only `goldengate-monitor-canonical-config` ConfigMap at `/etc/gg-canonical`
+- **Secret mount** — Read-only Secrets Store CSI mount at `/mnt/secrets-store`
+- **Monitoring stale threshold** — **120 seconds**
+- **UI refresh interval** — **30 seconds**
+- **Pod security** — UID/GID **10001**, non-root, no privilege escalation, read-only root filesystem, no Linux capabilities, RuntimeDefault seccomp
+- **NetworkPolicy** — Ingress-only template exists, **disabled by default** until actual cluster egress/network dependencies are approved
+- **Resource requests/limits** — CPU 25m/200m; memory 64Mi/256Mi
+- **Service liveness** — `GET /healthz`
+- **Service readiness** — `GET /readyz`
+
 
 The RollingUpdate strategy can temporarily create an extra pod during rollout, but the **DynamoDB lease model** prevents two collectors from acting as concurrent writers for the same deployment.
 
 ### 4.2 Source code boundaries
 
-| File | What it implements |
-| --- | --- |
-| `monitoring/monitor/monitor.py` | HTTP server, portal/API assembly, status normalization and collector-thread startup |
-| `monitoring/monitor/collector.py` | Leader lease/fencing, authenticated GoldenGate REST polling, process/PMS collection, DynamoDB state writing and gated metric publication |
-| `monitoring/monitor/config.py` | Strict loading of the generated runtime registry, destination URL derivation and logical pipeline grouping |
-| `monitoring/monitor/health_rules.py` | CONFIG defaults, lag/ABEND/stall rules, critical-service allowlist |
-| `monitoring/monitor/ui.py` | HTML portal presentation and safe, escaped output |
-| `helm/goldengate-monitor/templates/` | Namespace, Deployment, ServiceAccount, CSI, ConfigMap, ingress, NetworkPolicy |
-| `envs/dev/goldengate-monitor/values.yaml` | Actual DEV monitor overlay and shared ALB settings |
+**File reference**
+
+- **`monitoring/monitor/monitor.py`** — HTTP server, portal/API assembly, status normalization and collector-thread startup
+- **`monitoring/monitor/collector.py`** — Leader lease/fencing, authenticated GoldenGate REST polling, process/PMS collection, DynamoDB state writing and gated metric publication
+- **`monitoring/monitor/config.py`** — Strict loading of the generated runtime registry, destination URL derivation and logical pipeline grouping
+- **`monitoring/monitor/health_rules.py`** — CONFIG defaults, lag/ABEND/stall rules, critical-service allowlist
+- **`monitoring/monitor/ui.py`** — HTML portal presentation and safe, escaped output
+- **`helm/goldengate-monitor/templates/`** — Namespace, Deployment, ServiceAccount, CSI, ConfigMap, ingress, NetworkPolicy
+- **`envs/dev/goldengate-monitor/values.yaml`** — Actual DEV monitor overlay and shared ALB settings
+
 
 ### 4.3 Why the monitor is passive
 
@@ -595,24 +601,25 @@ All SVG files use the same white/navy/teal theme as previous pages. The diagrams
 
 ### 16.2 Source reference index
 
-| Source | Responsibility |
-| --- | --- |
-| `.github/workflows/60-phase-monitor-final-acceptance.yaml` | Phase 6A–6F wrapper, selection, gating and exact results |
-| `.github/workflows/50-sub-monitor.yaml` | Specialist monitor CI validation, private image/chart delivery, Argo CD reconcile and CloudWatch switch handling |
-| `.github/workflows/80-ops-monitor-metrics-config.yaml` | Approved single-runtime CONFIG.metricsEnabled dry-run/apply update |
-| `automation/phases/phase6/phase6_monitor.py` | Phase 6 ownership/validation and bounded in-pod monitor/E2E checks |
-| `automation/phases/phase6/phase6_final.py` | Mode-aware final job-result contract |
-| `automation/orchestration/monitor_state.py`, `monitor_acceptance.py` | Monitor ownership and strict readiness classifiers |
-| `automation/orchestration/end_to_end_acceptance.py` | Pure global fleet/process safety classifier |
-| `monitoring/monitor/monitor.py` | Read-only HTML portal and HTTP health/process/status APIs |
-| `monitoring/monitor/collector.py` | DynamoDB lease/fencing, GoldenGate REST discovery, PMS, state and metrics |
-| `monitoring/monitor/config.py`, `health_rules.py`, `ui.py` | Registry/identity, safe policy evaluation and UI presentation |
-| `monitoring/monitor/tools/gg_api_contract_probe.py` | Manual read-only REST contract inspection |
-| `helm/goldengate-monitor/Chart.yaml`, `values.yaml`, `templates/` | Shared monitor Deployment/IRSA/CSI/ConfigMap/Ingress/NetworkPolicy resources |
-| `envs/dev/goldengate-monitor/values.yaml` | Actual DEV monitor values |
-| `envs/dev/dynamodb.tf`, `cloudwatch_dashboard.tf` | Monitor state/alert/history table scaffolding and dashboard |
-| `envs/dev/environment.yaml`, `automation/goldengate-deployment-model.py` | Authoritative AWS environment and active runtime registry |
-| `automation/phases/phase6/tests/`, `monitoring/monitor/tests/` | Unit/contract test sources; actual CI outputs to attach |
+**Source reference**
+
+- **`.github/workflows/60-phase-monitor-final-acceptance.yaml`** — Phase 6A–6F wrapper, selection, gating and exact results
+- **`.github/workflows/50-sub-monitor.yaml`** — Specialist monitor CI validation, private image/chart delivery, Argo CD reconcile and CloudWatch switch handling
+- **`.github/workflows/80-ops-monitor-metrics-config.yaml`** — Approved single-runtime CONFIG.metricsEnabled dry-run/apply update
+- **`automation/phases/phase6/phase6_monitor.py`** — Phase 6 ownership/validation and bounded in-pod monitor/E2E checks
+- **`automation/phases/phase6/phase6_final.py`** — Mode-aware final job-result contract
+- **`automation/orchestration/monitor_state.py`, `monitor_acceptance.py`** — Monitor ownership and strict readiness classifiers
+- **`automation/orchestration/end_to_end_acceptance.py`** — Pure global fleet/process safety classifier
+- **`monitoring/monitor/monitor.py`** — Read-only HTML portal and HTTP health/process/status APIs
+- **`monitoring/monitor/collector.py`** — DynamoDB lease/fencing, GoldenGate REST discovery, PMS, state and metrics
+- **`monitoring/monitor/config.py`, `health_rules.py`, `ui.py`** — Registry/identity, safe policy evaluation and UI presentation
+- **`monitoring/monitor/tools/gg_api_contract_probe.py`** — Manual read-only REST contract inspection
+- **`helm/goldengate-monitor/Chart.yaml`, `values.yaml`, `templates/`** — Shared monitor Deployment/IRSA/CSI/ConfigMap/Ingress/NetworkPolicy resources
+- **`envs/dev/goldengate-monitor/values.yaml`** — Actual DEV monitor values
+- **`envs/dev/dynamodb.tf`, `cloudwatch_dashboard.tf`** — Monitor state/alert/history table scaffolding and dashboard
+- **`envs/dev/environment.yaml`, `automation/goldengate-deployment-model.py`** — Authoritative AWS environment and active runtime registry
+- **`automation/phases/phase6/tests/`, `monitoring/monitor/tests/`** — Unit/contract test sources; actual CI outputs to attach
+
 
 ### 16.3 Adjacent pages
 
@@ -623,9 +630,9 @@ All SVG files use the same white/navy/teal theme as previous pages. The diagrams
 - [04 — Phase 3 Argo CD and GitOps](04-phase3-argocd-gitops.md)
 - [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md)
 - [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md)
-- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) *(planned)*
-- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) *(planned)*
-- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) *(planned)*
+- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) 
+- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 **[CONFLUENCE INTERNAL LINK PLACEHOLDER]** Replace relative links for unpublished child pages after review and publication.
 
@@ -640,3 +647,6 @@ All SVG files use the same white/navy/teal theme as previous pages. The diagrams
 ---
 
 *This is source-backed documentation of the reviewed DEV implementation. Do not publish untested monitoring capabilities as implemented or treat the automated end-to-end deployment gate as proof of SQL-level change replication.*
+
+
+*Publication QA (06-Nov-2026): Reframed selected reference tables as concise lists, added a reader path and checked navigation and evidence boundaries. Final browser/Confluence diagram inspection and bank sign-off remain pending.*
