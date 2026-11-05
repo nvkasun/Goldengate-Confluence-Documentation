@@ -20,6 +20,8 @@
 
 **Reading guide:** [Start here](../README.md) · [Publication requirements](PUBLICATION_GUIDE.md) · [Evidence register and original screenshot checklist](EVIDENCE_REGISTER.md). Use actual approved environment screenshots where they establish live behavior, not generated illustrations.
 
+**Evidence correction (06-Nov-2026):** The actual GoldenGate Receiver statistics image `image(20261105-171713).png` reports **Transfer Protocol: WS**, while source Distribution statistics are separately shown in `image(20261105-171443).png`. Port 443 alone does not prove WSS/TLS end-to-end. Treat the observed transport as **WebSocket (WS in the Receiver UI)** and require network/PKI verification of TLS termination and certificate validation. Original screenshots are held in the current project files, but **not yet committed or approved for GitHub/Confluence publication**.
+
 ## Contents
 
 1. [Purpose and incident priorities](#1-purpose-and-incident-priorities)
@@ -78,21 +80,21 @@ These are a **suggested engineering triage model**, not approved ADCB incident s
 
 **Term reference**
 
-- ****Canonical**** — One authoritative definition used to derive other settings; `envs/dev/environment.yaml`; per-runtime descriptor folder
-- ****Desired state / reconciliation**** — Config in Git and Helm vs. currently deployed cluster; controller tries to align them; Argo CD reconciles approved Applications/Helm charts
-- ****Ownership preflight**** — Read-only check that a resource is ours before changing it; `ABSENT`, `OWNED`, `BROKEN`; runtime-only migration case described below
-- ****Strict acceptance**** — Independent post-change read-only check of actual resources; Phase 3D, 4C/4F, 5D and 6D/6E
-- ****StatefulSet**** — Kubernetes controller providing stable workload identity; Each vendor GoldenGate runtime
-- ****PersistentVolumeClaim (PVC)**** — The Kubernetes claim binding a runtime to its durable filesystem data; `<runtime>-u02`
-- ****EFS access point**** — AWS EFS mount identity and directory used by CSI provisioning; Dynamic access point linked to the original PVC
-- ****EFS Retain**** — Reclaim policy aiming to protect backing storage when a claim is released; **Not itself an EFS backup or PVC identity guarantee**
-- ****ApplicationSet**** — Argo CD resource that generates a child Application; One ApplicationSet per runtime in current source
-- ****Registered deployment**** — GoldenGate's actual application name persisted in Service Manager; May differ from Kubernetes runtime folder name
-- ****Trail / checkpoint**** — GoldenGate change data and persisted replay progress; Source `pa`, target `ra`, SQL Server `gg_poc.gg_checkpoint`
-- ****DynamoDB LEASE/fencing**** — Exclusive current monitor writer, preventing stale writers from updating current state; `gg-eks-pipeline` per-runtime LEASE
-- ****Stale state**** — Monitor observation too old for reliable present-tense decisions; DEV stale threshold 120 seconds
-- ****Recovery point / recovery time**** — RPO: allowable data loss; RTO: allowable outage time; **Not measured/approved for this POC**
-- ****Runbook**** — Approved, rehearsed ordered procedure with owner/verification/rollback; This page is a diagnostic draft; destructive restore steps remain pending
+- **Canonical** — One authoritative definition used to derive other settings; `envs/dev/environment.yaml`; per-runtime descriptor folder
+- **Desired state / reconciliation** — Config in Git and Helm vs. currently deployed cluster; controller tries to align them; Argo CD reconciles approved Applications/Helm charts
+- **Ownership preflight** — Read-only check that a resource is ours before changing it; `ABSENT`, `OWNED`, `BROKEN`; runtime-only migration case described below
+- **Strict acceptance** — Independent post-change read-only check of actual resources; Phase 3D, 4C/4F, 5D and 6D/6E
+- **StatefulSet** — Kubernetes controller providing stable workload identity; Each vendor GoldenGate runtime
+- **PersistentVolumeClaim (PVC)** — The Kubernetes claim binding a runtime to its durable filesystem data; `<runtime>-u02`
+- **EFS access point** — AWS EFS mount identity and directory used by CSI provisioning; Dynamic access point linked to the original PVC
+- **EFS Retain** — Reclaim policy aiming to protect backing storage when a claim is released; **Not itself an EFS backup or PVC identity guarantee**
+- **ApplicationSet** — Argo CD resource that generates a child Application; One ApplicationSet per runtime in current source
+- **Registered deployment** — GoldenGate's actual application name persisted in Service Manager; May differ from Kubernetes runtime folder name
+- **Trail / checkpoint** — GoldenGate change data and persisted replay progress; Source `pa`, target `ra`, SQL Server `gg_poc.gg_checkpoint`
+- **DynamoDB LEASE/fencing** — Exclusive current monitor writer, preventing stale writers from updating current state; `gg-eks-pipeline` per-runtime LEASE
+- **Stale state** — Monitor observation too old for reliable present-tense decisions; DEV stale threshold 120 seconds
+- **Recovery point / recovery time** — RPO: allowable data loss; RTO: allowable outage time; **Not measured/approved for this POC**
+- **Runbook** — Approved, rehearsed ordered procedure with owner/verification/rollback; This page is a diagnostic draft; destructive restore steps remain pending
 
 
 ### 2.1 Ownership and permissions
@@ -378,7 +380,7 @@ GoldenGate Extract, Distribution Path, Receiver Path and Replicat were configure
 
 The tested pipeline is:
 - PostgreSQL source runtime `gg-postgresql-repltest-001`, Extract `EPG001`, local trail `pa`.
-- Distribution Path `DP_PG_MSSQL_001` using WSS.
+- Distribution Path `DP_PG_MSSQL_001` using WebSocket.
 - SQL Server target runtime `gg-mssql-repltest-001`, Receiver Path `DP_PG_MSSQL_001`, remote trail `ra`.
 - Replicat `RMS001`, target checkpoint table `gg_poc.gg_checkpoint`.
 - Source `defaultdb.gg_poc.replication_test` → target `goldengate_poc.gg_poc.replication_test`.
@@ -388,7 +390,7 @@ The tested pipeline is:
 | Symptom | Most useful evidence | Do not |
 | --- | --- | --- |
 | Extract `EPG001` ABENDED/stopped | DBA Extract report, PostgreSQL publication/slot, permissions, source WAL | Drop slot or restart blindly |
-| Distribution path not streaming | WSS connection/TLS, source trail `pa`, path counters | Delete trail or disable TLS |
+| Distribution path not streaming | WebSocket connection/TLS, source trail `pa`, path counters | Delete trail or disable TLS |
 | Receiver fails | Receiver UI and remote trail `ra`; transport/permission | Delete access point/PVC |
 | Replicat `RMS001` ABENDED | DBA report, mapping errors, target privileges, checkpoint progress | Reset/reposition checkpoint without DBA decision |
 | Target row missing or divergent | Source/target read-only SQL, matching table/transaction key, recorded lag | Manually update target to fake success |
@@ -610,7 +612,7 @@ This is a template; it does not include fabricated bank contact details or ticke
 | OPS-04 | Runtime Pod/StatefulSet service account/image/Events, sensitive fields redacted | Kubernetes/identity diagnosis |
 | OPS-05 | EFS FS ID/token/tags, PVC UID/PV/StorageClass/CSI AP before and after | Persistent state continuity |
 | OPS-06 | GoldenGate actual registered name, server/route and CA trustpoint fingerprints | Service Manager and PKI correctness |
-| OPS-07 | Extract/Replicat reports, trail/checkpoint positions, WSS Distribution/Receiver paths | Replication recovery facts |
+| OPS-07 | Extract/Replicat reports, trail/checkpoint positions, WebSocket Distribution/Receiver paths | Replication recovery facts |
 | OPS-08 | Source and target SQL parity evidence for synthetic test ID | Independent CDC correctness |
 | OPS-09 | Monitor `/readyz`, fresh LEASE/STATE and discovery, without secret values | Current monitoring signal |
 | OPS-10 | Fluent Bit and OTel pod metadata plus real CloudWatch log/metrics datapoints | Actual telemetry delivery |
