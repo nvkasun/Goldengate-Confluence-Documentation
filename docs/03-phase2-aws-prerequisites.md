@@ -6,7 +6,7 @@
 | Document control | Value |
 | --- | --- |
 | Document ID | GG-EKS-POC-PH2-001 |
-| Version / baseline | 1.0 — 05 November 2026 |
+| Version / baseline | 1.1 — 05 November 2026 |
 | Status | **Engineering draft; AWS/platform, DBA, security and architecture sign-off pending** |
 | Environment | DEV POC, `eu-west-1`, private EKS `gg-poc-dev` |
 | Parent documents | [00 — Solution Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1 Deployment Model](02-phase1-deployment-model.md) |
@@ -18,6 +18,25 @@
 **As-built versus proposal.** The manager's POC calls for an EKS platform with networking, container registry, IAM, persistent storage, secrets, logging and repeatable IaC. **The current application Terraform does not itself create EKS, VPC, subnets, Transit Gateway, Direct Connect, OIDC provider or the internal ALB.** It consumes and verifies the relevant landing-zone infrastructure and provisions the application-owned AWS prerequisites. The manager's third diagram is a proposed multi-account topology, not proof that every pictured integration or alerting function is deployed and tested.
 
 **Classification:** Source-backed = present in reviewed implementation; validated = supported by supplied corporate workflow/runtime/database evidence; pending = not yet independently evidenced; proposed = manager design or future option. This page intentionally excludes live secret contents, account IDs, OIDC issuer IDs, internal route/CIDR details, credential exports and unapproved screenshots.
+
+## Terminology — What does “canonical” mean?
+
+In this implementation, **canonical** means the **single authoritative source of a configuration value or runtime identity**. Other components must read from, validate against, or derive their settings from that authoritative source, rather than maintaining separate, potentially inconsistent copies.
+
+For example, **`envs/dev/environment.yaml` is the canonical environment configuration**. It specifies shared information such as `aws.region`, `eks.clusterName`, the EKS OIDC issuer and the intended IAM role names. Terraform consumes these through `envs/dev/environment.tf`; GitHub Actions and Python tooling use `automation/goldengate-environment.py` to derive the same settings. If the authoritative value changes, its dependent configuration and generated policies must be validated again.
+
+Likewise, **the folder `envs/dev/pipelines/<pipeline>/<runtime>/values.yaml` is the authoritative descriptor for that individual runtime**, and the runtime folder name is its canonical identity. This eliminates conflicting hardcoded lists of GoldenGate runtimes across Terraform, Helm and workflows.
+
+| Term used in this page | Plain-English meaning | Concrete implementation example |
+| --- | --- | --- |
+| **Canonical environment** | One approved source for shared environment settings | `envs/dev/environment.yaml` |
+| **Canonical runtime identity** | One consistent name for a GoldenGate deployment across automation | Runtime folder name such as `gg-postgresql-repltest-001` |
+| **Canonical resolver / parser** | A tool that reads and validates authoritative configuration | `automation/goldengate-environment.py` |
+| **Canonical region** | The AWS region derived from the environment file, not typed separately into each workflow | `aws.region: eu-west-1` |
+
+**Important distinction:** Canonical does **not** mean every setting is in one file. Shared environment settings have one authoritative file, while each runtime has its own authoritative descriptor. It also does **not** imply the file is always correct: live AWS/EKS preflight verifies that declared identities match the real environment.
+
+---
 
 ## Contents
 
@@ -605,6 +624,7 @@ All diagrams are repository-hosted SVG images displayed inline in Markdown. They
 | Version | Date | Change summary | Review |
 | --- | --- | --- | --- |
 | 1.0 | 05-Nov-2026 | Comprehensive Phase 2 Terraform/prerequisites baseline; three architecture diagrams; accurate AWS account/resource ownership; IAM, EFS, ECR, secrets, DynamoDB and CloudWatch implementation; governance/validation/requirements crosswalk | Engineering draft, pending bank architecture/security/operations approval |
+| 1.1 | 05-Nov-2026 | Added plain-English definition of canonical configuration and runtime identity, examples, terminology table and live-state qualification | Engineering clarification, pending bank review |
 
 **Required reviewers:** cloud infrastructure/Terraform owner, EKS/landing-zone team, network/shared services, InfoSec/PKI, GoldenGate DBA, monitoring/operations and project technical owner.
 
