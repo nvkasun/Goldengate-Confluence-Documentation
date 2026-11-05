@@ -52,7 +52,7 @@ Each chapter embeds its relevant **native SVG architecture diagrams**, stored in
 
 Genuine timestamped POC screenshots have been located and mapped in the [evidence register](docs/EVIDENCE_REGISTER.md). They must be **reviewed, redacted and attached by an authorized project owner** before final Confluence publication; architecture diagrams are not substitutes for this evidence. Do not substitute an architecture illustration or generate a simulated UI image to claim test evidence.
 
-Read [Publication standards and checklist](docs/PUBLICATION_GUIDE.md) and [Evidence attachment register](docs/EVIDENCE_REGISTER.md) before publishing.
+Read [Publication standards and checklist](docs/PUBLICATION_GUIDE.md), [Evidence attachment register](docs/EVIDENCE_REGISTER.md), and the [Final documentation QA report](docs/FINAL_PUBLICATION_QA_2026-11-06.md) before publishing.
 
 ## Document conventions
 
