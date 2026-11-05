@@ -72,3 +72,17 @@ For writing and formatting rules, use the [Publication guide](PUBLICATION_GUIDE.
 ---
 
 **Register status:** draft. Update entries from **pending** to **accepted** only after verifying an actual original artifact and recording the approver.
+
+## Screenshot source-file mapping discovered in final review
+
+The original screenshot files are available in the project working files, but have not been uploaded to the documentation repository. Confirmed captures are:
+
+- Extract EPG001 statistics: `image(20261105-171148).png`.
+- Replicat RMS001 statistics: `image(20261105-171136).png`.
+- Distribution statistics: `image(20261105-171443).png`.
+- Receiver statistics: `image(20261105-171713).png` (protocol shown as `WS`).
+- Monitoring dashboard: `image(20261105-171954).png`.
+- PostgreSQL DELETE statement: `image(20261105-170509).png`.
+- SQL Server final count zero: `image(20261105-170533).png`.
+
+These are actual POC captures; they require screenshot-by-screenshot review, redaction and authorized publication before embedding. The Receiver's WS field alone does not prove end-to-end TLS.
