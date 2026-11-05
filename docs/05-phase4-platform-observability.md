@@ -3,23 +3,26 @@
 > **Oracle GoldenGate on AWS EKS — implementation guide and architecture reference**  
 > Understand and operate the shared Kubernetes platform, namespace and IAM ownership, Fluent Bit logging, CloudWatch OTel metrics, and non-disclosing shared-secrets validation.
 
-| Document control | Value |
-| --- | --- |
-| Document ID | GG-EKS-POC-PH4-001 |
-| Version / baseline | 1.0 — 05 November 2026 |
-| Status | **Engineering draft — cloud/platform, information security, DBA and observability review pending** |
-| Environment | DEV POC; AWS `eu-west-1`; EKS `gg-poc-dev` |
-| Code reviewed | [`nvkasun/implementation`](https://github.com/nvkasun/implementation), `main` at `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` |
-| Manager reference | Supplied `GoldenGate_EKS_POC_Extracted_Document.docx`, current 19c PROD/DR diagram, conceptual pod diagram and multi-account AWS reference |
-| Corporate deployment evidence | MAIN run #92, 05-Nov-2026: six-phase workflow shown successful; isolated Phase 4 job logs/evidence to attach |
-| Parent pages | [00 — Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md) |
-| Document owner / classification | **[TO CONFIRM — ADCB-approved technical owner, document classification and reviewers]** |
+**Document details**
+
+- **Document ID** — GG-EKS-POC-PH4-001
+- **Version / baseline** — 1.0 — 05 November 2026
+- **Status** — **Engineering draft — cloud/platform, information security, DBA and observability review pending**
+- **Environment** — DEV POC; AWS `eu-west-1`; EKS `gg-poc-dev`
+- **Code reviewed** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), `main` at `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Manager reference** — Supplied `GoldenGate_EKS_POC_Extracted_Document.docx`, current 19c PROD/DR diagram, conceptual pod diagram and multi-account AWS reference
+- **Corporate deployment evidence** — MAIN run #92, 05-Nov-2026: six-phase workflow shown successful; isolated Phase 4 job logs/evidence to attach
+- **Parent pages** — [00 — Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md)
+- **Document owner / classification** — **[TO CONFIRM — ADCB-approved technical owner, document classification and reviewers]**
+
 
 **Scope rule:** This page documents the **as-built** Phase 4 platform and observability code and the live POC evidence we have. The manager’s proposed utility sidecar, Fluent Bit sidecar, Kafka/DAA path and separate `gg-alerter` are **reference architecture elements, not deployed Phase 4 features**. GoldenGate Extract/Replicat creation and database CDC belong to operator-led configuration and later evidence pages.
 
+**Reading guide:** [Start here](../README.md) · [Publication and real screenshot requirements](PUBLICATION_GUIDE.md) · [Original evidence register](EVIDENCE_REGISTER.md). Explanatory SVG diagrams are not substitutes for live evidence.
+
 ## Quick navigation
 
-[Purpose](#1-purpose-and-expected-result) · [Concepts](#2-terminology-for-new-team-members) · [Job DAG](#3-phase-4-seven-job-deployment-lifecycle) · [Platform](#4-shared-goldengate-kubernetes-platform) · [Fluent Bit](#5-fluent-bit-centralized-container-logging) · [CloudWatch](#6-cloudwatch-otel-container-insights) · [Secrets](#7-shared-secrets-and-identity-validation) · [Security](#8-security-and-governance-controls) · [Procedures](#9-validation-and-expected-results) · [Troubleshooting](#10-troubleshooting-and-recovery) · [Traceability](#11-manager-requirements-and-evidence-matrix) · [Risk register](#12-known-limitations-and-production-readiness) · [References](#13-source-files-diagrams-and-change-log)
+[Purpose](#1-purpose-and-expected-result) · [Concepts](#2-terminology-for-new-team-members) · [Job DAG](#3-phase-4-seven-job-deployment-lifecycle) · [Platform](#4-shared-goldengate-kubernetes-platform) · [Fluent Bit](#5-fluent-bit-centralized-container-logging) · [CloudWatch](#6-cloudwatch-opentelemetry-container-insights) · [Secrets](#7-shared-secrets-and-identity-validation) · [Security](#8-security-and-governance-controls) · [Procedures](#9-validation-and-expected-results) · [Troubleshooting](#10-troubleshooting-and-recovery) · [Traceability](#11-manager-requirements-and-evidence-matrix) · [Risk register](#12-known-limitations-and-production-readiness) · [References](#13-source-files-diagrams-and-change-log)
 
 ---
 
@@ -44,35 +47,37 @@ Phase 4 is complete, for an authorized Deploy, when:
 
 ### 1.3 Phase ownership boundaries
 
-| Phase / component | Responsibility |
-| --- | --- |
-| Phase 2 | AWS IAM roles, protected secret resource identities, EFS, DynamoDB and CloudWatch log groups |
-| Phase 3 | Argo CD control-plane installation, private OCI credential refresh and internal ingress |
-| **Phase 4 — this page** | Shared `goldengate-dev` namespace identity, shared runtime ServiceAccount, Fluent Bit DaemonSet, metrics-only CloudWatch Observability and shared secret **metadata** checks |
-| Phase 5 | GoldenGate engine runtime StatefulSets, CSI mounts, startup identity logic and enterprise CA trustpoint registration |
-| Phase 6 | Passive `gg-monitor` fleet/process status and separately gated GoldenGate-specific metrics |
-| Authorized DBA | Source/target database grants, publications, logical slots, Extracts, Replicats, trails, paths and checkpoint configuration |
+**Phase / component reference**
+
+- **Phase 2** — AWS IAM roles, protected secret resource identities, EFS, DynamoDB and CloudWatch log groups
+- **Phase 3** — Argo CD control-plane installation, private OCI credential refresh and internal ingress
+- ****Phase 4 — this page**** — Shared `goldengate-dev` namespace identity, shared runtime ServiceAccount, Fluent Bit DaemonSet, metrics-only CloudWatch Observability and shared secret **metadata** checks
+- **Phase 5** — GoldenGate engine runtime StatefulSets, CSI mounts, startup identity logic and enterprise CA trustpoint registration
+- **Phase 6** — Passive `gg-monitor` fleet/process status and separately gated GoldenGate-specific metrics
+- **Authorized DBA** — Source/target database grants, publications, logical slots, Extracts, Replicats, trails, paths and checkpoint configuration
+
 
 ---
 
 ## 2. Terminology for new team members
 
-| Term | Plain-English definition | In our implementation |
-| --- | --- | --- |
-| **Canonical configuration** | The one authoritative source of a setting; other components derive it rather than duplicate it | `envs/dev/environment.yaml` supplies cluster, namespaces, registry, roles and log group names |
-| **Shared platform** | Kubernetes objects used by multiple GoldenGate runtimes | Runtime namespace, `gg-runtime-sa`, and shared logging infrastructure |
-| **ServiceAccount** | Kubernetes identity assigned to a pod | All four GoldenGate runtimes use `gg-runtime-sa` |
-| **IRSA** | IAM Roles for Service Accounts; maps a Kubernetes pod identity to an AWS role | `gg-runtime-sa`, `gg-fluent-bit` and `cloudwatch-agent` have distinct roles |
-| **DaemonSet** | Kubernetes controller that schedules one matching pod per eligible node | Fluent Bit tails node container logs; CloudWatch Agent collects node telemetry |
-| **ConfigMap** | Non-secret Kubernetes configuration object | Holds the Fluent Bit input/filter/output pipeline |
-| **Fluent Bit** | Lightweight log collector and forwarder | Sends approved container stdout/stderr records to CloudWatch Logs |
-| **Container Insights** | AWS EKS/node/pod/container telemetry facility | CloudWatch Observability OTel mode supplies platform metrics |
-| **OpenTelemetry (OTel)** | Standardized telemetry collection and processing model | CloudWatch Agent operator/agents implement the chosen metrics-only path |
-| **Ownership preflight** | Read-only test of whether existing resources belong to the expected deployment | `ABSENT` / `OWNED` / `BROKEN`; not a readiness check |
-| **Reconciliation** | Applying the current declared configuration to safe, owned resources | Argo CD continuously manages platform/observability Applications |
-| **Strict acceptance** | Fresh, read-only check of actual resources after reconciliation | Requires `HEALTHY`, not merely successful Helm publish or Argo command |
-| **`AWSCURRENT`** | Secrets Manager version label designating the current version | Phase 4G verifies label existence; it never reads the secret value |
-| **TTL** | Time-to-live, an expiry field often used for stored state | Relevant to DynamoDB monitor tables (provisioned earlier), not an EFS retention or GoldenGate trail cleanup guarantee |
+**Term reference**
+
+- ****Canonical configuration**** — The one authoritative source of a setting; other components derive it rather than duplicate it; `envs/dev/environment.yaml` supplies cluster, namespaces, registry, roles and log group names
+- ****Shared platform**** — Kubernetes objects used by multiple GoldenGate runtimes; Runtime namespace, `gg-runtime-sa`, and shared logging infrastructure
+- ****ServiceAccount**** — Kubernetes identity assigned to a pod; All four GoldenGate runtimes use `gg-runtime-sa`
+- ****IRSA**** — IAM Roles for Service Accounts; maps a Kubernetes pod identity to an AWS role; `gg-runtime-sa`, `gg-fluent-bit` and `cloudwatch-agent` have distinct roles
+- ****DaemonSet**** — Kubernetes controller that schedules one matching pod per eligible node; Fluent Bit tails node container logs; CloudWatch Agent collects node telemetry
+- ****ConfigMap**** — Non-secret Kubernetes configuration object; Holds the Fluent Bit input/filter/output pipeline
+- ****Fluent Bit**** — Lightweight log collector and forwarder; Sends approved container stdout/stderr records to CloudWatch Logs
+- ****Container Insights**** — AWS EKS/node/pod/container telemetry facility; CloudWatch Observability OTel mode supplies platform metrics
+- ****OpenTelemetry (OTel)**** — Standardized telemetry collection and processing model; CloudWatch Agent operator/agents implement the chosen metrics-only path
+- ****Ownership preflight**** — Read-only test of whether existing resources belong to the expected deployment; `ABSENT` / `OWNED` / `BROKEN`; not a readiness check
+- ****Reconciliation**** — Applying the current declared configuration to safe, owned resources; Argo CD continuously manages platform/observability Applications
+- ****Strict acceptance**** — Fresh, read-only check of actual resources after reconciliation; Requires `HEALTHY`, not merely successful Helm publish or Argo command
+- ****`AWSCURRENT`**** — Secrets Manager version label designating the current version; Phase 4G verifies label existence; it never reads the secret value
+- ****TTL**** — Time-to-live, an expiry field often used for stored state; Relevant to DynamoDB monitor tables (provisioned earlier), not an EFS retention or GoldenGate trail cleanup guarantee
+
 
 **Architectural principle:** Canonical does *not* mean “everything in one file.” Shared environment values have one owner, while each GoldenGate runtime has its own descriptor and independently persisted GoldenGate configuration. Canonical values still require live-state validation.
 
@@ -129,17 +134,18 @@ For AWS access, temporary GitHub OIDC credentials are scoped to individual steps
 
 ### 4.1 Canonical Helm configuration and roles
 
-| File | Role |
-| --- | --- |
-| `helm/goldengate-platform/Chart.yaml` | Shared platform Helm wrapper version `0.1.0` |
-| `helm/goldengate-platform/values.yaml` | Library defaults; intentionally inert until environment values opt in |
-| `platform/dev/goldengate-platform/values.yaml` | DEV platform options: namespace chart rendering disabled; Fluent Bit enabled |
-| `helm/goldengate-platform/templates/runtime-serviceaccounts.yaml` | Shared runtime ServiceAccount and optional migration-compatible identities |
-| `helm/goldengate-platform/templates/runtime-namespace.yaml` | Optional Namespace template **not rendered in DEV** |
-| `helm/goldengate-platform/templates/fluent-bit-*.yaml` | DaemonSet, ConfigMap, RBAC and dedicated logging ServiceAccount |
-| `automation/phases/phase4/phase4_platform.py` | Local validation, OCI artifact checks, Argo CD reconciliation, post-checks |
-| `automation/phases/phase4/platform_state.py` | Pure read-only pre-reconcile ownership classifier |
-| `automation/phases/phase4/platform_acceptance.py` | Read-only strict post-reconcile checker |
+**File reference**
+
+- **`helm/goldengate-platform/Chart.yaml`** — Shared platform Helm wrapper version `0.1.0`
+- **`helm/goldengate-platform/values.yaml`** — Library defaults; intentionally inert until environment values opt in
+- **`platform/dev/goldengate-platform/values.yaml`** — DEV platform options: namespace chart rendering disabled; Fluent Bit enabled
+- **`helm/goldengate-platform/templates/runtime-serviceaccounts.yaml`** — Shared runtime ServiceAccount and optional migration-compatible identities
+- **`helm/goldengate-platform/templates/runtime-namespace.yaml`** — Optional Namespace template **not rendered in DEV**
+- **`helm/goldengate-platform/templates/fluent-bit-*.yaml`** — DaemonSet, ConfigMap, RBAC and dedicated logging ServiceAccount
+- **`automation/phases/phase4/phase4_platform.py`** — Local validation, OCI artifact checks, Argo CD reconciliation, post-checks
+- **`automation/phases/phase4/platform_state.py`** — Pure read-only pre-reconcile ownership classifier
+- **`automation/phases/phase4/platform_acceptance.py`** — Read-only strict post-reconcile checker
+
 
 ### 4.2 Exactly one namespace metadata owner
 
@@ -216,19 +222,20 @@ This fix is in the committed configuration. **Final evidence required:** actual 
 
 ### 5.4 Log buffering and resource boundaries
 
-| Setting | Current chart default/contract |
-| --- | --- |
-| Image | `FLUENT_BIT_IMAGE` must be private ECR `aws-cloud-factory-fluent-bit@sha256:<64 lowercase hexadecimal>` |
-| DaemonSet rolling update | `maxUnavailable: 1` |
-| `storage.path` | `/var/fluent-bit/state/buffer`, node-local `emptyDir` |
-| Position databases | `flb_runtime.db`, `flb_monitor.db` |
-| CloudWatch output queue | `storage.total_limit_size: 128M` per output |
-| State volume size | `emptyDir.sizeLimit: 300Mi` |
-| CPU request/limit | `50m` / `200m` |
-| Memory request/limit | `64Mi` / `256Mi` |
-| Flush interval | 5 seconds |
-| Health endpoint | Port 2020, `/api/v1/health` |
-| Kubernetes metadata RBAC | `get`, `list`, `watch` on namespaces and pods only |
+**Setting reference**
+
+- **Image** — `FLUENT_BIT_IMAGE` must be private ECR `aws-cloud-factory-fluent-bit@sha256:<64 lowercase hexadecimal>`
+- **DaemonSet rolling update** — `maxUnavailable: 1`
+- **`storage.path`** — `/var/fluent-bit/state/buffer`, node-local `emptyDir`
+- **Position databases** — `flb_runtime.db`, `flb_monitor.db`
+- **CloudWatch output queue** — `storage.total_limit_size: 128M` per output
+- **State volume size** — `emptyDir.sizeLimit: 300Mi`
+- **CPU request/limit** — `50m` / `200m`
+- **Memory request/limit** — `64Mi` / `256Mi`
+- **Flush interval** — 5 seconds
+- **Health endpoint** — Port 2020, `/api/v1/health`
+- **Kubernetes metadata RBAC** — `get`, `list`, `watch` on namespaces and pods only
+
 
 The `/var/log` mount is read-only. Writable directories are restricted to `/tmp` and bounded collector state. Container privilege escalation is disabled, root filesystem read-only, all Linux capabilities dropped, and `RuntimeDefault` seccomp used. The chart currently sets `runAsNonRoot: false` because an approved non-root image UID was not yet validated; **do not describe Fluent Bit as fully non-root**.
 
@@ -288,12 +295,13 @@ The DEV overlay `platform/dev/goldengate-observability/values.yaml` explicitly d
 
 The workflow resolves four approved private ECR image tags to actual digests and validates ECR repository **IMMUTABLE** tag settings before use:
 
-| Component | Approved image tag in current DEV config |
-| --- | --- |
-| CloudWatch Agent Operator | `aws-cloud-factory-cloudwatch-agent-operator:3.4.2` |
-| CloudWatch Agent | `aws-cloud-factory-cloudwatch-agent:1.300069.0b1529` |
-| kube-state-metrics | `aws-cloud-factory-kube-state-metrics:v2.18.0` |
-| node-exporter | `aws-cloud-factory-node-exporter:v1.11.1` |
+**Component reference**
+
+- **CloudWatch Agent Operator** — `aws-cloud-factory-cloudwatch-agent-operator:3.4.2`
+- **CloudWatch Agent** — `aws-cloud-factory-cloudwatch-agent:1.300069.0b1529`
+- **kube-state-metrics** — `aws-cloud-factory-kube-state-metrics:v2.18.0`
+- **node-exporter** — `aws-cloud-factory-node-exporter:v1.11.1`
+
 
 The generated values replace image tags with immutable `@sha256:` references for the rendered Kubernetes resources. This is stronger than relying on mutable tags in an approved registry and is independently verified in strict acceptance.
 
@@ -575,24 +583,25 @@ These four SVG files are committed inside `docs/assets/diagrams/` and embedded i
 
 ### 13.2 Implementation reference index
 
-| Source | Responsibility |
-| --- | --- |
-| `.github/workflows/40-phase-platform-observability-shared-secrets.yaml` | Phase 4A–4G MAIN-facing wrapper, cross-branch gates and exact result outputs |
-| `.github/workflows/30-sub-platform.yaml` | Specialist platform validation, OCI chart publication, Argo CD reconciliation and post-check |
-| `.github/workflows/40-sub-observability.yaml` | Specialist private OTel chart/image verification and Argo CD reconciliation |
-| `automation/phases/phase4/phase4_platform.py` | Platform implementation orchestration |
-| `automation/phases/phase4/platform_state.py`, `platform_acceptance.py` | Platform ownership vs strict acceptance |
-| `automation/phases/phase4/phase4_observability.py` | OTel observability orchestration and private artifact validation |
-| `automation/phases/phase4/observability_state.py`, `observability_acceptance.py` | Observability ownership vs strict acceptance |
-| `automation/phases/phase4/phase4_shared_secrets.py` | Read-only Secrets Manager AWSCURRENT verification |
-| `helm/goldengate-platform/Chart.yaml`, `values.yaml` | Shared platform chart and defaults |
-| `helm/goldengate-platform/templates/fluent-bit-*.yaml` | Fluent Bit ConfigMap, DaemonSet, RBAC, ServiceAccount |
-| `helm/goldengate-platform/templates/runtime-serviceaccounts.yaml` | Shared `gg-runtime-sa`, anti-prune and migration-compatible identities |
-| `platform/dev/goldengate-platform/values.yaml` | DEV platform values and namespace ownership |
-| `platform/dev/goldengate-observability/values.yaml` | Metrics-only OTel and four private images |
-| `envs/dev/cloudwatch_logs.tf`, `cloudwatch_observability.tf` | CloudWatch pre-created log destinations |
-| `envs/dev/environment.yaml` | Authoritative environment/namespace/IAM/ECR log group names |
-| `automation/phases/phase4/tests/` | Unit test modules for Phase 4 components |
+**Source reference**
+
+- **`.github/workflows/40-phase-platform-observability-shared-secrets.yaml`** — Phase 4A–4G MAIN-facing wrapper, cross-branch gates and exact result outputs
+- **`.github/workflows/30-sub-platform.yaml`** — Specialist platform validation, OCI chart publication, Argo CD reconciliation and post-check
+- **`.github/workflows/40-sub-observability.yaml`** — Specialist private OTel chart/image verification and Argo CD reconciliation
+- **`automation/phases/phase4/phase4_platform.py`** — Platform implementation orchestration
+- **`automation/phases/phase4/platform_state.py`, `platform_acceptance.py`** — Platform ownership vs strict acceptance
+- **`automation/phases/phase4/phase4_observability.py`** — OTel observability orchestration and private artifact validation
+- **`automation/phases/phase4/observability_state.py`, `observability_acceptance.py`** — Observability ownership vs strict acceptance
+- **`automation/phases/phase4/phase4_shared_secrets.py`** — Read-only Secrets Manager AWSCURRENT verification
+- **`helm/goldengate-platform/Chart.yaml`, `values.yaml`** — Shared platform chart and defaults
+- **`helm/goldengate-platform/templates/fluent-bit-*.yaml`** — Fluent Bit ConfigMap, DaemonSet, RBAC, ServiceAccount
+- **`helm/goldengate-platform/templates/runtime-serviceaccounts.yaml`** — Shared `gg-runtime-sa`, anti-prune and migration-compatible identities
+- **`platform/dev/goldengate-platform/values.yaml`** — DEV platform values and namespace ownership
+- **`platform/dev/goldengate-observability/values.yaml`** — Metrics-only OTel and four private images
+- **`envs/dev/cloudwatch_logs.tf`, `cloudwatch_observability.tf`** — CloudWatch pre-created log destinations
+- **`envs/dev/environment.yaml`** — Authoritative environment/namespace/IAM/ECR log group names
+- **`automation/phases/phase4/tests/`** — Unit test modules for Phase 4 components
+
 
 ### 13.3 Adjacent Confluence chapters
 
@@ -601,11 +610,11 @@ These four SVG files are committed inside `docs/assets/diagrams/` and embedded i
 - [02 — Phase 1 Deployment Model & Validation](02-phase1-deployment-model.md)
 - [03 — Phase 2 AWS Infrastructure & Prerequisites](03-phase2-aws-prerequisites.md)
 - [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md)
-- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) *(planned)*
-- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) *(planned)*
-- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) *(planned)*
-- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) *(planned)*
-- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) *(planned)*
+- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) 
+- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) 
+- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) 
+- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 **[CONFLUENCE PAGE LINK PLACEHOLDER]** Replace relative links after approved pages are created and published.
 
@@ -620,3 +629,6 @@ These four SVG files are committed inside `docs/assets/diagrams/` and embedded i
 ---
 
 *Implementation claims reflect reviewed source and the known 05-Nov-2026 DEV baseline. Update this page when the corporate workflow revision, image references, Fluent Bit output behavior, metrics configuration, secret validation or production acceptance status changes.*
+
+
+*Publication QA (06-Nov-2026): Reframed selected reference tables as concise lists, added a reader path and checked navigation and evidence boundaries. Final browser/Confluence diagram inspection and bank sign-off remain pending.*
