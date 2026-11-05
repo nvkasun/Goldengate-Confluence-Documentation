@@ -3,20 +3,23 @@
 > **Oracle GoldenGate on Amazon EKS — Final POC Assessment and Production Gap Analysis**  
 > A decision-oriented record of actual implementation, verified functional outcomes, manager-defined success criteria, residual risk, and the evidence required before a production transition.
 
-| Document control | Value |
-| --- | --- |
-| Document ID | GG-EKS-POC-RESULTS-001 |
-| Version / assessment date | **1.0 — 06 November 2026** |
-| Assessment decision | **DEV POC achieved a validated functional CDC milestone; NOT READY for production cutover** |
-| Review status | **Engineering assessment draft — project sponsor, GoldenGate DBA, platform, InfoSec and change authority sign-off pending** |
-| Environment | DEV POC; AWS `eu-west-1`; EKS `gg-poc-dev` |
-| Implementation source | [`nvkasun/implementation`](https://github.com/nvkasun/implementation), verified `main` tree `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` |
-| Original POC requirements | Manager-provided `GoldenGate_EKS_POC_Extracted_Document.docx`, sections 1–13, including success criteria, testing, rollback and deliverables |
-| Architecture references | Three supplied manager diagrams: legacy 19c PROD/DR, conceptual GoldenGate pod, AWS multi-account target; manager's example-code ZIP is reference-only |
-| Deployment evidence | Corporate MAIN workflow **#92** (05-Nov-2026), six top-level phases reported successful; exact corporate run URL/source SHA and granular job logs require attachment |
-| Functional evidence | PostgreSQL → SQL Server source-only synthetic record `id=1001` INSERT → UPDATE → DELETE; target row parity; GoldenGate process statistics |
-| Scope of recommendation | **Controlled DEV POC continuation / production-readiness work only; no live customer data or approved production migration** |
-| Related chapters | [00 Overview](00-overview.md) · [01 Architecture](01-executive-architecture.md) · [02 Phase 1](02-phase1-deployment-model.md) · [03 Phase 2](03-phase2-aws-prerequisites.md) · [04 Phase 3](04-phase3-argocd-gitops.md) · [05 Phase 4](05-phase4-platform-observability.md) · [06 Phase 5](06-phase5-runtime-deployment.md) · [07 Phase 6](07-phase6-monitor-acceptance.md) · [08 CDC Validation](08-pg-to-mssql-replication.md) · [09 Operations](09-operations-troubleshooting-recovery.md) |
+**Document details**
+
+- **Document ID** — GG-EKS-POC-RESULTS-001
+- **Version / assessment date** — **1.0 — 06 November 2026**
+- **Assessment decision** — **DEV POC achieved a validated functional CDC milestone; NOT READY for production cutover**
+- **Review status** — **Engineering assessment draft — project sponsor, GoldenGate DBA, platform, InfoSec and change authority sign-off pending**
+- **Environment** — DEV POC; AWS `eu-west-1`; EKS `gg-poc-dev`
+- **Implementation source** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), verified `main` tree `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Original POC requirements** — Manager-provided `GoldenGate_EKS_POC_Extracted_Document.docx`, sections 1–13, including success criteria, testing, rollback and deliverables
+- **Architecture references** — Three supplied manager diagrams: legacy 19c PROD/DR, conceptual GoldenGate pod, AWS multi-account target; manager's example-code ZIP is reference-only
+- **Deployment evidence** — Corporate MAIN workflow **#92** (05-Nov-2026), six top-level phases reported successful; exact corporate run URL/source SHA and granular job logs require attachment
+- **Functional evidence** — PostgreSQL → SQL Server source-only synthetic record `id=1001` INSERT → UPDATE → DELETE; target row parity; GoldenGate process statistics
+- **Scope of recommendation** — **Controlled DEV POC continuation / production-readiness work only; no live customer data or approved production migration**
+- **Related chapters** — [00 Overview](00-overview.md) · [01 Architecture](01-executive-architecture.md) · [02 Phase 1](02-phase1-deployment-model.md) · [03 Phase 2](03-phase2-aws-prerequisites.md) · [04 Phase 3](04-phase3-argocd-gitops.md) · [05 Phase 4](05-phase4-platform-observability.md) · [06 Phase 5](06-phase5-runtime-deployment.md) · [07 Phase 6](07-phase6-monitor-acceptance.md) · [08 CDC Validation](08-pg-to-mssql-replication.md) · [09 Operations](09-operations-troubleshooting-recovery.md)
+
+
+**Reading guide:** [Start here](../README.md) · [Publication requirements](PUBLICATION_GUIDE.md) · [Evidence register and original screenshot checklist](EVIDENCE_REGISTER.md). Use actual approved environment screenshots where they establish live behavior, not generated illustrations.
 
 ## Executive decision
 
@@ -51,6 +54,8 @@ The document is not a production deployment request, approval, change record or 
 | One recorded synthetic PostgreSQL→SQL Server functional CDC result | Generalized exactly-once/recovery guarantee or broad datatype/DDL certification |
 | Security implementation controls and documented gaps | Completed formal bank InfoSec/PKI approval |
 | Recovery design, safeguards and proposed verification | A completed pod restart, failover, EFS restore or production rollback exercise |
+
+**Infrastructure source qualification:** The mirrored `Infra-repo/` files include an explicitly reconstructed EKS module with an unverified/missing input. The Cloud Factory infrastructure described there must be independently reviewed against corporate Terraform and current AWS state before infrastructure-level production acceptance.
 
 The manager's plan disallows production/customer data in the POC. The documented transaction uses a synthetic test ID and customer value only.
 
@@ -561,3 +566,6 @@ These are logical assessment diagrams, not screenshots of GoldenGate UI, AWS mon
 ---
 
 *This report preserves the evidence boundary of the 05-Nov-2026 DEV POC. A successful synthetic CDC test and a successful application deployment workflow are meaningful achievements, but they do not constitute bank production change approval, measured disaster recovery or certified enterprise readiness.*
+
+
+*Publication QA (06-Nov-2026): Streamlined metadata/source references into readable lists, linked real evidence requirements and clarified implementation-versus-reference boundaries. This editorial review is not bank production approval.*
