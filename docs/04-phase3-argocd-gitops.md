@@ -6,7 +6,7 @@
 | Document control | Value |
 | --- | --- |
 | Document ID | GG-EKS-POC-PH3-001 |
-| Version / baseline | 1.0 — 05 November 2026 |
+| Version / baseline | 1.1 — 05 November 2026 |
 | Status | **Engineering draft; review and final Confluence evidence required** |
 | Environment | DEV POC; AWS `eu-west-1`; EKS `gg-poc-dev`; namespace `argocd` |
 | Reviewed source | [`nvkasun/implementation`](https://github.com/nvkasun/implementation), `main` commit `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` |
@@ -537,7 +537,7 @@ The manager's illustrative diagram contains runtime utility/Fluent Bit sidecars,
 | 2 | [`diagram-q-phase3-oci-private-ecr.svg`](assets/diagrams/diagram-q-phase3-oci-private-ecr.svg) | Private ECR chart publication and in-cluster token refresh |
 | 3 | [`diagram-r-phase3-alb-and-drift.svg`](assets/diagrams/diagram-r-phase3-alb-and-drift.svg) | Argo CD resident internal ALB ingress and post-reconcile health |
 
-All diagrams follow the documentation set's white/navy/teal visual theme, are embedded as images and should be exported to approved Confluence formats as needed.
+All diagrams follow the documentation set's white/navy/teal visual theme and are embedded as **complete native SVG illustrations**. The three files were rebuilt in revision 1.1 after an SVG-generation defect escaped portions of the diagram markup into a footer text field. Diagram content now includes its intended panels, connectors and labels as native SVG elements. Export to approved Confluence formats as needed.
 
 ### 16.2 Source-to-feature map
 
@@ -576,6 +576,7 @@ All diagrams follow the documentation set's white/navy/teal visual theme, are em
 | Version | Date | Description | Review |
 | --- | --- | --- | --- |
 | 1.0 | 05-Nov-2026 | Initial Microsoft Learn–style Phase 3 reference: terminology, prerequisites, architecture, four-step gated convergence, private OCI/ECR, token refresh, ingress, acceptance, troubleshooting and three embedded diagrams | Technical/security/operations review pending |
+| 1.1 | 05-Nov-2026 | Rebuilt and verified all three incomplete SVG diagrams; corrected missing panels, arrows and labels caused by escaped markup in the generated SVG footer | Visual defect corrected; technical approval pending |
 
 **Publication review:** Confirm corporate source SHA and workflow evidence, verify sensitive image content, inspect the three diagrams against the live architecture, and obtain cloud platform, GitOps, security and network sign-off before the final Confluence publication.
 
