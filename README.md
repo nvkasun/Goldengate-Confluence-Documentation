@@ -12,6 +12,10 @@ Start with [00 — Solution Overview](docs/00-overview.md) if you are new to Ora
 
 The manager's reference architecture includes a conceptual Oracle→PostgreSQL pod design. The **actual DEV implementation differs intentionally**: four GoldenGate runtimes in two pipelines, a shared platform Fluent Bit DaemonSet, a separate passive monitor and DBA-controlled replication process configuration. The original GoldenGate 19c PROD/DR estate was **not migrated** by this POC.
 
+![Six-phase GoldenGate EKS deployment workflow](docs/assets/diagrams/diagram-f-six-phase-main.svg)
+
+*Figure — The complete application deployment lifecycle. Each phase has an independent validation or ownership boundary.*
+
 ## Follow a deployment from Git to a healthy runtime
 
 <details>
@@ -28,6 +32,10 @@ The manager's reference architecture includes a conceptual Oracle→PostgreSQL p
 
 **Important:** A successful six-phase deployment establishes infrastructure and operational health gates. **Extract, Replicat, paths, trails and DB aliases are configured by the DBA**; a separate source-to-target database test is required to prove CDC.
 
+![PostgreSQL to SQL Server GoldenGate CDC](docs/assets/diagrams/diagram-c-postgresql-mssql-cdc.svg)
+
+*Figure — The tested CDC data path. Receiver statistics display WebSocket protocol `WS`; TLS termination needs independent verification.*
+
 ## Validate the actual data path
 
 [08 — PostgreSQL → SQL Server CDC Validation](docs/08-pg-to-mssql-replication.md) records the tested path from Extract `EPG001` to Replicat `RMS001` through WSS Distribution and Receiver. A synthetic row was inserted, updated and deleted **at the PostgreSQL source only**, with corresponding observations at SQL Server. The source and target matched at each stage. This is **functional evidence for one POC scenario**, not a production RPO/RTO or throughput certification.
@@ -42,7 +50,7 @@ The manager's reference architecture includes a conceptual Oracle→PostgreSQL p
 
 Each chapter embeds its relevant **native SVG architecture diagrams**, stored in [`docs/assets/diagrams/`](docs/assets/diagrams/). These explain how components relate; they are **not** screenshots of production AWS accounts, live GoldenGate UIs or completed recovery drills.
 
-The original CDC test screenshot set **20–28** and corporate workflow screenshots must be attached by an authorized project owner before final Confluence publication. Do not substitute an architecture illustration or generate a simulated UI image to claim test evidence.
+Genuine timestamped POC screenshots have been located and mapped in the [evidence register](docs/EVIDENCE_REGISTER.md). They must be **reviewed, redacted and attached by an authorized project owner** before final Confluence publication; architecture diagrams are not substitutes for this evidence. Do not substitute an architecture illustration or generate a simulated UI image to claim test evidence.
 
 Read [Publication standards and checklist](docs/PUBLICATION_GUIDE.md) and [Evidence attachment register](docs/EVIDENCE_REGISTER.md) before publishing.
 
