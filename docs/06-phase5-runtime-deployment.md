@@ -21,6 +21,8 @@
 
 **Reading guide:** [Start here](../README.md) · [Publication and real screenshot requirements](PUBLICATION_GUIDE.md) · [Original evidence register](EVIDENCE_REGISTER.md). Explanatory SVG diagrams are not substitutes for live evidence.
 
+**CDC transport evidence clarification (06-Nov-2026):** The genuine receiver screenshot `image(20261105-171713).png` labels **Transfer Protocol: WS** and shows a port-443 endpoint. It supports WebSocket traffic and target trail writes; it does **not by itself establish WSS/TLS end-to-end or certificate validation**. Verify GoldenGate Distribution path security, ALB termination and the receiver endpoint separately before making a TLS compliance claim.
+
 ## Quick navigation
 
 [Purpose and prerequisites](#1-purpose-prerequisites-and-architecture-boundaries) · [Terminology](#2-terminology-for-new-engineers) · [Lifecycle](#3-four-job-phase-5-runtime-lifecycle) · [Inventory](#4-deployed-goldengate-runtime-inventory) · [Artifact delivery](#5-runtime-image-and-helm-oci-delivery) · [StatefulSet anatomy](#6-statefulset-and-service-architecture) · [Storage](#7-efs-pvc-and-goldengate-state-protection) · [Secrets](#8-secrets-store-csi-and-administrative-identity) · [Registered name](#9-persistent-service-manager-registration-and-nginx-routing) · [CA trust](#10-enterprise-ca-trustpoint-registration) · [ApplicationSet](#11-argo-cd-applicationset-and-runtime-presence) · [Strict acceptance](#12-strict-runtime-acceptance--phase-5d) · [Runbooks](#13-operational-checks-and-troubleshooting) · [Traceability](#14-manager-poc-requirements-traceability) · [Risks](#15-known-limitations-and-production-readiness) · [References](#16-implementation-references-and-change-history)
@@ -65,22 +67,22 @@ The manager's POC success criteria require a repeatable container deployment, se
 
 **Term reference**
 
-- ****Canonical**** — The single authoritative definition of a setting or runtime identity; Folder name identifies a runtime; `environment.yaml` defines shared values
-- ****`singleRuntime`**** — One isolated GoldenGate runtime per Kubernetes StatefulSet/Helm release; Each `gg-...` descriptor produces one deployment
-- ****StatefulSet**** — Kubernetes controller intended for workloads with a stable pod identity and persistent state; GoldenGate pod `<runtime>-0`
-- ****Init container**** — Container that completes preparation before the main application starts; `prepare-u02-permissions`
-- ****PersistentVolumeClaim (PVC)**** — Kubernetes claim that binds a stable volume to a pod; `<runtime>-u02`
-- ****EFS CSI**** — Driver that dynamically mounts AWS EFS into Kubernetes; EFS access point, StorageClass and PVC mount at `/u02`
-- ****`Retain`**** — Storage reclaim behavior that prevents automatic underlying PV deletion after claim release; Per-runtime EFS StorageClass reclaim policy
-- ****Secrets Store CSI**** — Driver/provider that mounts approved external secrets into a pod; AWS admin and certificate objects
-- ****Helm OCI chart**** — A versioned Kubernetes application package stored in a registry; `oci://<approved-ecr>/helm/goldengate`
-- ****ApplicationSet**** — Argo CD controller resource that generates and manages an Application; One per GoldenGate runtime
-- ****Reconciliation**** — Apply the current version-controlled Kubernetes desired state; Refresh a runtime ApplicationSet/child Application
-- ****Service Manager**** — GoldenGate management service that holds registered application deployments; Local REST discovery of the real registered deployment name
-- ****Trail**** — GoldenGate stream file with captured/received change records; Source `pa`, target `ra` in the verified CDC pipeline
-- ****Trustpoint**** — Trusted CA certificate registered in GoldenGate's certificate store; `ADCB_SUBCA01`, `ADCB_ROOTCA`
-- ****`AWSCURRENT`**** — Current-version marker in Secrets Manager; Metadata verified in Phase 4G; not a proof the secret is valid for login
-- ****Strict acceptance**** — Independent read-only verification that live resources fully match required state; Phase 5D `HEALTHY`/ `BROKEN` classifier
+- **Canonical** — The single authoritative definition of a setting or runtime identity; Folder name identifies a runtime; `environment.yaml` defines shared values
+- **`singleRuntime`** — One isolated GoldenGate runtime per Kubernetes StatefulSet/Helm release; Each `gg-...` descriptor produces one deployment
+- **StatefulSet** — Kubernetes controller intended for workloads with a stable pod identity and persistent state; GoldenGate pod `<runtime>-0`
+- **Init container** — Container that completes preparation before the main application starts; `prepare-u02-permissions`
+- **PersistentVolumeClaim (PVC)** — Kubernetes claim that binds a stable volume to a pod; `<runtime>-u02`
+- **EFS CSI** — Driver that dynamically mounts AWS EFS into Kubernetes; EFS access point, StorageClass and PVC mount at `/u02`
+- **`Retain`** — Storage reclaim behavior that prevents automatic underlying PV deletion after claim release; Per-runtime EFS StorageClass reclaim policy
+- **Secrets Store CSI** — Driver/provider that mounts approved external secrets into a pod; AWS admin and certificate objects
+- **Helm OCI chart** — A versioned Kubernetes application package stored in a registry; `oci://<approved-ecr>/helm/goldengate`
+- **ApplicationSet** — Argo CD controller resource that generates and manages an Application; One per GoldenGate runtime
+- **Reconciliation** — Apply the current version-controlled Kubernetes desired state; Refresh a runtime ApplicationSet/child Application
+- **Service Manager** — GoldenGate management service that holds registered application deployments; Local REST discovery of the real registered deployment name
+- **Trail** — GoldenGate stream file with captured/received change records; Source `pa`, target `ra` in the verified CDC pipeline
+- **Trustpoint** — Trusted CA certificate registered in GoldenGate's certificate store; `ADCB_SUBCA01`, `ADCB_ROOTCA`
+- **`AWSCURRENT`** — Current-version marker in Secrets Manager; Metadata verified in Phase 4G; not a proof the secret is valid for login
+- **Strict acceptance** — Independent read-only verification that live resources fully match required state; Phase 5D `HEALTHY`/ `BROKEN` classifier
 
 
 **Key distinction:** A **runtime ID** in Git/Kubernetes is not necessarily the same as the **registered GoldenGate deployment name** retained in the Service Manager database. The runtime startup hooks determine the real registered name without renaming existing GoldenGate state.
@@ -253,7 +255,7 @@ The init container currently runs with `runAsUser: 0`, `runAsGroup: 0`. The revi
 
 ALB HTTPS listener **443** is separate from internal pod/service port 8443. The shared ALB ingress uses **`target-type: ip`** for ClusterIP services and declares its own HTTPS listener/certificate settings. Only the resident/standalone ingress owns ALB-global exclusive annotations like `scheme: internal`; runtime joining ingresses use `shared` mode.
 
-The successful PostgreSQL→SQL Server path used **WSS** between Distribution and Receiver. This transport choice should not be confused with the database's own native PostgreSQL/SQL Server listener connectivity.
+The successful PostgreSQL→SQL Server path used **WebSocket** between Distribution and Receiver. This transport choice should not be confused with the database's own native PostgreSQL/SQL Server listener connectivity.
 
 ### 6.4 Operational health caveat
 
@@ -519,7 +521,7 @@ These are operator/GoldenGate UI and **Phase 6 passive monitor + separate CDC SQ
 
 ### 12.4 Recorded functional evidence for this POC
 
-For the PostgreSQL→SQL Server pipeline, a controlled synthetic record `id=1001` was inserted, updated and deleted **at the PostgreSQL source only**. SQL Server showed the matching inserted row, updated values and final absence after delete. GoldenGate source Extract and target Replicat each reported **1 INSERT, 1 UPDATE and 1 DELETE**; the Distribution and Receiver statistics showed a functioning WSS transport path.
+For the PostgreSQL→SQL Server pipeline, a controlled synthetic record `id=1001` was inserted, updated and deleted **at the PostgreSQL source only**. SQL Server showed the matching inserted row, updated values and final absence after delete. GoldenGate source Extract and target Replicat each reported **1 INSERT, 1 UPDATE and 1 DELETE**; the Distribution and Receiver statistics showed a functioning WebSocket transport path.
 
 This proves one end-to-end functional CDC pattern at the test baseline—not backup/restore, disaster recovery, a throughput target or Oracle→PostgreSQL CDC. See the planned [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md).
 
