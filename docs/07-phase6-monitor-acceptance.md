@@ -58,22 +58,22 @@ Phase 6 adds a shared, **passive** monitoring service that discovers GoldenGate 
 
 **Term reference**
 
-- ****Canonical**** — One authoritative source of a setting or runtime identity; Active runtime list generated from `envs/dev/pipelines/` descriptor files
-- ****Passive monitor**** — Observes/report health without changing the observed workload; Collector reads GoldenGate REST and writes monitor state, never controls replication
-- ****Leader / lease**** — Temporary exclusive right for a monitor worker to update a deployment's state; DynamoDB `LEASE` item per deployment
-- ****Fencing**** — Guard preventing a previously valid leader from writing after losing ownership; Conditional DynamoDB state writes tied to current lease
-- ****DynamoDB partition key**** — First component of a stored item's identity; `pipeline` attribute uses the **runtime deployment ID**
-- ****Sort key / record type**** — Second component identifying CONFIG, LEASE or a state record; `recordType=CONFIG`, `LEASE`, `STATE#_deployment`, or `STATE#<process>`
-- ****Stale**** — Monitoring data too old to trust as a current observation; `staleAfterSeconds: 120` in DEV
-- ****PMS**** — GoldenGate Performance Metrics Service data; Bounded `/services/v2/mpoints/processes` inventory and details
-- ****Critical service**** — GoldenGate service whose reachability matters to runtime health; `adminsrvr`, `distsrvr`, `recvsrvr`
-- ****Liveness `/healthz`**** — Verifies HTTP process is alive; Does **not** query DynamoDB
-- ****Readiness `/readyz`**** — Verifies collector readiness and bounded DynamoDB `DescribeTable`; Required for pod readiness and Phase 6D
-- ****Discovery `EMPTY`**** — No actual Extract/Replicat has yet been configured; Accepted in automated deployment-health gate
-- ****Discovery `OK`**** — Valid process inventory retrieved; Each reported row checked for stale/ABENDED/malformed state
-- ****CloudWatch kill switch**** — Hard global publication control; `CLOUDWATCH_PUBLISH_ENABLED` must be literal true
-- ****Per-runtime metrics gate**** — Additional permission to publish a selected runtime's metrics; DynamoDB `CONFIG.metricsEnabled` must also be literal true
-- ****Strict final acceptance**** — Evaluates required and legitimately skipped jobs against the actual resolved workflow mode; Phase 6F `phase6_final.py`
+- **Canonical** — One authoritative source of a setting or runtime identity; Active runtime list generated from `envs/dev/pipelines/` descriptor files
+- **Passive monitor** — Observes/report health without changing the observed workload; Collector reads GoldenGate REST and writes monitor state, never controls replication
+- **Leader / lease** — Temporary exclusive right for a monitor worker to update a deployment's state; DynamoDB `LEASE` item per deployment
+- **Fencing** — Guard preventing a previously valid leader from writing after losing ownership; Conditional DynamoDB state writes tied to current lease
+- **DynamoDB partition key** — First component of a stored item's identity; `pipeline` attribute uses the **runtime deployment ID**
+- **Sort key / record type** — Second component identifying CONFIG, LEASE or a state record; `recordType=CONFIG`, `LEASE`, `STATE#_deployment`, or `STATE#<process>`
+- **Stale** — Monitoring data too old to trust as a current observation; `staleAfterSeconds: 120` in DEV
+- **PMS** — GoldenGate Performance Metrics Service data; Bounded `/services/v2/mpoints/processes` inventory and details
+- **Critical service** — GoldenGate service whose reachability matters to runtime health; `adminsrvr`, `distsrvr`, `recvsrvr`
+- **Liveness `/healthz`** — Verifies HTTP process is alive; Does **not** query DynamoDB
+- **Readiness `/readyz`** — Verifies collector readiness and bounded DynamoDB `DescribeTable`; Required for pod readiness and Phase 6D
+- **Discovery `EMPTY`** — No actual Extract/Replicat has yet been configured; Accepted in automated deployment-health gate
+- **Discovery `OK`** — Valid process inventory retrieved; Each reported row checked for stale/ABENDED/malformed state
+- **CloudWatch kill switch** — Hard global publication control; `CLOUDWATCH_PUBLISH_ENABLED` must be literal true
+- **Per-runtime metrics gate** — Additional permission to publish a selected runtime's metrics; DynamoDB `CONFIG.metricsEnabled` must also be literal true
+- **Strict final acceptance** — Evaluates required and legitimately skipped jobs against the actual resolved workflow mode; Phase 6F `phase6_final.py`
 
 
 **Important naming:** In the DynamoDB table the partition-key attribute is called `pipeline`, but the monitor writes **one partition per runtime deployment ID**. The UI groups multiple deployments into two logical POC pipelines; these are different identity levels.
@@ -273,13 +273,14 @@ The live-contracted monitoring implementation **does not poll** `/heartbeat` (re
 
 ### 7.1 HTTP entry points
 
-| Endpoint | Function | Backend use |
-| --- | --- | --- |
-| `GET /` | Read-only HTML dashboard grouped by logical pipeline | Canonical DynamoDB status/process records |
-| `GET /api/status` | JSON status grouped by logical pipeline | `GetItem`/`Query` only |
-| `GET /api/processes` | JSON deployments with process details | Canonical `STATE#` only; Phase 6E input |
-| `GET /healthz` | Process liveness | Does **not** contact DynamoDB |
-| `GET /readyz` | Collector readiness and bounded `DescribeTable` | Can return 503 when not ready |
+**Endpoint details**
+
+- **`GET /`** — Read-only HTML dashboard grouped by logical pipeline; Canonical DynamoDB status/process records
+- **`GET /api/status`** — JSON status grouped by logical pipeline; `GetItem`/`Query` only
+- **`GET /api/processes`** — JSON deployments with process details; Canonical `STATE#` only; Phase 6E input
+- **`GET /healthz`** — Process liveness; Does **not** contact DynamoDB
+- **`GET /readyz`** — Collector readiness and bounded `DescribeTable`; Can return 503 when not ready
+
 
 The portal is exposed by the shared internal ALB: client HTTPS 443 terminates at ALB; the monitor Service and pod speak **HTTP 8080**. This is an expected ingress boundary, not a reason to configure HTTP->HTTPS at the pod backend.
 
@@ -590,12 +591,13 @@ An approved monitor chart/image rollback and global publication switch disableme
 
 ### 16.1 Diagram files
 
-| Figure | Repository image | Purpose |
-| --- | --- | --- |
-| 1 | [`diagram-aa-phase6-six-job-acceptance.svg`](assets/diagrams/diagram-aa-phase6-six-job-acceptance.svg) | Six-job lifecycle and mode-aware final gate |
-| 2 | [`diagram-ab-phase6-monitor-collector.svg`](assets/diagrams/diagram-ab-phase6-monitor-collector.svg) | Passive collector, registry, lease/fencing and portal |
-| 3 | [`diagram-ad-phase6-cloudwatch-gates.svg`](assets/diagrams/diagram-ad-phase6-cloudwatch-gates.svg) | Global and per-runtime CloudWatch publication gates |
-| 4 | [`diagram-ac-phase6-health-classifier.svg`](assets/diagrams/diagram-ac-phase6-health-classifier.svg) | Generic process-discovery safety acceptance |
+**Figure details**
+
+- **1** — [`diagram-aa-phase6-six-job-acceptance.svg`](assets/diagrams/diagram-aa-phase6-six-job-acceptance.svg); Six-job lifecycle and mode-aware final gate
+- **2** — [`diagram-ab-phase6-monitor-collector.svg`](assets/diagrams/diagram-ab-phase6-monitor-collector.svg); Passive collector, registry, lease/fencing and portal
+- **3** — [`diagram-ad-phase6-cloudwatch-gates.svg`](assets/diagrams/diagram-ad-phase6-cloudwatch-gates.svg); Global and per-runtime CloudWatch publication gates
+- **4** — [`diagram-ac-phase6-health-classifier.svg`](assets/diagrams/diagram-ac-phase6-health-classifier.svg); Generic process-discovery safety acceptance
+
 
 All SVG files use the same white/navy/teal theme as previous pages. The diagrams represent **logical control and data flows**, not an approved low-level network topology.
 
