@@ -17,7 +17,7 @@
 | Information classification | **[TO CONFIRM — follow ADCB internal classification and Confluence access policies]** |
 | Evidence register | **[PLACEHOLDER — link to approved evidence index / Confluence attachments]** |
 
-> **Diagram format:** Six Mermaid diagrams are embedded directly in this Markdown source so architecture changes can be reviewed alongside code. GitHub renders Mermaid; Confluence may require a Mermaid-enabled macro or an exported SVG/PNG/draw.io image. Each figure retains a clearly labeled final-image replacement placeholder. Every diagram is a logical representation rather than a claim of independently verified production network routes.
+> **Architecture images:** Six actual SVG image files are stored under `docs/assets/diagrams/` and embedded in the correct sections below. GitHub displays these images directly in the page. For Confluence sites that require PNG, export or replace them with approved PNG files. Diagrams are logical, pending bank architecture review.
 
 **Evidence status terminology used throughout**
 
@@ -64,28 +64,13 @@ The reference architecture supplied for this initiative depicts **Oracle GoldenG
 
 ### Diagram A — Existing GoldenGate 19c Classic (reference only)
 
-```mermaid
-flowchart LR
-    subgraph PR["ADCB INJIZAT — PROD (reference)"]
-      PDB["Oracle production database"]
-      PGG["GoldenGate 19c Classic"]
-      PACFS[("ACFS / trail storage")]
-      PDB --> PGG --> PACFS
-    end
-    subgraph DR["ADCB DOZ — DR (reference)"]
-      DGG["GoldenGate 19c Classic"]
-      DDB["Oracle DR database"]
-      DACFS[("ACFS / trail storage")]
-      DACFS --> DGG --> DDB
-    end
-    PACFS -->|"Reference replication / DR flow"| DACFS
-    OPS["DBA / operations"] -. "Operations" .-> PGG
-    OPS -. "Operations" .-> DGG
-```
+![Current-state GoldenGate 19c Classic architecture](assets/diagrams/diagram-a-current-state.svg)
+
+
 
 *Figure A — Simplified conceptual redraw based on the manager's existing-state Oracle-to-Oracle PROD/DR reference, **not** an as-built reconstruction or evidence of a production cutover. Confirm precise active/passive component direction and storage topology against the original approved diagram before Confluence publication.*
 
-**[IMAGE REPLACEMENT PLACEHOLDER — Approved current-state diagram or draw.io/PNG export]**
+*[Optional — replace with approved, finalized Confluence architecture image after technical review.]*
 
 ### 2.2 Why EKS / intended benefits
 
@@ -105,67 +90,13 @@ The POC is designed as a **controlled proving ground**. It does not itself autho
 
 ### Diagram B — As-built logical AWS EKS architecture
 
-```mermaid
-flowchart TB
-    OP["Authorized engineering operator"] -->|"Manual MAIN dispatch / approval"| GH["GitHub Actions — 6-phase orchestrator"]
-    ORA["Oracle Container Registry"] -->|"Approved image import"| SYNC["Image sync workflow"]
-    subgraph ENG["Engineering / build account"]
-      ECR["Private Amazon ECR\nGoldenGate images + OCI Helm charts"]
-    end
-    SYNC --> ECR
-    GH -->|"IaC / deployment orchestration"| AWS["AWS prerequisites — Terraform"]
-    GH -->|"Chart publishing + Argo reconciliation"| ARGO
+![As-built AWS EKS GoldenGate architecture](assets/diagrams/diagram-b-aws-eks-as-built.svg)
 
-    subgraph WORK["POC workload account · eu-west-1"]
-      ALB["Internal ALB + ACM HTTPS"]
-      EFS[("EFS · persistent /u02")]
-      SM["Secrets Manager"]
-      DDB[("DynamoDB · monitor state/config")]
-      CW["CloudWatch Logs / metrics / dashboards"]
-      AWS
-      subgraph EKS["Private EKS · gg-poc-dev"]
-        ARGO["Argo CD · argocd namespace"]
-        CSI["Secrets Store CSI"]
-        subgraph RT["goldengate-dev · GoldenGate StatefulSets"]
-          PG1["PostgreSQL source · 001"]
-          MS1["SQL Server target · 001"]
-          OR2["Oracle source · 002"]
-          PG2["PostgreSQL target · 002"]
-        end
-        subgraph MONNS["goldengate-monitoring"]
-          MON["Passive gg-monitor"]
-        end
-        FLB["Shared Fluent Bit DaemonSet"]
-        CWO["CloudWatch Observability"]
-      end
-    end
 
-    ECR -->|"OCI charts / image pulls"| ARGO
-    ECR -->|"Runtime images"| RT
-    ARGO -->|"ApplicationSet / Helm reconciliation"| RT
-    ALB -->|"Private HTTPS management"| RT
-    ALB -->|"Private portal"| MON
-    SM -->|"CSI-mounted secrets/certs"| CSI
-    CSI --> RT
-    CSI --> MON
-    RT -->|"PVCs"| EFS
-    MON -->|"Read-only GoldenGate REST"| RT
-    MON -->|"Lease + state + CONFIG"| DDB
-    MON -->|"Gated process metrics"| CW
-    RT -. "Container stdout/stderr" .-> FLB
-    MON -. "Container stdout/stderr" .-> FLB
-    FLB --> CW
-    CWO --> CW
-    PGDB[("POC PostgreSQL DB")] <-->|"Private DB connectivity"| PG1
-    MSDB[("POC SQL Server DB")] <-->|"Private DB connectivity"| MS1
-    ODB[("Oracle test source · separately validated later")] -. "Private DB connectivity" .-> OR2
-    PGDB2[("PostgreSQL test target · separately validated later")] -. "Private DB connectivity" .-> PG2
-    PG1 ==>|"CDC transport · WSS"| MS1
-```
 
 *Figure B — Logical as-built component relationships, not a routing, subnet, security-group or IAM implementation diagram. Engineering ECR and workload EKS occupy separate accounts. Database access is direct/private from the appropriate runtime, **not routed through the management ALB**; the ALB serves management/monitor ingress and GoldenGate secure transport endpoints as configured. The Oracle→PostgreSQL pipeline is a deployed topology but not yet a verified CDC result. Validate exact network-account boundaries before producing a detailed network topology.*
 
-**[IMAGE REPLACEMENT PLACEHOLDER — Final approved AWS multi-account draw.io/PNG architecture]**
+*[Optional — replace with approved, finalized Confluence architecture image after technical review.]*
 
 ### 3.1 Logical component inventory
 
@@ -210,26 +141,13 @@ With retained volumes, GoldenGate's **registered Service Manager deployment name
 
 ### Diagram D — Image and Helm OCI artifact delivery lifecycle
 
-```mermaid
-flowchart LR
-    ORA["Oracle Container Registry\napproved vendor images"] -->|"Controlled import"| SYNC["OPS 91 · ECR image sync"]
-    SYNC --> ECR[("Engineering private ECR")]
-    DESC["Canonical env + runtime descriptors"] --> MAIN["GitHub Actions MAIN"]
-    MAN["Manual dispatch + approval"] --> MAIN
-    MAIN -->|"Resolve selected runtimes"| P5["Phase 5 · chart validation / publication"]
-    P5 -->|"Versioned Helm OCI chart"| ECR
-    ECR -->|"Authorized OCI chart fetch"| ARGO["Argo CD ApplicationSets"]
-    ECR -->|"Approved image pull"| POD["EKS GoldenGate StatefulSet"]
-    ARGO -->|"Desired-state reconciliation"| POD
-    POD -->|"Preserve /u02"| EFS[("EFS persistent state")]
-    P5 -->|"Post-reconcile CA trust registration"| CA["Service Manager truststore"]
-    POD --> CA
-    POD -->|"Readiness + final monitor acceptance"| ACCEPT["Phase 5/6 acceptance"]
-```
+![Image and Helm OCI delivery lifecycle](assets/diagrams/diagram-d-artifact-delivery.svg)
+
+
 
 *Figure D — Reusable image-sync and deployment pathways; the standard MAIN Deploy resolves existing approved images rather than rebuilding Oracle GoldenGate binaries on every run. Distinguish corporate image-scan/provenance evidence from the mere presence of a registry artifact.*
 
-**[IMAGE REPLACEMENT PLACEHOLDER — Approved build/deploy lifecycle diagram]**
+*[Optional — replace with approved, finalized Confluence architecture image after technical review.]*
 
 ### 4.2 GitOps and runtime configuration ownership
 
@@ -241,24 +159,13 @@ A green infrastructure workflow is **not sufficient evidence of CDC operation**.
 
 ### Diagram C — Verified PostgreSQL → SQL Server CDC flow
 
-```mermaid
-flowchart LR
-    PGDB[("PostgreSQL · defaultdb\ngg_poc.replication_test")]
-    PUB["Logical publication\ngg_poc_cdc_pub"]
-    EXT["Extract EPG001\nPostgreSQL runtime"]
-    PA[("Local encrypted trail · pa\nPersistent /u02")]
-    DIST["Distribution Path\nDP_PG_MSSQL_001"]
-    WSS{{"Private secure transport · WSS"}}
-    RECV["Receiver Path\nDP_PG_MSSQL_001"]
-    RA[("Remote trail · ra\nPersistent /u02")]
-    REP["Replicat RMS001\nSQL Server runtime"]
-    MSDB[("SQL Server · goldengate_poc\ngg_poc.replication_test")]
-    PGDB -->|"INSERT / UPDATE / DELETE"| PUB --> EXT --> PA --> DIST --> WSS --> RECV --> RA --> REP --> MSDB
-```
+![Verified PostgreSQL to SQL Server CDC](assets/diagrams/diagram-c-postgresql-mssql-cdc.svg)
+
+
 
 *Figure C — Functionally verified synthetic row ID 1001: 1 captured and applied INSERT, 1 UPDATE and 1 DELETE. Source and target SQL evidence agrees with GoldenGate Extract and Replicat statistics. Replication processes/paths were configured manually for the POC, separate from GitOps infrastructure reconciliation.*
 
-**[IMAGE REPLACEMENT PLACEHOLDER — Final CDC dataflow diagram]**
+*[Optional — replace with approved, finalized Confluence architecture image after technical review.]*
 
 ```text
 PostgreSQL defaultdb.gg_poc.replication_test
@@ -291,26 +198,13 @@ The PostgreSQL logical publication explicitly includes INSERT, UPDATE and DELETE
 
 ### Diagram E — Security, logging and passive monitoring boundaries
 
-```mermaid
-flowchart TB
-    SM["Bank-controlled AWS Secrets Manager"] -->|"Approved secrets + TLS chain"| CSI["Secrets Store CSI"]
-    CSI -->|"Mount, no hardcoded credentials"| GG["GoldenGate runtime pods"]
-    CSI -->|"Approved monitor credentials"| MON["Passive gg-monitor"]
-    CA["Phase 5B CA registrar"] -->|"Read, validate, skip matches / register missing"| API["Service Manager truststore API"]
-    GG --> API
-    MON -->|"Read-only REST: services and processes"| GG
-    MON <-->|"Lease / STATE / CONFIG"| DDB[("DynamoDB")]
-    MON -->|"CloudWatch publication subject to gates"| CW["CloudWatch metrics"]
-    GG -. "Container stdout/stderr" .-> FB["Fluent Bit · node DaemonSet"]
-    MON -. "Container stdout/stderr" .-> FB
-    FB -->|"Namespace-scoped delivery"| LOGS["CloudWatch Logs"]
-    CWO["CloudWatch Observability\nEKS/container metrics"] --> CW
-    EF[("EFS /u02 GG file logs")] -. "Not currently tailed by Fluent Bit" .-> GAP["Separate future file-log mechanism"]
-```
+![Security and passive observability architecture](assets/diagrams/diagram-e-security-observability.svg)
+
+
 
 *Figure E — Three distinct telemetry functions: Fluent Bit container log shipping, AWS-native container metrics, and a passive GoldenGate REST collector with DynamoDB state. No runtime Fluent Bit or utility sidecars, no monitoring-controlled Extract/Replicat start/stop, and no claim of live notification delivery.*
 
-**[IMAGE REPLACEMENT PLACEHOLDER — Approved observability and trust diagram]**
+*[Optional — replace with approved, finalized Confluence architecture image after technical review.]*
 
 ---
 
@@ -334,26 +228,13 @@ The corporate MAIN run supports **Validate** and explicitly authorized **Deploy*
 
 ### Diagram F — Six-phase MAIN lifecycle and operational separation
 
-```mermaid
-flowchart TD
-    MAN["Operator · workflow_dispatch"] --> MODE{"Action?"}
-    MODE -->|"Validate"| V["Phase 1 model + local validation\nother deploy-gated mutations skipped"]
-    MODE -->|"Deploy · approved"| AUTH["Protected authorization + governance guards"]
-    AUTH --> P1["1 · Canonical model, discovery and preflight"]
-    P1 --> P2["2 · AWS prerequisites"]
-    P2 --> P3["3 · Argo CD ownership / reconciliation"]
-    P3 --> P4["4 · Platform, observability and shared secrets"]
-    P4 --> P5["5 · Selected GoldenGate runtimes + CA registration"]
-    P5 --> P6["6 · Passive monitor + final acceptance"]
-    P6 --> OK["Successful deployment acceptance"]
-    V --> VV["Validation result · no runtime deployment"]
-    P5 -. "Does not create or start CDC processes" .-> DBA["DBA/operator configures\nExtract / Distribution / Receiver / Replicat"]
-    AUTH -. "Failure blocks downstream phases" .-> STOP["Fail closed"]
-```
+![Six-phase MAIN deployment lifecycle](assets/diagrams/diagram-f-six-phase-main.svg)
+
+
 
 *Figure F — Conceptual sequential high-level orchestration; the real GitHub Actions workflow contains conditionally skipped jobs, reusable workflows and dependency gates. It must not be read as a substitute for the exact workflow DAG. Validate performs only the validations specifically permitted by workflow mode and does not register CAs or reconcile runtimes. A governance override is exceptional and requires authorized justification.*
 
-**[IMAGE REPLACEMENT PLACEHOLDER — Exact GitHub Actions DAG export or approved flowchart]**
+*[Optional — replace with approved, finalized Confluence architecture image after technical review.]*
 
 ---
 
@@ -550,6 +431,7 @@ All diagrams should be authored as separate controlled artifacts, clearly versio
 | Version | Date | Change summary | Review / publication |
 | --- | --- | --- | --- |
 | 1.0 | 05-Nov-2026 | Initial comprehensive parent page based on six-phase POC implementation and verified PostgreSQL→SQL Server CDC | Draft for technical review |
+| 1.1 | 05-Nov-2026 | Embed six repository-managed SVG images into the Confluence landing-page source | Pending architecture review |
 
 ---
 
