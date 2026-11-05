@@ -7,8 +7,8 @@
 | Document control | Value |
 | --- | --- |
 | Document ID | GG-EKS-POC-OVERVIEW-001 |
-| Version / baseline | 1.0 — 05 November 2026 |
-| Status | Initial architecture documentation — technical review required before Confluence publication |
+| Version / baseline | 1.2 — 05 November 2026 |
+| Status | Technical content reviewed against the personal implementation mirror; bank architecture/operations/security approval and final Confluence publishing outstanding |
 | Environment | DEV / POC, AWS Europe (Ireland), `eu-west-1` |
 | Implementation source | [GoldenGate implementation repository](https://github.com/nvkasun/implementation) |
 | Reviewed implementation reference | `main`, commit `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` (personal mirror; checked 05 November 2026) |
@@ -16,8 +16,14 @@
 | Document owner / approver | **[TO CONFIRM — team, technical owner, architecture/security reviewers]** |
 | Information classification | **[TO CONFIRM — follow ADCB internal classification and Confluence access policies]** |
 | Evidence register | **[PLACEHOLDER — link to approved evidence index / Confluence attachments]** |
+| POC functional baseline | PostgreSQL → SQL Server CDC demonstration and four-runtime CA registration, 05 November 2026 |
+| Deployment governance status | POC break-glass override default requires review; see §5.1 and §10.1 |
 
-> **Architecture images:** Six actual SVG image files are stored under `docs/assets/diagrams/` and embedded in the correct sections below. GitHub displays these images directly in the page. For Confluence sites that require PNG, export or replace them with approved PNG files. Diagrams are logical, pending bank architecture review.
+> **Architecture images:** Six repository-managed SVG diagrams are embedded directly in this Markdown page under `docs/assets/diagrams/`. They are logical diagrams for engineering review, **not signed-off infrastructure/network drawings**. For Confluence, use the appropriate image export or approved PNG attachment; the illustrated PNG concept images prepared separately are not identical to the repository-managed SVG assets. Diagram and topology accuracy must be reviewed before publication.
+
+### Quick navigation
+
+[Executive summary](#1-executive-summary) · [Current state](#2-background-and-scope) · [As-built architecture](#3-as-built-architecture-and-system-boundaries) · [Solution flows](#4-how-the-complete-solution-operates) · [Six phases](#5-automated-six-phase-deployment-lifecycle) · [Runtime inventory](#6-deployed-runtime-inventory) · [CDC proof](#7-demonstrated-replication-functionality-and-results) · [Security](#8-security-and-operational-governance) · [Monitoring](#9-observability-monitoring-and-alerting-design) · [Readiness](#10-poc-acceptance-snapshot-and-production-readiness) · [Child pages](#11-navigation-and-implementation-ownership) · [Evidence register](#12-architecture-diagrams-and-evidence-insertion-register)
 
 **Evidence status terminology used throughout**
 
@@ -128,6 +134,16 @@ With retained volumes, GoldenGate's **registered Service Manager deployment name
 
 ---
 
+### 3.4 EFS managed-mode ownership and decommission boundaries
+
+The current `envs/dev/efs.tf` implements **one managed EFS module instance per applicable runtime**, selected from the canonical managed-EFS inventory. The filesystem and mount targets are Terraform-managed; access points are **CSI-provisioned**, rather than independently declared by that Terraform EFS module. The shared EFS security group is looked up as an existing infrastructure-owned resource.
+
+The filesystem's deterministic creation token and runtime tags support inventory checks across repeated workflow runs. Kubernetes renders the runtime-specific PVC/StorageClass resources and mounts the TLS-protected EFS directory for `/u02`. Standard runtime descriptors use a Retain reclaim policy for PV/PVC storage continuity. **Retain is a safety mechanism, not a substitute for backups, nor proof that a restart/recovery test has passed.**
+
+The managed-EFS decommission list in `envs/dev/efs.tf` is currently empty and has a **precondition requiring it to remain empty**: Git desired state cannot determine whether DBA-configured trails, checkpoints and process metadata can safely be deleted. Disabling a descriptor, pruning an Argo CD application or changing Helm values must not be interpreted as authorization to decommission state. A future decommission would require a separately approved, explicitly validated teardown mechanism.
+
+---
+
 ## 4. How the complete solution operates
 
 ### 4.1 Artifact supply chain — from vendor image to running pod
@@ -208,6 +224,23 @@ The PostgreSQL logical publication explicitly includes INSERT, UPDATE and DELETE
 
 ---
 
+### 4.5 Architecture decisions and rationale
+
+| Decision | Rationale / design constraint | Consequence |
+| --- | --- | --- |
+| Single main GoldenGate runtime container per pod | Keep the vendor runtime isolated and lifecycle-compatible with StatefulSet and startup hooks | No utility/Fluent Bit sidecars; shared Fluent Bit runs as DaemonSet |
+| Runtime names derived from canonical descriptor folders | Avoid duplicated handwritten identities across workflows, Terraform, charts, Argo CD and monitoring | One naming contract; EFS/Service Manager registered identity must still be resolved safely |
+| GitOps manages Kubernetes, not replication configuration | DBA-owned GoldenGate processes/trails are opaque state and should survive application reconciliation | Extract, Replicat, credentials and paths are configured by authorized operators |
+| Managed EFS per runtime, fail-closed decommission | Prevent accidental state loss during GitOps changes or pipeline reruns | Explicit inventory and storage safety gates; formal backup/recovery remains separate |
+| Private Engineering ECR artifact store | Control image/chart distribution and cross-account workload access | Version, digest, scan, license and provenance evidence must accompany promotion |
+| CSI-secret delivery and managed CA registration | Avoid shipping credentials/keys in Git; support consistent trustpoint provisioning | Bank-managed chain source; automated idempotent verification, subject to security review |
+| Passive monitoring with DynamoDB leases | Observe health without creating unsafe feedback loops or acting on replication processes | Monitor reports but never repairs, repositions or starts Extract/Replicat |
+| Separate Fluent Bit, EKS telemetry and GoldenGate metrics | Respect the different log/metrics sources and their activation contracts | Do not conflate Kubernetes/container health with a healthy CDC pipeline |
+
+**[PLACEHOLDER — Link to the full architecture decision record in `decisions/ARCHITECTURE_DECISIONS.md` once published.]**
+
+---
+
 ## 5. Automated six-phase deployment lifecycle
 
 **MAIN:** `.github/workflows/00-main-goldengate-orchestrator.yaml`
@@ -225,6 +258,14 @@ The corporate MAIN run supports **Validate** and explicitly authorized **Deploy*
 
 **[SCREENSHOT PLACEHOLDER — Successful corporate MAIN workflow #92]**  
 *Show overall green phases, 05-Nov-2026 timestamp and sanitized run context. Clearly note that the run title included governance-override=true, subject to its audited authorization, and that one annotation warning was present.*
+
+### 5.1 Deployment actions, explicit selection and governance controls
+
+The reviewed `00-main-goldengate-orchestrator.yaml` is triggered through **manual `workflow_dispatch`**. The action options are `validate`, `deploy`, and the exceptional `efs-access-point-cleanup` operation. The default lifecycle action is **`validate`**, and a blank `deployment_id` selects enabled runtimes environment-wide; a populated ID selects one runtime for the applicable execution path. Concurrency is serialized per branch with `cancel-in-progress: false`. The environment identity is resolved from the canonical non-secret environment contract, not hardcoded independently in every job.
+
+**Important reviewed-code finding — governance override default:** In the checked personal-mirror revision, the `terraform_governance_override` input description says **“Leave false for normal execution,” yet its YAML `default` is `true`**. The justification field also has a pre-filled POC rationale. Therefore the documentation must **not** characterize an omitted input as a normal non-override deployment. The successful corporate run #92 visibly included `governance-override=true`; the run screenshot does not establish who approved that exception or whether every corporate workflow control was satisfied. **Security/governance review action:** confirm the corporate workflow and approvals, change the default to `false` through the normal engineering change process when authorized, and require explicit written reasons for exceptional overrides. This document does not itself change the implementation.
+
+The separate `efs-access-point-cleanup` action is an explicit DEV storage maintenance route; it is **not** a general teardown or GoldenGate failover mechanism. It requires named, authorized target identities and does not authorize implicit deletion of an EFS filesystem. Likewise, the normal Deploy process must not modify the manually configured GoldenGate replication process state.
 
 ### Diagram F — Six-phase MAIN lifecycle and operational separation
 
@@ -310,6 +351,33 @@ The `repltest-ora-to-pg-002` runtimes are present in the deployment model and we
 
 ---
 
+### 8.1 Certificate and TLS assurance boundaries
+
+There are three distinct trust relationships, each with its own acceptance evidence:
+
+| Boundary | Current implementation / observation | Remaining verification |
+| --- | --- | --- |
+| Operator HTTPS / ingress | Internal ALB, ACM-backed private HTTPS ingress, bank-provided certificate material for runtime access | Confirm approved DNS, ingress hostnames, live certificate chain, policy and TLS settings |
+| GoldenGate-to-GoldenGate administration / transport | Phase 5B registered `ADCB_ROOTCA` and `ADCB_SUBCA01` in four Service Manager truststores; the validated CDC path used WSS | Record effective endpoint validation and certificate rotation rehearsal |
+| GoldenGate-to-RDS PostgreSQL | Pinned region-specific RDS CA bundle mounted read-only by the chart; `sslmode=verify-full` is documented as the supported strict operator alias setting in the implementation README | Verify **each actual POC production-like credential alias** is configured for hostname and certificate validation; a mounted bundle alone does not prove the existing source alias uses strict verification |
+
+The initial functional POC PostgreSQL credential configuration was known to allow encrypted connectivity without strict server-certificate validation. Avoid upgrading that original test into a claim of fully enforced DB-level `verify-full` unless the alias settings and successful strict connection test are independently captured. Database-TLS hardening is separate from GoldenGate CA trustpoint registration.
+
+### 8.2 Access, configuration and audit responsibilities
+
+| Responsibility | Accountable function (named owner pending) | Evidence / deliverable |
+| --- | --- | --- |
+| AWS network, EKS, IAM, KMS, EFS and Terraform | Cloud platform / infrastructure | Approved infrastructure change, plan/apply logs, tagging, network checks and storage identity |
+| CI/CD, image supply and GitOps reconciliation | DevSecOps / engineering | Approved workflow inputs, image digest and scan provenance, chart revision, Argo CD application health |
+| Database privileges, publications/slots and GoldenGate processes | DBA / database engineering | Database grants/config, Extract/Replicat parameters, checkpoint/trail observations, source/target SQL proof |
+| PKI, security controls and exception approval | Information security / enterprise PKI | Root/subordinate CA chain validation, TLS compliance, override authorization, review decisions |
+| Monitor, alerts, incident response and ongoing runbooks | Platform observability / operations | Log/metric dashboards, enabled alarm routes, on-call ownership, tested escalation and runbooks |
+| POC evaluation and production acceptance | Project technical owner / architecture board | Requirements-to-evidence matrix, risk register, production go/no-go approvals |
+
+**[TO CONFIRM — actual accountable people, change-management identifiers, classification, retention policy and review dates. This table is a role map, not an approved RACI assignment.]**
+
+---
+
 ## 9. Observability, monitoring and alerting design
 
 The implemented architecture intentionally separates three telemetry roles:
@@ -332,6 +400,16 @@ The implemented architecture intentionally separates three telemetry roles:
 
 ---
 
+### 9.1 Monitor data freshness, metric gates and log retention
+
+The current DEV monitor values specify `refreshSeconds: 30` and `staleAfterSeconds: 120`; these affect the interpretation of a “Fresh” runtime rather than serving as measured end-to-end replication latency. The collector discovers Extracts from `/services/v2/extracts`, Replicats from `/services/v2/replicats`, and Distribution Paths from `/services/v2/sources`; `/services/v2/targets` is used for Receiver **service reachability** but Receiver Paths are not yet shown as independent process inventory. DynamoDB lease leadership prevents multiple monitors from blindly writing conflicting state.
+
+The custom GoldenGate CloudWatch metric publisher requires **both** a global publication enable switch and per-deployment DynamoDB `CONFIG.metricsEnabled=true`. Seeded values are disabled. Terraform dashboard widgets exist for deployment down, lag breached, Abend/failure, heartbeat age and critical services, but **missing datapoints must not be interpreted as healthy (zero)**, and dashboard configuration is not proof that all metrics were published.
+
+Current `envs/dev/cloudwatch_logs.tf` creates separate runtime/monitor log groups with **30-day default retention** and **no customer-managed KMS key configured on those log groups**. The log routing remains limited to the selected container stdout/stderr streams. CloudWatch Observability EKS/container metrics should be validated using actual queries; the Terraform dashboard intentionally defers CPU/memory/restart PromQL widgets pending query-contract validation. These deployment facts and unverified controls must be reviewed against applicable bank logging/KMS/retention requirements.
+
+---
+
 ## 10. POC acceptance snapshot and production readiness
 
 | Acceptance domain | Status | What would close the gap |
@@ -345,6 +423,9 @@ The implemented architecture intentionally separates three telemetry roles:
 | GoldenGate monitoring and process discovery | **Validated (partial)** | Add receiver discovery and resolve zero-lag/alert semantics |
 | CloudWatch metrics/dashboards | **Implemented / pending full evidence** | Confirm publishing gates, metrics/query fidelity and actual delivery |
 | Alert notifications, email/SNS and escalation | **Not demonstrated** | Implement/activate and capture delivery/failure tests under approvals |
+| Terraform break-glass governance default | **Review priority** | Personal mirror defaults override to `true`; reconcile corporate workflow and require non-override normal default |
+| Strict PostgreSQL DB certificate validation | **Pending alias evidence** | Verify actual GoldenGate credential aliases use hostname-verifying `sslmode=verify-full` with the approved RDS CA bundle |
+| CloudWatch log encryption/retention compliance | **Review priority** | Confirm 30-day retention and absence of CMK on log groups satisfy bank requirements |
 | Backup / restore / rollback and disaster recovery | **Pending** | Approved stateful recovery rehearsal with recovery point/time measures |
 | Performance/latency/throughput and resource sizing | **Pending** | Execute agreed synthetic workload profiles, record workload/lag/resource metrics |
 | Oracle → PostgreSQL replication | **Not yet validated** | Separate approved end-to-end functional test and evidence |
@@ -352,12 +433,13 @@ The implemented architecture intentionally separates three telemetry roles:
 
 ### 10.1 Tracked priorities
 
-1. **Monitoring correctness:** troubleshoot zero-lag alert rendering and implement Receiver Path discovery without altering replication processes.
-2. **Operational observability:** validate specific CloudWatch log and metric delivery paths; finish approved alerting routes and runbooks.
-3. **Stateful resilience:** design safe, auditable pod restart, reschedule, EFS and checkpoint persistence/backup/restore tests; do not destroy/recreate persistent state to simulate failure.
-4. **Scale and recovery benchmarks:** measure CDC latency, lag, resource limits, recovery times and throughput under controlled synthetic load.
-5. **Additional replication flows:** complete Oracle→PostgreSQL and future engine-pair acceptance individually.
-6. **Production readiness:** architecture/security/DBA/operations reviews, licensing/image provenance, monitoring ownership, RPO/RTO and explicit go/no-go.
+1. **Governance default (review priority):** the personal-mirror MAIN workflow describes a break-glass override but currently defaults it to `true`; confirm corporate parity and approval, and correct default/justification under change control.
+2. **Monitoring correctness:** troubleshoot zero-lag alert rendering and implement Receiver Path discovery without altering replication processes.
+3. **Operational observability:** validate specific CloudWatch log and metric delivery paths; finish approved alerting routes and runbooks.
+4. **Stateful resilience:** design safe, auditable pod restart, reschedule, EFS and checkpoint persistence/backup/restore tests; do not destroy/recreate persistent state to simulate failure.
+5. **Scale and recovery benchmarks:** measure CDC latency, lag, resource limits, recovery times and throughput under controlled synthetic load.
+6. **Additional replication flows:** complete Oracle→PostgreSQL and future engine-pair acceptance individually.
+7. **Production readiness:** architecture/security/DBA/operations reviews, licensing/image provenance, monitoring ownership, RPO/RTO and explicit go/no-go.
 
 **[PLACEHOLDER — open-items / risk ledger]**  
 *Link to `tracking/OPEN_ITEMS.md` and `tracking/REQUIREMENTS_TRACEABILITY.md` when created. Every item should record status, accountable team, dependency, expected evidence and last review date.*
@@ -432,6 +514,7 @@ All diagrams should be authored as separate controlled artifacts, clearly versio
 | --- | --- | --- | --- |
 | 1.0 | 05-Nov-2026 | Initial comprehensive parent page based on six-phase POC implementation and verified PostgreSQL→SQL Server CDC | Draft for technical review |
 | 1.1 | 05-Nov-2026 | Embed six repository-managed SVG images into the Confluence landing-page source | Pending architecture review |
+| 1.2 | 05-Nov-2026 | Technical cross-check: clarify MAIN action/override defaults, EFS ownership, TLS trust boundaries, monitor metrics and log retention; add RACI, decisions and navigation | Pending bank technical/security/operational sign-off |
 
 ---
 
