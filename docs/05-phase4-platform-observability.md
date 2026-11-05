@@ -51,7 +51,7 @@ Phase 4 is complete, for an authorized Deploy, when:
 
 - **Phase 2** — AWS IAM roles, protected secret resource identities, EFS, DynamoDB and CloudWatch log groups
 - **Phase 3** — Argo CD control-plane installation, private OCI credential refresh and internal ingress
-- ****Phase 4 — this page**** — Shared `goldengate-dev` namespace identity, shared runtime ServiceAccount, Fluent Bit DaemonSet, metrics-only CloudWatch Observability and shared secret **metadata** checks
+- **Phase 4 — this page** — Shared `goldengate-dev` namespace identity, shared runtime ServiceAccount, Fluent Bit DaemonSet, metrics-only CloudWatch Observability and shared secret **metadata** checks
 - **Phase 5** — GoldenGate engine runtime StatefulSets, CSI mounts, startup identity logic and enterprise CA trustpoint registration
 - **Phase 6** — Passive `gg-monitor` fleet/process status and separately gated GoldenGate-specific metrics
 - **Authorized DBA** — Source/target database grants, publications, logical slots, Extracts, Replicats, trails, paths and checkpoint configuration
@@ -63,20 +63,20 @@ Phase 4 is complete, for an authorized Deploy, when:
 
 **Term reference**
 
-- ****Canonical configuration**** — The one authoritative source of a setting; other components derive it rather than duplicate it; `envs/dev/environment.yaml` supplies cluster, namespaces, registry, roles and log group names
-- ****Shared platform**** — Kubernetes objects used by multiple GoldenGate runtimes; Runtime namespace, `gg-runtime-sa`, and shared logging infrastructure
-- ****ServiceAccount**** — Kubernetes identity assigned to a pod; All four GoldenGate runtimes use `gg-runtime-sa`
-- ****IRSA**** — IAM Roles for Service Accounts; maps a Kubernetes pod identity to an AWS role; `gg-runtime-sa`, `gg-fluent-bit` and `cloudwatch-agent` have distinct roles
-- ****DaemonSet**** — Kubernetes controller that schedules one matching pod per eligible node; Fluent Bit tails node container logs; CloudWatch Agent collects node telemetry
-- ****ConfigMap**** — Non-secret Kubernetes configuration object; Holds the Fluent Bit input/filter/output pipeline
-- ****Fluent Bit**** — Lightweight log collector and forwarder; Sends approved container stdout/stderr records to CloudWatch Logs
-- ****Container Insights**** — AWS EKS/node/pod/container telemetry facility; CloudWatch Observability OTel mode supplies platform metrics
-- ****OpenTelemetry (OTel)**** — Standardized telemetry collection and processing model; CloudWatch Agent operator/agents implement the chosen metrics-only path
-- ****Ownership preflight**** — Read-only test of whether existing resources belong to the expected deployment; `ABSENT` / `OWNED` / `BROKEN`; not a readiness check
-- ****Reconciliation**** — Applying the current declared configuration to safe, owned resources; Argo CD continuously manages platform/observability Applications
-- ****Strict acceptance**** — Fresh, read-only check of actual resources after reconciliation; Requires `HEALTHY`, not merely successful Helm publish or Argo command
-- ****`AWSCURRENT`**** — Secrets Manager version label designating the current version; Phase 4G verifies label existence; it never reads the secret value
-- ****TTL**** — Time-to-live, an expiry field often used for stored state; Relevant to DynamoDB monitor tables (provisioned earlier), not an EFS retention or GoldenGate trail cleanup guarantee
+- **Canonical configuration** — The one authoritative source of a setting; other components derive it rather than duplicate it; `envs/dev/environment.yaml` supplies cluster, namespaces, registry, roles and log group names
+- **Shared platform** — Kubernetes objects used by multiple GoldenGate runtimes; Runtime namespace, `gg-runtime-sa`, and shared logging infrastructure
+- **ServiceAccount** — Kubernetes identity assigned to a pod; All four GoldenGate runtimes use `gg-runtime-sa`
+- **IRSA** — IAM Roles for Service Accounts; maps a Kubernetes pod identity to an AWS role; `gg-runtime-sa`, `gg-fluent-bit` and `cloudwatch-agent` have distinct roles
+- **DaemonSet** — Kubernetes controller that schedules one matching pod per eligible node; Fluent Bit tails node container logs; CloudWatch Agent collects node telemetry
+- **ConfigMap** — Non-secret Kubernetes configuration object; Holds the Fluent Bit input/filter/output pipeline
+- **Fluent Bit** — Lightweight log collector and forwarder; Sends approved container stdout/stderr records to CloudWatch Logs
+- **Container Insights** — AWS EKS/node/pod/container telemetry facility; CloudWatch Observability OTel mode supplies platform metrics
+- **OpenTelemetry (OTel)** — Standardized telemetry collection and processing model; CloudWatch Agent operator/agents implement the chosen metrics-only path
+- **Ownership preflight** — Read-only test of whether existing resources belong to the expected deployment; `ABSENT` / `OWNED` / `BROKEN`; not a readiness check
+- **Reconciliation** — Applying the current declared configuration to safe, owned resources; Argo CD continuously manages platform/observability Applications
+- **Strict acceptance** — Fresh, read-only check of actual resources after reconciliation; Requires `HEALTHY`, not merely successful Helm publish or Argo command
+- **`AWSCURRENT`** — Secrets Manager version label designating the current version; Phase 4G verifies label existence; it never reads the secret value
+- **TTL** — Time-to-live, an expiry field often used for stored state; Relevant to DynamoDB monitor tables (provisioned earlier), not an EFS retention or GoldenGate trail cleanup guarantee
 
 
 **Architectural principle:** Canonical does *not* mean “everything in one file.” Shared environment values have one owner, while each GoldenGate runtime has its own descriptor and independently persisted GoldenGate configuration. Canonical values still require live-state validation.
@@ -572,12 +572,13 @@ The platform and observability Helm/Argo desired state can be restored through a
 
 ### 13.1 Embedded architecture diagrams
 
-| Figure | File | Purpose |
-| --- | --- | --- |
-| 1 | [`diagram-s-phase4-seven-job-dag.svg`](assets/diagrams/diagram-s-phase4-seven-job-dag.svg) | Seven jobs and mode-aware shared-secrets join |
-| 2 | [`diagram-t-phase4-fluent-bit-logs.svg`](assets/diagrams/diagram-t-phase4-fluent-bit-logs.svg) | Namespace-restricted container log flow and CloudWatch destinations |
-| 3 | [`diagram-u-phase4-otel-metrics.svg`](assets/diagrams/diagram-u-phase4-otel-metrics.svg) | OTel Container Insights metrics-only installation |
-| 4 | [`diagram-v-phase4-secrets-identity.svg`](assets/diagrams/diagram-v-phase4-secrets-identity.svg) | Shared runtime and logging identities, read-only secret metadata gate |
+**Figure details**
+
+- **1** — [`diagram-s-phase4-seven-job-dag.svg`](assets/diagrams/diagram-s-phase4-seven-job-dag.svg); Seven jobs and mode-aware shared-secrets join
+- **2** — [`diagram-t-phase4-fluent-bit-logs.svg`](assets/diagrams/diagram-t-phase4-fluent-bit-logs.svg); Namespace-restricted container log flow and CloudWatch destinations
+- **3** — [`diagram-u-phase4-otel-metrics.svg`](assets/diagrams/diagram-u-phase4-otel-metrics.svg); OTel Container Insights metrics-only installation
+- **4** — [`diagram-v-phase4-secrets-identity.svg`](assets/diagrams/diagram-v-phase4-secrets-identity.svg); Shared runtime and logging identities, read-only secret metadata gate
+
 
 These four SVG files are committed inside `docs/assets/diagrams/` and embedded inline. They use the consistent white/navy/teal documentation theme. Before final Confluence publication, export to approved image formats and secure architecture/network approval.
 
