@@ -398,7 +398,7 @@ For each active runtime, the classifier requires:
 
 ### 9.4 What the successful POC CDC test separately demonstrates
 
-The PostgreSQL→SQL Server POC was functionally tested through source-only **INSERT → UPDATE → DELETE** of synthetic record `id=1001`, with target SQL Server matching each stage and GoldenGate Extract/Replicat showing **1 insert, 1 update and 1 delete**, zero discards. Distribution reported **3 DML LCRs** (and six total LCRs, not six replicated business changes). The runtime path used WSS Distribution and Receiver components.
+The PostgreSQL→SQL Server POC was functionally tested through source-only **INSERT → UPDATE → DELETE** of synthetic record `id=1001`, with target SQL Server matching each stage and GoldenGate Extract/Replicat showing **1 insert, 1 update and 1 delete**, zero discards. Distribution reported **3 DML LCRs** (and six total LCRs, not six replicated business changes). The runtime path used GoldenGate Distribution and Receiver over WebSocket; the Receiver UI reports `WS` and independent TLS termination/verification remains a security check.
 
 This is credible transaction-level evidence for one test case. It is distinct from a green Phase 6 monitoring gate and does not establish Oracle→PostgreSQL CDC, automatic failover, sustained throughput or recovery RPO/RTO.
 
