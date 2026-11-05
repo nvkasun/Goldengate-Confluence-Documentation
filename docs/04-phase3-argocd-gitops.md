@@ -3,17 +3,18 @@
 > **Oracle GoldenGate on Amazon EKS — Implementation guide and architecture reference**  
 > Deploy and verify the Argo CD control plane safely, using private ECR Helm OCI artifacts and an approval-controlled GitHub Actions workflow.
 
-| Document control | Value |
-| --- | --- |
-| Document ID | GG-EKS-POC-PH3-001 |
-| Version / baseline | 1.1 — 05 November 2026 |
-| Status | **Engineering draft; review and final Confluence evidence required** |
-| Environment | DEV POC; AWS `eu-west-1`; EKS `gg-poc-dev`; namespace `argocd` |
-| Reviewed source | [`nvkasun/implementation`](https://github.com/nvkasun/implementation), `main` commit `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` |
-| Manager references | GoldenGate EKS POC extracted document; current-state, conceptual pod and AWS target architecture diagrams |
-| Related documents | [00 — Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) |
-| Corporate execution evidence | MAIN run #92, 05-Nov-2026, six phases successful; detailed Phase 3 screenshots/logs to attach |
-| Classification / approver | **[TO CONFIRM — approved ADCB classification, cloud/platform owner, security, GitOps maintainer]** |
+**Document details**
+
+- **Document ID** — GG-EKS-POC-PH3-001
+- **Version / baseline** — 1.1 — 05 November 2026
+- **Status** — **Engineering draft; review and final Confluence evidence required**
+- **Environment** — DEV POC; AWS `eu-west-1`; EKS `gg-poc-dev`; namespace `argocd`
+- **Reviewed source** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), `main` commit `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Manager references** — GoldenGate EKS POC extracted document; current-state, conceptual pod and AWS target architecture diagrams
+- **Related documents** — [00 — Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md)
+- **Corporate execution evidence** — MAIN run #92, 05-Nov-2026, six phases successful; detailed Phase 3 screenshots/logs to attach
+- **Classification / approver** — **[TO CONFIRM — approved ADCB classification, cloud/platform owner, security, GitOps maintainer]**
+
 
 **In this page:** Learn why Argo CD is used, what Phase 3 installs, how ownership protection works, how Helm charts are published to ECR, how Argo CD authenticates to private OCI repositories, how the shared internal ALB is configured, and how to validate or troubleshoot deployment safely.
 
@@ -21,21 +22,24 @@
 
 ### Documentation terminology
 
-| Term | Meaning in plain language | Example in this POC |
-| --- | --- | --- |
-| **GitOps** | Managing a system's desired configuration through version-controlled declarations, then reconciling the running state to match | Argo CD consumes approved Helm/application configuration managed by our deployment workflows |
-| **Desired state** | The configuration we intend to run, as expressed in versioned files | Argo CD replicas, image tags, repository entries and internal ingress settings |
-| **Reconciliation** | Detecting and applying changes needed to bring a system closer to its desired state | `helm upgrade --install` reconciles the Argo CD release on each approved Deploy |
-| **Canonical** | Single authoritative place to define a configuration value, rather than manually duplicating it | `envs/dev/environment.yaml` supplies region, ECR, EKS and shared identity |
-| **Helm chart** | Versioned package of Kubernetes resource templates and settings | `helm/argocd` bundles the upstream Argo CD chart and enterprise extensions |
-| **Helm OCI artifact** | Helm chart packaged and stored using a container-registry standard | `oci://<approved-ecr>/helm/argocd` |
-| **IRSA** | IAM Roles for Service Accounts; lets a Kubernetes workload obtain limited AWS permissions | `argocd-ecr-token-sync` obtains ECR authorization without static access keys |
-| **Ingress** | Kubernetes object defining how incoming HTTPS traffic routes to a service | `argocd-server-ingress` joins the private ALB group |
-| **ApplicationSet** | Argo CD resource that generates one or more Applications from a template | Used later for runtime/application lifecycle; **not created by Phase 3** |
-| **Ownership preflight** | Read-only check that existing cluster resources belong to our expected Helm release | `ABSENT`, `OWNED`, or `BROKEN` |
-| **Acceptance check** | Independent validation after reconciliation to confirm exact required resource health and configuration | Phase 3D requires `HEALTHY` |
+**Term reference**
+
+- ****GitOps**** — Managing a system's desired configuration through version-controlled declarations, then reconciling the running state to match; Argo CD consumes approved Helm/application configuration managed by our deployment workflows
+- ****Desired state**** — The configuration we intend to run, as expressed in versioned files; Argo CD replicas, image tags, repository entries and internal ingress settings
+- ****Reconciliation**** — Detecting and applying changes needed to bring a system closer to its desired state; `helm upgrade --install` reconciles the Argo CD release on each approved Deploy
+- ****Canonical**** — Single authoritative place to define a configuration value, rather than manually duplicating it; `envs/dev/environment.yaml` supplies region, ECR, EKS and shared identity
+- ****Helm chart**** — Versioned package of Kubernetes resource templates and settings; `helm/argocd` bundles the upstream Argo CD chart and enterprise extensions
+- ****Helm OCI artifact**** — Helm chart packaged and stored using a container-registry standard; `oci://<approved-ecr>/helm/argocd`
+- ****IRSA**** — IAM Roles for Service Accounts; lets a Kubernetes workload obtain limited AWS permissions; `argocd-ecr-token-sync` obtains ECR authorization without static access keys
+- ****Ingress**** — Kubernetes object defining how incoming HTTPS traffic routes to a service; `argocd-server-ingress` joins the private ALB group
+- ****ApplicationSet**** — Argo CD resource that generates one or more Applications from a template; Used later for runtime/application lifecycle; **not created by Phase 3**
+- ****Ownership preflight**** — Read-only check that existing cluster resources belong to our expected Helm release; `ABSENT`, `OWNED`, or `BROKEN`
+- ****Acceptance check**** — Independent validation after reconciliation to confirm exact required resource health and configuration; Phase 3D requires `HEALTHY`
+
 
 ---
+
+**Reading guide:** [Start here](../README.md) · [Publication and real screenshot requirements](PUBLICATION_GUIDE.md) · [Original evidence register](EVIDENCE_REGISTER.md). Explanatory SVG diagrams are not substitutes for live evidence.
 
 ## 1. Purpose and expected result
 
@@ -61,15 +65,16 @@ Phase 3 succeeds only after:
 
 ### 1.3 Scope and exclusions
 
-| Phase 3 owns | Phase 3 does not own |
-| --- | --- |
-| Argo CD Helm wrapper and upstream vendored dependency | EKS, VPC, OIDC, node groups and enterprise network creation |
-| Namespace/release reconciliation and initial CRDs | Phase 2 AWS IAM/EFS/DynamoDB prerequisites |
-| Application-level approval gate within MAIN | Corporate Terraform approval process |
-| ECR Helm OCI publication and pull verification | Vendor GoldenGate image build/import itself |
-| In-cluster ECR OCI repository credential refresh | EKS node image pulls (a separate AWS permission path) |
-| `argocd-server-ingress` and internal ALB group membership contract | Arbitrary production DNS/firewall/subnet provisioning |
-| Strict Argo CD resource health and configuration acceptance | Creation of GoldenGate runtime Applications/ApplicationSets; GoldenGate CDC process configuration |
+**Phase 3 owns reference**
+
+- **Argo CD Helm wrapper and upstream vendored dependency** — EKS, VPC, OIDC, node groups and enterprise network creation
+- **Namespace/release reconciliation and initial CRDs** — Phase 2 AWS IAM/EFS/DynamoDB prerequisites
+- **Application-level approval gate within MAIN** — Corporate Terraform approval process
+- **ECR Helm OCI publication and pull verification** — Vendor GoldenGate image build/import itself
+- **In-cluster ECR OCI repository credential refresh** — EKS node image pulls (a separate AWS permission path)
+- **`argocd-server-ingress` and internal ALB group membership contract** — Arbitrary production DNS/firewall/subnet provisioning
+- **Strict Argo CD resource health and configuration acceptance** — Creation of GoldenGate runtime Applications/ApplicationSets; GoldenGate CDC process configuration
+
 
 ---
 
@@ -127,17 +132,18 @@ Before initiating Phase 3, confirm these conditions:
 
 ### 4.1 Source-of-truth files
 
-| File | Responsibility |
-| --- | --- |
-| `envs/dev/environment.yaml` | Region, EKS identity, ECR registry, internal host, shared ALB group, ACM certificate and IAM role identities |
-| `envs/dev/argocd/values.yaml` | Argo CD DEV replica/image, token-sync, internal ingress and runtime behavior |
-| `helm/argocd/Chart.yaml` | Wrapper Helm chart and pinned local upstream dependency |
-| `helm/argocd/values.yaml` | Reusable structural defaults; not a complete DEV deployment |
-| `helm/argocd/templates/ecr-token-sync-*.yaml` | CronJob, service account, Role and RoleBinding |
-| `helm/argocd/templates/argocd-server-ingress.yaml` | Private HTTPS ingress with standalone/shared ALB safety rules |
-| `automation/phases/phase3/phase3_argocd.py` | Phase 3 orchestration and local/published/reconciliation checks |
-| `automation/phases/phase3/argocd_state.py` | Read-only ownership classifier |
-| `automation/phases/phase3/argocd_acceptance.py` | Strict desired-state and live health classifier |
+**File reference**
+
+- **`envs/dev/environment.yaml`** — Region, EKS identity, ECR registry, internal host, shared ALB group, ACM certificate and IAM role identities
+- **`envs/dev/argocd/values.yaml`** — Argo CD DEV replica/image, token-sync, internal ingress and runtime behavior
+- **`helm/argocd/Chart.yaml`** — Wrapper Helm chart and pinned local upstream dependency
+- **`helm/argocd/values.yaml`** — Reusable structural defaults; not a complete DEV deployment
+- **`helm/argocd/templates/ecr-token-sync-*.yaml`** — CronJob, service account, Role and RoleBinding
+- **`helm/argocd/templates/argocd-server-ingress.yaml`** — Private HTTPS ingress with standalone/shared ALB safety rules
+- **`automation/phases/phase3/phase3_argocd.py`** — Phase 3 orchestration and local/published/reconciliation checks
+- **`automation/phases/phase3/argocd_state.py`** — Read-only ownership classifier
+- **`automation/phases/phase3/argocd_acceptance.py`** — Strict desired-state and live health classifier
+
 
 ### 4.2 Pinned wrapper and Argo CD versions
 
@@ -321,18 +327,19 @@ Do not dump Secret YAML/data or ECR passwords to Confluence or troubleshooting c
 
 The Argo CD server remains a **`ClusterIP`** service and is presented through `argocd-server-ingress`, using the AWS ALB Ingress Controller contract. The configuration in `envs/dev/argocd/values.yaml` specifies:
 
-| Setting | Current DEV value / responsibility |
-| --- | --- |
-| `argocdServerIngress.enabled` | `true` |
-| `mode` | `standalone` (resident anchor of the named shared ALB group) |
-| `ingressClassName` | `alb` |
-| `serviceName` / `servicePort` | `argocd-server` / `443` |
-| `targetType` | `ip` (required for ClusterIP backend) |
-| `backendProtocol` | `HTTPS` |
-| `listenPorts` | HTTPS `443` |
-| `healthcheckProtocol` / `healthcheckPath` | HTTPS / `/healthz` |
-| `scheme` | `internal` (standalone anchor owns the exclusive group property) |
-| `host`, ALB group, ACM certificate | Injected from the canonical environment, not duplicated into the DEV overlay |
+**Setting reference**
+
+- **`argocdServerIngress.enabled`** — `true`
+- **`mode`** — `standalone` (resident anchor of the named shared ALB group)
+- **`ingressClassName`** — `alb`
+- **`serviceName` / `servicePort`** — `argocd-server` / `443`
+- **`targetType`** — `ip` (required for ClusterIP backend)
+- **`backendProtocol`** — `HTTPS`
+- **`listenPorts`** — HTTPS `443`
+- **`healthcheckProtocol` / `healthcheckPath`** — HTTPS / `/healthz`
+- **`scheme`** — `internal` (standalone anchor owns the exclusive group property)
+- **`host`, ALB group, ACM certificate** — Injected from the canonical environment, not duplicated into the DEV overlay
+
 
 An ALB IngressGroup enables multiple application ingresses to use the same load balancer. Argo CD starts as the **resident/anchor** ingress while no GoldenGate runtime or monitor ingress is yet reconciled. Later runtime/monitor ingresses can join the named group in `shared` mode.
 
@@ -360,17 +367,18 @@ This checker distinguishes **`HEALTHY`** from **`BROKEN`** or an inspection fail
 
 ### 10.2 Acceptance matrix
 
-| Component or contract | What must be true |
-| --- | --- |
-| Required Argo CD CRDs | Required Application and ApplicationSet API extensions exist |
-| Core Deployments/StatefulSets | Ownership and desired generation/replica readiness match |
-| Kubernetes Services | Required services exist |
-| ECR-token-sync identity | ServiceAccount has correct IRSA role; Role and RoleBinding exist |
-| CronJob | Token-sync CronJob exists and is not suspended |
-| Repository Secrets | All four exist with correct Argo CD repository labels and exact OCI URL paths |
-| Ingress enabled | Correct owner labels, host, backend, ingress class, ALB annotations and assigned load-balancer address |
-| Ingress disabled in desired config | Old ingress must be pruned; a still-present object is **not silently accepted** |
-| Inspection error | Missing permissions, network failure or invalid JSON fails acceptance rather than reporting HEALTHY |
+**Component or contract reference**
+
+- **Required Argo CD CRDs** — Required Application and ApplicationSet API extensions exist
+- **Core Deployments/StatefulSets** — Ownership and desired generation/replica readiness match
+- **Kubernetes Services** — Required services exist
+- **ECR-token-sync identity** — ServiceAccount has correct IRSA role; Role and RoleBinding exist
+- **CronJob** — Token-sync CronJob exists and is not suspended
+- **Repository Secrets** — All four exist with correct Argo CD repository labels and exact OCI URL paths
+- **Ingress enabled** — Correct owner labels, host, backend, ingress class, ALB annotations and assigned load-balancer address
+- **Ingress disabled in desired config** — Old ingress must be pruned; a still-present object is **not silently accepted**
+- **Inspection error** — Missing permissions, network failure or invalid JSON fails acceptance rather than reporting HEALTHY
+
 
 A fresh acceptance check ensures configuration **drift** (difference between desired and live values) is not mistaken for success. Phase 3D's result is forwarded to later phases as an explicit output and condition.
 
@@ -541,20 +549,21 @@ All diagrams follow the documentation set's white/navy/teal visual theme and are
 
 ### 16.2 Source-to-feature map
 
-| Source | Used for |
-| --- | --- |
-| `.github/workflows/00-main-goldengate-orchestrator.yaml` | MAIN Phase 3 gating and Phase 3 result handoff |
-| `.github/workflows/30-phase-argocd-orchestration.yaml` | Jobs 3A–3D and approval topology |
-| `.github/workflows/20-sub-argocd.yaml` | Standalone-capable Helm build/publish/reconcile specialist workflow |
-| `automation/phases/phase3/phase3_argocd.py` | Implementation of Phase 3 actions and bounded verification |
-| `automation/phases/phase3/argocd_state.py` | Read-only `ABSENT/OWNED/BROKEN` owner classifier |
-| `automation/phases/phase3/argocd_acceptance.py` | Independent strict `HEALTHY/BROKEN` checker |
-| `envs/dev/argocd/values.yaml` | DEV replica, images, CronJob, OCI repositories and internal ingress |
-| `helm/argocd/Chart.yaml`, `helm/argocd/charts/argo-cd/` | Versioned wrapper and locally vendored upstream chart |
-| `helm/argocd/templates/ecr-token-sync-*.yaml` | IRSA service account, Role, RoleBinding and CronJob |
-| `helm/argocd/templates/argocd-server-ingress.yaml` | Standalone/shared internal ALB contract |
-| `envs/dev/policies/argocd-ecr-oci-read-dev/` | Exact private ECR repo permissions |
-| `automation/phases/phase3/tests/` | Unit coverage for ownership, orchestration and acceptance |
+**Source reference**
+
+- **`.github/workflows/00-main-goldengate-orchestrator.yaml`** — MAIN Phase 3 gating and Phase 3 result handoff
+- **`.github/workflows/30-phase-argocd-orchestration.yaml`** — Jobs 3A–3D and approval topology
+- **`.github/workflows/20-sub-argocd.yaml`** — Standalone-capable Helm build/publish/reconcile specialist workflow
+- **`automation/phases/phase3/phase3_argocd.py`** — Implementation of Phase 3 actions and bounded verification
+- **`automation/phases/phase3/argocd_state.py`** — Read-only `ABSENT/OWNED/BROKEN` owner classifier
+- **`automation/phases/phase3/argocd_acceptance.py`** — Independent strict `HEALTHY/BROKEN` checker
+- **`envs/dev/argocd/values.yaml`** — DEV replica, images, CronJob, OCI repositories and internal ingress
+- **`helm/argocd/Chart.yaml`, `helm/argocd/charts/argo-cd/`** — Versioned wrapper and locally vendored upstream chart
+- **`helm/argocd/templates/ecr-token-sync-*.yaml`** — IRSA service account, Role, RoleBinding and CronJob
+- **`helm/argocd/templates/argocd-server-ingress.yaml`** — Standalone/shared internal ALB contract
+- **`envs/dev/policies/argocd-ecr-oci-read-dev/`** — Exact private ECR repo permissions
+- **`automation/phases/phase3/tests/`** — Unit coverage for ownership, orchestration and acceptance
+
 
 ### 16.3 Related pages
 
@@ -562,12 +571,12 @@ All diagrams follow the documentation set's white/navy/teal visual theme and are
 - [01 — Detailed Solution Architecture](01-executive-architecture.md)
 - [02 — Phase 1 Deployment Model](02-phase1-deployment-model.md)
 - [03 — Phase 2 AWS Infrastructure](03-phase2-aws-prerequisites.md)
-- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md) *(planned)*
-- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) *(planned)*
-- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) *(planned)*
-- [08 — PostgreSQL → SQL Server CDC](08-pg-to-mssql-replication.md) *(planned)*
-- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) *(planned)*
-- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) *(planned)*
+- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md) 
+- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) 
+- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) 
+- [08 — PostgreSQL → SQL Server CDC](08-pg-to-mssql-replication.md) 
+- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 **[CONFLUENCE INTERNAL-LINK PLACEHOLDER]** Replace links to unpublished pages after they have been created and reviewed.
 
@@ -583,3 +592,6 @@ All diagrams follow the documentation set's white/navy/teal visual theme and are
 ---
 
 *Documentation is version-controlled, but the deployment evidence and production approval remain separate artifacts. Update this page when Argo CD/OCI versions, approval model, IAM/Ingress configuration or downstream Application creation responsibilities change.*
+
+
+*Publication QA (06-Nov-2026): Reframed selected reference tables as concise lists, added a reader path and checked navigation and evidence boundaries. Final browser/Confluence diagram inspection and bank sign-off remain pending.*
