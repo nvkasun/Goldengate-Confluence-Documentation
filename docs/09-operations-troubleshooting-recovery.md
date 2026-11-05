@@ -3,19 +3,22 @@
 > **Oracle GoldenGate on Amazon EKS | DEV POC operational runbook**  
 > Diagnose safely, preserve GoldenGate state, identify the accountable team, and escalate recovery decisions using evidence from the implemented six-phase platform.
 
-| Document control | Value |
-| --- | --- |
-| Document ID | GG-EKS-POC-OPS-001 |
-| Version / baseline | **1.0 — 06-Nov-2026** |
-| Document status | **Engineering draft / operational review required. Tested DR, restore and cutover runbooks are not yet established.** |
-| Reference environment | DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev` |
-| Runtime namespace / monitor | `goldengate-dev` / `goldengate-monitoring` |
-| Reviewed source | [nvkasun/implementation](https://github.com/nvkasun/implementation), `main` tree `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` |
-| Manager's source | Supplied GoldenGate EKS POC document, existing Oracle19c architecture and proposed EKS/multi-account diagrams |
-| Related documentation | [00 Overview](00-overview.md) · [01 Architecture](01-executive-architecture.md) · [02 Phase 1](02-phase1-deployment-model.md) · [03 Phase 2](03-phase2-aws-prerequisites.md) · [04 Phase 3](04-phase3-argocd-gitops.md) · [05 Phase 4](05-phase4-platform-observability.md) · [06 Phase 5](06-phase5-runtime-deployment.md) · [07 Phase 6](07-phase6-monitor-acceptance.md) · [08 CDC Evidence](08-pg-to-mssql-replication.md) |
-| Accountable owner and classification | **[TO CONFIRM — ADCB change owner, cloud platform, DBA, operations, monitoring, PKI and document classification]** |
+**Document details**
+
+- **Document ID** — GG-EKS-POC-OPS-001
+- **Version / baseline** — **1.0 — 06-Nov-2026**
+- **Document status** — **Engineering draft / operational review required. Tested DR, restore and cutover runbooks are not yet established.**
+- **Reference environment** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`
+- **Runtime namespace / monitor** — `goldengate-dev` / `goldengate-monitoring`
+- **Reviewed source** — [nvkasun/implementation](https://github.com/nvkasun/implementation), `main` tree `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Manager's source** — Supplied GoldenGate EKS POC document, existing Oracle19c architecture and proposed EKS/multi-account diagrams
+- **Related documentation** — [00 Overview](00-overview.md) · [01 Architecture](01-executive-architecture.md) · [02 Phase 1](02-phase1-deployment-model.md) · [03 Phase 2](03-phase2-aws-prerequisites.md) · [04 Phase 3](04-phase3-argocd-gitops.md) · [05 Phase 4](05-phase4-platform-observability.md) · [06 Phase 5](06-phase5-runtime-deployment.md) · [07 Phase 6](07-phase6-monitor-acceptance.md) · [08 CDC Evidence](08-pg-to-mssql-replication.md)
+- **Accountable owner and classification** — **[TO CONFIRM — ADCB change owner, cloud platform, DBA, operations, monitoring, PKI and document classification]**
+
 
 **Read before running commands:** This page is an operational *diagnostic and escalation guide*, not permission to run destructive recovery commands. The manager's POC requires successful restart/rescheduling, backup/restore, rollback, monitoring, alerts and production recommendations. The reviewed code implements useful safeguards, but **the successful six-phase POC run and single-row CDC demonstration do not prove that node failure, GoldenGate process replay, database cutover, EFS restoration or alert delivery have been tested**.
+
+**Reading guide:** [Start here](../README.md) · [Publication requirements](PUBLICATION_GUIDE.md) · [Evidence register and original screenshot checklist](EVIDENCE_REGISTER.md). Use actual approved environment screenshots where they establish live behavior, not generated illustrations.
 
 ## Contents
 
@@ -73,23 +76,24 @@ These are a **suggested engineering triage model**, not approved ADCB incident s
 
 ## 2. Glossary and component ownership
 
-| Term | Plain-language meaning | GoldenGate POC example |
-| --- | --- | --- |
-| **Canonical** | One authoritative definition used to derive other settings | `envs/dev/environment.yaml`; per-runtime descriptor folder |
-| **Desired state / reconciliation** | Config in Git and Helm vs. currently deployed cluster; controller tries to align them | Argo CD reconciles approved Applications/Helm charts |
-| **Ownership preflight** | Read-only check that a resource is ours before changing it | `ABSENT`, `OWNED`, `BROKEN`; runtime-only migration case described below |
-| **Strict acceptance** | Independent post-change read-only check of actual resources | Phase 3D, 4C/4F, 5D and 6D/6E |
-| **StatefulSet** | Kubernetes controller providing stable workload identity | Each vendor GoldenGate runtime |
-| **PersistentVolumeClaim (PVC)** | The Kubernetes claim binding a runtime to its durable filesystem data | `<runtime>-u02` |
-| **EFS access point** | AWS EFS mount identity and directory used by CSI provisioning | Dynamic access point linked to the original PVC |
-| **EFS Retain** | Reclaim policy aiming to protect backing storage when a claim is released | **Not itself an EFS backup or PVC identity guarantee** |
-| **ApplicationSet** | Argo CD resource that generates a child Application | One ApplicationSet per runtime in current source |
-| **Registered deployment** | GoldenGate's actual application name persisted in Service Manager | May differ from Kubernetes runtime folder name |
-| **Trail / checkpoint** | GoldenGate change data and persisted replay progress | Source `pa`, target `ra`, SQL Server `gg_poc.gg_checkpoint` |
-| **DynamoDB LEASE/fencing** | Exclusive current monitor writer, preventing stale writers from updating current state | `gg-eks-pipeline` per-runtime LEASE |
-| **Stale state** | Monitor observation too old for reliable present-tense decisions | DEV stale threshold 120 seconds |
-| **Recovery point / recovery time** | RPO: allowable data loss; RTO: allowable outage time | **Not measured/approved for this POC** |
-| **Runbook** | Approved, rehearsed ordered procedure with owner/verification/rollback | This page is a diagnostic draft; destructive restore steps remain pending |
+**Term reference**
+
+- ****Canonical**** — One authoritative definition used to derive other settings; `envs/dev/environment.yaml`; per-runtime descriptor folder
+- ****Desired state / reconciliation**** — Config in Git and Helm vs. currently deployed cluster; controller tries to align them; Argo CD reconciles approved Applications/Helm charts
+- ****Ownership preflight**** — Read-only check that a resource is ours before changing it; `ABSENT`, `OWNED`, `BROKEN`; runtime-only migration case described below
+- ****Strict acceptance**** — Independent post-change read-only check of actual resources; Phase 3D, 4C/4F, 5D and 6D/6E
+- ****StatefulSet**** — Kubernetes controller providing stable workload identity; Each vendor GoldenGate runtime
+- ****PersistentVolumeClaim (PVC)**** — The Kubernetes claim binding a runtime to its durable filesystem data; `<runtime>-u02`
+- ****EFS access point**** — AWS EFS mount identity and directory used by CSI provisioning; Dynamic access point linked to the original PVC
+- ****EFS Retain**** — Reclaim policy aiming to protect backing storage when a claim is released; **Not itself an EFS backup or PVC identity guarantee**
+- ****ApplicationSet**** — Argo CD resource that generates a child Application; One ApplicationSet per runtime in current source
+- ****Registered deployment**** — GoldenGate's actual application name persisted in Service Manager; May differ from Kubernetes runtime folder name
+- ****Trail / checkpoint**** — GoldenGate change data and persisted replay progress; Source `pa`, target `ra`, SQL Server `gg_poc.gg_checkpoint`
+- ****DynamoDB LEASE/fencing**** — Exclusive current monitor writer, preventing stale writers from updating current state; `gg-eks-pipeline` per-runtime LEASE
+- ****Stale state**** — Monitor observation too old for reliable present-tense decisions; DEV stale threshold 120 seconds
+- ****Recovery point / recovery time**** — RPO: allowable data loss; RTO: allowable outage time; **Not measured/approved for this POC**
+- ****Runbook**** — Approved, rehearsed ordered procedure with owner/verification/rollback; This page is a diagnostic draft; destructive restore steps remain pending
+
 
 ### 2.1 Ownership and permissions
 
@@ -672,30 +676,31 @@ The diagrams are **logical engineering guidance**, not low-level network documen
 
 ### 16.2 Implementation source index
 
-| Source | Actual operational relevance |
-| --- | --- |
-| `.github/workflows/00-main-goldengate-orchestrator.yaml` | MAIN action/inputs, six-phase gating and DEV EFS AP cleanup |
-| `automation/phases/phase1/phase1_readiness.py` | Live EKS/OIDC preflight, EFS identity protection, lifecycle guards |
-| `automation/phases/phase1/managed_efs_inventory_guard.py` | Fail-closed EFS ownership/creation token reconciliation |
-| `automation/phases/phase1/efs_access_point_cleanup.py` | Narrow authorized CSI access-point cleanup validator |
-| `.github/workflows/10-sub-iam-secrets.yaml` and `envs/dev/*.tf` | Corporate Terraform, AWS IAM/EFS/secret/DynamoDB/CloudWatch prerequisites |
-| `automation/phases/phase3/argocd_state.py` and `argocd_acceptance.py` | Argo CD ownership and strict post-reconcile verification |
-| `automation/phases/phase4/platform_state.py`, `observability_state.py`, `platform_acceptance.py` and `observability_acceptance.py` | Platform/OTel owner/readiness contracts |
-| `helm/goldengate-platform/templates/fluent-bit-*.yaml` | Runtime/monitor stdout/stderr log routing, privileges and buffering |
-| `helm/goldengate/templates/runtime-statefulset.yaml` and `runtime-pvc.yaml` | StatefulSet startup/init and PVC anti-prune/delete |
-| `automation/phases/phase5/runtime_state.py` | Runtime ABSENT/OWNED/BROKEN/MIGRATION_CANDIDATE and protected PVC |
-| `automation/phases/phase5/runtime_acceptance.py` | All-active runtime parent/child, storage, CSI and ingress health |
-| `automation/phases/phase5/phase5_runtime.py` and `ca_trust.py` | Runtime reconciliation/removal, identity resolution and CA registration |
-| `monitoring/monitor/collector.py` and `monitor.py` | Passive GoldenGate REST, DynamoDB lease/STATE, readiness and portal |
-| `automation/orchestration/end_to_end_acceptance.py` | Phase 6 generic process safety distinct from DBA CDC proof |
-| `automation/phases/phase6/phase6_final.py` | Strict mode-aware success vs legitimately skipped jobs |
-| `.github/workflows/80-ops-monitor-metrics-config.yaml` | Authorized per-runtime CloudWatch metric CONFIG update |
-| `.github/workflows/90-ops-observability-artifact-sync.yaml` and `91-ops-ecr-image-sync.yaml` | Controlled private artifact operations |
-| `GoldenGate_EKS_POC_Extracted_Document.docx` and manager reference diagrams | Original POC goals, rollback/backup, validation, risk and deliverables |
+**Source reference**
+
+- **`.github/workflows/00-main-goldengate-orchestrator.yaml`** — MAIN action/inputs, six-phase gating and DEV EFS AP cleanup
+- **`automation/phases/phase1/phase1_readiness.py`** — Live EKS/OIDC preflight, EFS identity protection, lifecycle guards
+- **`automation/phases/phase1/managed_efs_inventory_guard.py`** — Fail-closed EFS ownership/creation token reconciliation
+- **`automation/phases/phase1/efs_access_point_cleanup.py`** — Narrow authorized CSI access-point cleanup validator
+- **`.github/workflows/10-sub-iam-secrets.yaml` and `envs/dev/*.tf`** — Corporate Terraform, AWS IAM/EFS/secret/DynamoDB/CloudWatch prerequisites
+- **`automation/phases/phase3/argocd_state.py` and `argocd_acceptance.py`** — Argo CD ownership and strict post-reconcile verification
+- **`automation/phases/phase4/platform_state.py`, `observability_state.py`, `platform_acceptance.py` and `observability_acceptance.py`** — Platform/OTel owner/readiness contracts
+- **`helm/goldengate-platform/templates/fluent-bit-*.yaml`** — Runtime/monitor stdout/stderr log routing, privileges and buffering
+- **`helm/goldengate/templates/runtime-statefulset.yaml` and `runtime-pvc.yaml`** — StatefulSet startup/init and PVC anti-prune/delete
+- **`automation/phases/phase5/runtime_state.py`** — Runtime ABSENT/OWNED/BROKEN/MIGRATION_CANDIDATE and protected PVC
+- **`automation/phases/phase5/runtime_acceptance.py`** — All-active runtime parent/child, storage, CSI and ingress health
+- **`automation/phases/phase5/phase5_runtime.py` and `ca_trust.py`** — Runtime reconciliation/removal, identity resolution and CA registration
+- **`monitoring/monitor/collector.py` and `monitor.py`** — Passive GoldenGate REST, DynamoDB lease/STATE, readiness and portal
+- **`automation/orchestration/end_to_end_acceptance.py`** — Phase 6 generic process safety distinct from DBA CDC proof
+- **`automation/phases/phase6/phase6_final.py`** — Strict mode-aware success vs legitimately skipped jobs
+- **`.github/workflows/80-ops-monitor-metrics-config.yaml`** — Authorized per-runtime CloudWatch metric CONFIG update
+- **`.github/workflows/90-ops-observability-artifact-sync.yaml` and `91-ops-ecr-image-sync.yaml`** — Controlled private artifact operations
+- **`GoldenGate_EKS_POC_Extracted_Document.docx` and manager reference diagrams** — Original POC goals, rollback/backup, validation, risk and deliverables
+
 
 ### 16.3 Related next chapter
 
-- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) *(planned)*
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 Other chapters 00–08 are cross-linked in the document control table.
 
@@ -710,3 +715,6 @@ Other chapters 00–08 are cross-linked in the document control table.
 ---
 
 *This is an evidence-driven diagnostic guide for a DEV POC. No backup restore, node failover, GoldenGate checkpoint movement, database cutover or production rollback procedure is authorized by this document.*
+
+
+*Publication QA (06-Nov-2026): Streamlined metadata/source references into readable lists, linked real evidence requirements and clarified implementation-versus-reference boundaries. This editorial review is not bank production approval.*
