@@ -23,6 +23,8 @@
 
 **Reading guide:** [Start here](../README.md) · [Evidence and original screenshots](EVIDENCE_REGISTER.md) · [Publication standard](PUBLICATION_GUIDE.md). Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
 
+**CDC transport evidence clarification (06-Nov-2026):** The genuine receiver screenshot `image(20261105-171713).png` labels **Transfer Protocol: WS** and shows a port-443 endpoint. It supports WebSocket traffic and target trail writes; it does **not by itself establish WSS/TLS end-to-end or certificate validation**. Verify GoldenGate Distribution path security, ALB termination and the receiver endpoint separately before making a TLS compliance claim.
+
 ## Contents
 
 1. [Executive architectural position](#1-executive-architectural-position)
@@ -191,7 +193,7 @@ The architecture does **not** assume the POC Terraform module re-creates the EKS
 | --- | --- | --- | --- |
 | Operator access | Approved VDR / enterprise network → internal ALB → GoldenGate UI | HTTPS listener 443; runtime HTTPS service 8443 | Internal scheme and ACM certificate; network route/ACL evidence requires network team review |
 | Argo CD UI | Authorized internal operator → shared internal ALB → Argo CD | HTTPS 443 | Argo CD standalone/bootstrap ingress owns shared ALB-exclusive settings; credentials/SSO review separate |
-| GoldenGate data path | Source Distribution → target Receiver via approved private route/ingress | Secure WebSocket (WSS); receiver service uses 9014 internally | **Validated:** running path and receiver WSS traffic in UI; port-specific controls require approval |
+| GoldenGate data path | Source Distribution → target Receiver via approved private route/ingress | WebSocket (Receiver UI reports WS); receiver service uses 9014 internally | **Validated:** running path and Receiver UI-reported WS transport; port-specific controls require approval |
 | Runtime-to-database | GoldenGate pod → source/target database listener | Engine-dependent DB connection, not ALB-routed | **Validated for CDC test:** source/target connection function; exact firewall rules not reproduced |
 | GoldenGate admin/service | Service Manager/NGINX → Admin, Dist, Recv endpoints within runtime | GoldenGate internal management service endpoints, runtime HTTPS reverse-proxy | Registration-aware NGINX hook protects routing to retained registered name |
 | Runtime state | Pod/node → EFS mount targets | TLS-enabled EFS NFS mount, standard NFS 2049 at network layer | Shared EFS SG looked up; actual SG rule ownership lives with infrastructure |
@@ -368,7 +370,7 @@ However, the original functional CDC proof used a PostgreSQL alias with encrypti
 | Data / interface | Implemented approach | Remaining review |
 | --- | --- | --- |
 | GoldenGate HTTPS management | Internal ALB with ACM certificate; runtime HTTPS reverse proxy | Full TLS protocol/cipher and endpoint verification |
-| Source→target GoldenGate transport | WSS shown in live Distribution/Receiver statistics | Mutual trust, rotation and enforced endpoint identity as applicable |
+| Source→target GoldenGate transport | WebSocket shown in live Distribution/Receiver statistics | Mutual trust, rotation and enforced endpoint identity as applicable |
 | Database transport | Engine-specific secure settings; RDS bundle supported for PostgreSQL | Verify active alias configuration and DB encryption/hostname validation |
 | Persistent filesystem | EFS mount with TLS and workload-scoped access paths | EFS encryption-at-rest, KMS owner, backup/access-point policy and restoration evidence |
 | DynamoDB monitor state | Terraform-managed DynamoDB with configured KMS key references | Actual table policy/backup/PITR, key rotation and access-audit acceptance |
@@ -385,7 +387,7 @@ However, the original functional CDC proof used a PostgreSQL alias with encrypti
 
 ![PostgreSQL to SQL Server GoldenGate CDC flow](assets/diagrams/diagram-c-postgresql-mssql-cdc.svg)
 
-*Figure 7 — Successfully demonstrated PostgreSQL `defaultdb` → `EPG001` → local encrypted trail `pa` → Distribution `DP_PG_MSSQL_001` → WSS → Receiver → remote trail `ra` → `RMS001` → SQL Server `goldengate_poc`.*
+*Figure 7 — Successfully demonstrated PostgreSQL `defaultdb` → `EPG001` → local encrypted trail `pa` → Distribution `DP_PG_MSSQL_001` → WebSocket → Receiver → remote trail `ra` → `RMS001` → SQL Server `goldengate_poc`.*
 
 ### 10.2 Operator-owned CDC components
 
@@ -395,7 +397,7 @@ However, the original functional CDC proof used a PostgreSQL alias with encrypti
 | Logical decoding prerequisite | PostgreSQL publication `gg_poc_cdc_pub` | Created with INSERT/UPDATE/DELETE publication flags |
 | Capture | Extract `EPG001`, source alias `PG_SOURCE_POC`, trail `pa` | RUNNING; captured 1 INSERT, 1 UPDATE, 1 DELETE |
 | Distribution | `DP_PG_MSSQL_001` | RUNNING; 3 table-level DML LCRs sent; six total LCRs, not six business changes |
-| Transport / Receive | WSS Receiver Path `DP_PG_MSSQL_001` | RUNNING; nonzero receive and trail file-write counters |
+| Transport / Receive | WebSocket Receiver Path `DP_PG_MSSQL_001` | RUNNING; nonzero receive and trail file-write counters |
 | Apply | Replicat `RMS001`, alias `MSSQL_DEST_POC`, checkpoint table `gg_poc.gg_checkpoint` | RUNNING; applied 1 INSERT, 1 UPDATE, 1 DELETE |
 | Target database | SQL Server `goldengate_poc.gg_poc.replication_test` | Matching insert/update and subsequent absence after delete |
 | Passive monitor | `gg-monitor` | Source Extract and Distribution; target Replicat discovered RUNNING |
@@ -474,7 +476,7 @@ DynamoDB lease leadership protects shared monitor writes; the monitor remains pa
 | Runtime persistent storage | Dedicated EFS/PVC, retain and decommission guards | EFS backup, restore and access-control test; directory integrity |
 | Argo CD | Single-replica DEV installation | Argo unavailable/recovery scenario, OCI token refresh continuity |
 | Passive monitoring | Standalone monitoring deployment with DynamoDB lease state | Restart/lease takeover/staleness and missing-endpoint tests |
-| Database / GoldenGate connectivity | TLS/DB role settings and WSS path | Network interruption, replay from checkpoints, lag catch-up |
+| Database / GoldenGate connectivity | TLS/DB role settings and WebSocket path | Network interruption, replay from checkpoints, lag catch-up |
 | CloudWatch and alerts | Separate log/metrics components, partial publication gates | Recovery from ingestion failure and proven notification behavior |
 | Cross-region / DR | Not established in the DEV POC | Separate DR topology design, licensing and RPO/RTO acceptance |
 
