@@ -3,20 +3,23 @@
 > **Oracle GoldenGate on Amazon EKS | Functional test record and engineering guide**  
 > Source-only INSERT, UPDATE and DELETE; Extract and Replicat statistics; WSS transport evidence; explicit limits of the POC result.
 
-| Document control | Value |
-| --- | --- |
-| Document ID | GG-EKS-POC-CDC-001 |
-| Version | 1.0 — 06-Nov-2026 |
-| Status | **Functional POC passed for a synthetic scenario; original screenshot attachments and formal DBA sign-off pending** |
-| Test date | **05-Nov-2026** |
-| Pipeline | `repltest-pg-to-mssql-001` |
-| Environment | AWS `eu-west-1`, EKS `gg-poc-dev`, GoldenGate `23.26.3.0.6` |
-| Implementation reference | [nvkasun/implementation](https://github.com/nvkasun/implementation), main tree `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` |
-| Manager reference | Supplied GoldenGate EKS POC document; existing 19c reference diagram; proposed GoldenGate pod/AWS account architecture |
-| Related pages | [Overview](00-overview.md) · [Phase 5 runtime](06-phase5-runtime-deployment.md) · [Phase 6 monitoring](07-phase6-monitor-acceptance.md) |
-| Reviewers and classification | **[TO CONFIRM — GoldenGate DBA, PostgreSQL and SQL Server SMEs, security, project owner]** |
+**Document details**
+
+- **Document ID** — GG-EKS-POC-CDC-001
+- **Version** — 1.0 — 06-Nov-2026
+- **Status** — **Functional POC passed for a synthetic scenario; original screenshot attachments and formal DBA sign-off pending**
+- **Test date** — **05-Nov-2026**
+- **Pipeline** — `repltest-pg-to-mssql-001`
+- **Environment** — AWS `eu-west-1`, EKS `gg-poc-dev`, GoldenGate `23.26.3.0.6`
+- **Implementation reference** — [nvkasun/implementation](https://github.com/nvkasun/implementation), main tree `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Manager reference** — Supplied GoldenGate EKS POC document; existing 19c reference diagram; proposed GoldenGate pod/AWS account architecture
+- **Related pages** — [Overview](00-overview.md) · [Phase 5 runtime](06-phase5-runtime-deployment.md) · [Phase 6 monitoring](07-phase6-monitor-acceptance.md)
+- **Reviewers and classification** — **[TO CONFIRM — GoldenGate DBA, PostgreSQL and SQL Server SMEs, security, project owner]**
+
 
 **Evidence integrity.** This page documents the previously performed and reviewed POC test, **not a new live database execution performed while writing documentation**. The manager's supplied conceptual pod diagram shows **Oracle → PostgreSQL** with proposed sidecars; it is **not the actual PostgreSQL → SQL Server test topology**. The original CDC test screenshots numbered 20–28 were discussed during testing but are not currently stored as images in this GitHub documentation repository. Their locations are specified below without inventing image links or substituting generated pictures for evidence.
+
+**Reading guide:** [Start here](../README.md) · [Publication requirements](PUBLICATION_GUIDE.md) · [Evidence register and original screenshot checklist](EVIDENCE_REGISTER.md). Use actual approved environment screenshots where they establish live behavior, not generated illustrations.
 
 ## Contents
 
@@ -60,23 +63,24 @@ The test used **synthetic values**, complying with the manager's direction not t
 
 ## 2. Terminology
 
-| Term | Plain-English meaning | Tested example |
-| --- | --- | --- |
-| **CDC** | Copies source data changes to a target | PostgreSQL → SQL Server |
-| **Heterogeneous** | Two different database engines | PostgreSQL and SQL Server |
-| **Extract** | Reads source changes and writes a GoldenGate trail | `EPG001` |
-| **Publication** | PostgreSQL tables offered for logical decoding | `gg_poc_cdc_pub` |
-| **Replication slot** | Source-side retained WAL read position | Actual name needs DBA screenshot |
-| **Local trail** | Files for captured GoldenGate changes | `pa` |
-| **Distribution Path** | Transmits trail records to target | `DP_PG_MSSQL_001` |
-| **WSS** | WebSockets over TLS | Distribution → Receiver transport |
-| **Receiver Path** | Receives records and writes remote trail | `DP_PG_MSSQL_001` |
-| **Remote trail** | Target-side GoldenGate change files | `ra` |
-| **Replicat** | Applies target DML | `RMS001` |
-| **LCR** | Logical Change Record counted by GoldenGate | Three table-level DML LCRs |
-| **Checkpoint** | Recorded replay/apply position | `gg_poc.gg_checkpoint` |
-| **Canonical** | Single authoritative definition of a value/identity | The runtime folder name in `envs/dev/pipelines` |
-| **Functional parity** | The target row matches source after each change | ID 1001 test |
+**Term reference**
+
+- ****CDC**** — Copies source data changes to a target; PostgreSQL → SQL Server
+- ****Heterogeneous**** — Two different database engines; PostgreSQL and SQL Server
+- ****Extract**** — Reads source changes and writes a GoldenGate trail; `EPG001`
+- ****Publication**** — PostgreSQL tables offered for logical decoding; `gg_poc_cdc_pub`
+- ****Replication slot**** — Source-side retained WAL read position; Actual name needs DBA screenshot
+- ****Local trail**** — Files for captured GoldenGate changes; `pa`
+- ****Distribution Path**** — Transmits trail records to target; `DP_PG_MSSQL_001`
+- ****WSS**** — WebSockets over TLS; Distribution → Receiver transport
+- ****Receiver Path**** — Receives records and writes remote trail; `DP_PG_MSSQL_001`
+- ****Remote trail**** — Target-side GoldenGate change files; `ra`
+- ****Replicat**** — Applies target DML; `RMS001`
+- ****LCR**** — Logical Change Record counted by GoldenGate; Three table-level DML LCRs
+- ****Checkpoint**** — Recorded replay/apply position; `gg_poc.gg_checkpoint`
+- ****Canonical**** — Single authoritative definition of a value/identity; The runtime folder name in `envs/dev/pipelines`
+- ****Functional parity**** — The target row matches source after each change; ID 1001 test
+
 
 **Do not confuse:** logical pipeline ID `repltest-pg-to-mssql-001`, Kubernetes runtime IDs `gg-postgresql-repltest-001`/`gg-mssql-repltest-001` and user-configured GoldenGate process names `EPG001`/`RMS001`. The GitOps runtime deployment **does not automatically create DBA-owned Extract, Replicat, publication, path or checkpoint definitions**.
 
@@ -99,6 +103,8 @@ The test used **synthetic values**, complying with the manager's direction not t
 | 5 | GoldenGate target `gg-mssql-repltest-001` | Receiver Path writes remote trail `ra` |
 | 6 | Replicat `RMS001` | Applies mapped records to SQL Server |
 | 7 | SQL Server `goldengate_poc.gg_poc.replication_test` | Independent target-side SELECT proves parity |
+
+**Cloud Factory source caveat:** The `Infra-repo/envs/dev/rds_mssql_repltest.tf` and corresponding PostgreSQL module in the reviewed personal mirror are **reconstructed reference files**, not an authenticated copy of the corporate applied infrastructure code. Their specified engine, instance class and ports describe the proposed/reconstructed DEV design; verify actual RDS configuration from approved Cloud Factory source and AWS console before relying on these values operationally.
 
 **Critical port distinction:** PostgreSQL source service, RDS SQL Server's native **TCP 5002** (per Cloud Factory DEV Terraform), GoldenGate Distribution **9013**, Receiver **9014**, internal management HTTPS **8443**, and ALB HTTPS **443** are **different protocols/purposes**. Do not label Receiver 9014 as the SQL Server database listener.
 
@@ -124,7 +130,7 @@ The runtime descriptors are source-backed: `envs/dev/pipelines/repltest-pg-to-ms
 
 ### 3.3 Platform infrastructure context
 
-The separate Cloud Factory reference `Infra-repo/envs/dev/rds_mssql_repltest.tf` declares RDS SQL Server Standard Edition `sqlserver-se`, identifier `gg-repltest-mssql`, instance class `db.m5.large`, gp3 20 GiB, custom database port 5002, Single-AZ and `backup_retention_period=0` for DEV. It **provisions an instance only**; it does not create the application test schema, the DBA user or GoldenGate replication objects. These settings do not constitute a production RDS HA/restore recommendation.
+The reconstructed Cloud Factory reference `Infra-repo/envs/dev/rds_mssql_repltest.tf` declares RDS SQL Server Standard Edition `sqlserver-se`, identifier `gg-repltest-mssql`, instance class `db.m5.large`, gp3 20 GiB, custom database port 5002, Single-AZ and `backup_retention_period=0` for DEV. It **provisions an instance only**; it does not create the application test schema, the DBA user or GoldenGate replication objects. These settings do not constitute a production RDS HA/restore recommendation.
 
 The supplied manager diagrams show existing **Oracle GoldenGate 19c Classic** Oracle→Oracle PROD/DR and a conceptual **Oracle→PostgreSQL** pod; they are referenced for overall POC requirements, not presented as evidence of this PostgreSQL→SQL Server test.
 
@@ -150,9 +156,10 @@ Before carrying out a **future authorized DEV** reproduction, verify:
 
 ### 5.1 Database/table mapping
 
-| Source | Target |
-| --- | --- |
-| PostgreSQL database `defaultdb`, schema `gg_poc`, table `replication_test` | SQL Server database `goldengate_poc`, schema `gg_poc`, table `replication_test` |
+**Source reference**
+
+- **PostgreSQL database `defaultdb`, schema `gg_poc`, table `replication_test`** — SQL Server database `goldengate_poc`, schema `gg_poc`, table `replication_test`
+
 
 | Column | PostgreSQL type | SQL Server type |
 | --- | --- | --- |
@@ -458,17 +465,18 @@ These are actual repository-hosted SVG illustrations, not test-result screenshot
 
 ### 14.2 Implementation sources
 
-| Source file | Scope |
-| --- | --- |
-| `envs/dev/pipelines/repltest-pg-to-mssql-001/gg-postgresql-repltest-001/values.yaml` | Source image, EFS, CSI, service ports and ingress |
-| `envs/dev/pipelines/repltest-pg-to-mssql-001/gg-mssql-repltest-001/values.yaml` | Target image, Receiver port, EFS, CSI and ingress |
-| `Infra-repo/envs/dev/rds_mssql_repltest.tf` | SQL Server DEV instance infrastructure, port and ownership |
-| `helm/goldengate/` | GoldenGate runtime Kubernetes templates |
-| `.github/workflows/50-phase-goldengate-runtimes.yaml` | Runtime reconciliation (not DBA process creation) |
-| `monitoring/monitor/collector.py` | Passive process monitoring and Receiver Path inventory limitation |
-| `automation/orchestration/end_to_end_acceptance.py` | Generic health acceptance; EMPTY discovery permitted |
-| Supplied `GoldenGate_EKS_POC_Extracted_Document.docx` and three manager diagrams | POC validation scope and reference architecture |
-| Prior CDC test discussions / screenshots 20–28 | DML and GoldenGate process-statistic observations; originals pending upload |
+**Source file reference**
+
+- **`envs/dev/pipelines/repltest-pg-to-mssql-001/gg-postgresql-repltest-001/values.yaml`** — Source image, EFS, CSI, service ports and ingress
+- **`envs/dev/pipelines/repltest-pg-to-mssql-001/gg-mssql-repltest-001/values.yaml`** — Target image, Receiver port, EFS, CSI and ingress
+- **`Infra-repo/envs/dev/rds_mssql_repltest.tf`** — SQL Server DEV instance infrastructure, port and ownership
+- **`helm/goldengate/`** — GoldenGate runtime Kubernetes templates
+- **`.github/workflows/50-phase-goldengate-runtimes.yaml`** — Runtime reconciliation (not DBA process creation)
+- **`monitoring/monitor/collector.py`** — Passive process monitoring and Receiver Path inventory limitation
+- **`automation/orchestration/end_to_end_acceptance.py`** — Generic health acceptance; EMPTY discovery permitted
+- **Supplied `GoldenGate_EKS_POC_Extracted_Document.docx` and three manager diagrams** — POC validation scope and reference architecture
+- **Prior CDC test discussions / screenshots 20–28** — DML and GoldenGate process-statistic observations; originals pending upload
+
 
 ### 14.3 Related pages
 
@@ -480,8 +488,8 @@ These are actual repository-hosted SVG illustrations, not test-result screenshot
 - [05 — Platform and Observability](05-phase4-platform-observability.md)
 - [06 — Runtime Deployment](06-phase5-runtime-deployment.md)
 - [07 — Monitor and Final Acceptance](07-phase6-monitor-acceptance.md)
-- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) *(planned)*
-- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) *(planned)*
+- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 ### 14.4 Revision and approval
 
@@ -494,3 +502,6 @@ These are actual repository-hosted SVG illustrations, not test-result screenshot
 ---
 
 *This page documents an already performed synthetic POC validation; it is not authorization to execute DML, manipulate GoldenGate processes, drop logical slots, delete trails, replay checkpoints or perform a production cutover.*
+
+
+*Publication QA (06-Nov-2026): Streamlined metadata/source references into readable lists, linked real evidence requirements and clarified implementation-versus-reference boundaries. This editorial review is not bank production approval.*
