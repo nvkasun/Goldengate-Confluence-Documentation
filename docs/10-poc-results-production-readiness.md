@@ -341,14 +341,15 @@ The current POC has **versioned Git/Helm artifacts and storage-deletion safeguar
 
 ### 10.1 Monitoring component responsibilities
 
-| Component | What it is intended to monitor | Acceptance gap |
-| --- | --- | --- |
-| Fluent Bit DaemonSet | Runtime and monitor Kubernetes container stdout/stderr | Actual post-fix logs and retention/CMK review |
-| CloudWatch Observability OTel | Node/pod/container platform metrics | Screenshots of actual CloudWatch metric timeseries and alarms |
-| Shared GoldenGate passive monitor | Admin/Dist/Receiver service routes, discovered Extract/Replicat process health, freshness and DynamoDB lease | Operator portal and health logic; Receiver Path inventory, actual publishing and alert delivery incomplete |
-| DynamoDB `gg-eks-pipeline` | Per-runtime CONFIG, LEASE, deployment STATE and process STATE | Current leader/freshness and negative-path/dr failover evidence |
-| GoldenGate native UI | Extract, Distribution, Receiver, Replicat, trails, service health | Manual operator evidence and actual replication process configuration |
-| Database SQL | Source/target record parity, transaction and constraint correctness | Only PG→MSSQL one scenario validated |
+**Component details**
+
+- **Fluent Bit DaemonSet** — Runtime and monitor Kubernetes container stdout/stderr; Actual post-fix logs and retention/CMK review
+- **CloudWatch Observability OTel** — Node/pod/container platform metrics; Screenshots of actual CloudWatch metric timeseries and alarms
+- **Shared GoldenGate passive monitor** — Admin/Dist/Receiver service routes, discovered Extract/Replicat process health, freshness and DynamoDB lease; Operator portal and health logic; Receiver Path inventory, actual publishing and alert delivery incomplete
+- **DynamoDB `gg-eks-pipeline`** — Per-runtime CONFIG, LEASE, deployment STATE and process STATE; Current leader/freshness and negative-path/dr failover evidence
+- **GoldenGate native UI** — Extract, Distribution, Receiver, Replicat, trails, service health; Manual operator evidence and actual replication process configuration
+- **Database SQL** — Source/target record parity, transaction and constraint correctness; Only PG→MSSQL one scenario validated
+
 
 ### 10.2 Why the successful final pipeline is not a CDC production certificate
 
@@ -429,33 +430,35 @@ No names, signatures or operational dates are invented in this assessment.
 
 ### 13.1 Sources already reviewed
 
-| Evidence ref | Source | Supports |
-| --- | --- | --- |
-| **EV-01** | Manager `GoldenGate_EKS_POC_Extracted_Document.docx` §§4, 10–13 | Original goals, explicit tests, rollback and deliverables |
-| **EV-02** | Manager's three architecture image references | Existing Oracle19c baseline and proposed container/AWS target |
-| **EV-03** | Manager's reference-code ZIP | Proposed example only; **not** the as-built implementation |
-| **EV-04** | Implementation repo `nvkasun/implementation` `main` SHA `ca6e0b...` | Live source basis for Terraform/Helm/Actions/monitoring |
-| **EV-05** | Corporate MAIN workflow #92, 05-Nov-2026 | Reported six-phase top-level Deploy success; exact corporate SHA/logs pending |
-| **EV-06** | Chapter [08 — CDC Validation](08-pg-to-mssql-replication.md) | Synthetic PostgreSQL→MSSQL test description and observed results |
-| **EV-07** | Chapter [09 — Operations](09-operations-troubleshooting-recovery.md) | Source-backed safeguards, diagnostic and recovery gaps |
-| **EV-08** | All remaining chapters 00–07 | Architecture, source index, phase implementation/acceptance contracts |
+**Evidence ref details**
+
+- ****EV-01**** — Manager `GoldenGate_EKS_POC_Extracted_Document.docx` §§4, 10–13; Original goals, explicit tests, rollback and deliverables
+- ****EV-02**** — Manager's three architecture image references; Existing Oracle19c baseline and proposed container/AWS target
+- ****EV-03**** — Manager's reference-code ZIP; Proposed example only; **not** the as-built implementation
+- ****EV-04**** — Implementation repo `nvkasun/implementation` `main` SHA `ca6e0b...`; Live source basis for Terraform/Helm/Actions/monitoring
+- ****EV-05**** — Corporate MAIN workflow #92, 05-Nov-2026; Reported six-phase top-level Deploy success; exact corporate SHA/logs pending
+- ****EV-06**** — Chapter [08 — CDC Validation](08-pg-to-mssql-replication.md); Synthetic PostgreSQL→MSSQL test description and observed results
+- ****EV-07**** — Chapter [09 — Operations](09-operations-troubleshooting-recovery.md); Source-backed safeguards, diagnostic and recovery gaps
+- ****EV-08**** — All remaining chapters 00–07; Architecture, source index, phase implementation/acceptance contracts
+
 
 ### 13.2 Original evidence attachments still required
 
-| Evidence ID | Attachment / test output needed | Why it matters |
-| --- | --- | --- |
-| PROD-E01 | Corporate MAIN run #92 summary, internal jobs 1–6, current actual run SHA and approval trace | Independent traceability of claimed Deploy success |
-| PROD-E02 | Four runtime pods/StatefulSets, Argo Apps/ApplicationSets, EFS/PVC/CSI metadata | As-deployed identity and durable-state owner proof |
-| PROD-E03 | Four GG Service Manager CA pages showing root/subordinate trustpoint fingerprint | CA validation beyond label-only claim |
-| PROD-E04 | Original source/target SQL screenshot set **20–23** | Verified INSERT/UPDATE/DELETE row parity and timestamps |
-| PROD-E05 | Original GG Extract, Distribution, Receiver, Replicat statistics **24–27** | Table DML and transport/process evidence |
-| PROD-E06 | Original monitor screenshot **28** and current DynamoDB/freshness evidence | Portal and discovered-process acceptance |
-| PROD-E07 | Actual CloudWatch log and custom metric datapoints | Confirm telemetry truly arrived and is current |
-| PROD-E08 | GoldenGate container image scan, digest, Oracle licensing/SBOM and IAM/PKI reviews | Supply chain/security sign-off |
-| PROD-E09 | EFS backup/restore, node-drain, checkpoint recovery, RPO/RTO and SQL parity report | Resilience/recovery acceptance |
-| PROD-E10 | Alarm/SNS/on-call delivery test and production operations RACI | Operational readiness |
-| PROD-E11 | Approved workload performance/lag test, results and accepted thresholds | Production scaling/SLAs |
-| PROD-E12 | Formal network/CMK/retention/cutover/rollback approval | Enterprise production controls |
+**Evidence ID details**
+
+- **PROD-E01** — Corporate MAIN run #92 summary, internal jobs 1–6, current actual run SHA and approval trace; Independent traceability of claimed Deploy success
+- **PROD-E02** — Four runtime pods/StatefulSets, Argo Apps/ApplicationSets, EFS/PVC/CSI metadata; As-deployed identity and durable-state owner proof
+- **PROD-E03** — Four GG Service Manager CA pages showing root/subordinate trustpoint fingerprint; CA validation beyond label-only claim
+- **PROD-E04** — Original source/target SQL screenshot set **20–23**; Verified INSERT/UPDATE/DELETE row parity and timestamps
+- **PROD-E05** — Original GG Extract, Distribution, Receiver, Replicat statistics **24–27**; Table DML and transport/process evidence
+- **PROD-E06** — Original monitor screenshot **28** and current DynamoDB/freshness evidence; Portal and discovered-process acceptance
+- **PROD-E07** — Actual CloudWatch log and custom metric datapoints; Confirm telemetry truly arrived and is current
+- **PROD-E08** — GoldenGate container image scan, digest, Oracle licensing/SBOM and IAM/PKI reviews; Supply chain/security sign-off
+- **PROD-E09** — EFS backup/restore, node-drain, checkpoint recovery, RPO/RTO and SQL parity report; Resilience/recovery acceptance
+- **PROD-E10** — Alarm/SNS/on-call delivery test and production operations RACI; Operational readiness
+- **PROD-E11** — Approved workload performance/lag test, results and accepted thresholds; Production scaling/SLAs
+- **PROD-E12** — Formal network/CMK/retention/cutover/rollback approval; Enterprise production controls
+
 
 **Do not invent screenshot filenames, produce synthetic screenshots as evidence, or infer screenshots' exact values from code.** The original image files 20–28 were referenced in earlier discussions but are **not currently linked as attachments in this documentation repository**. Attach approved redacted originals to restricted Confluence or the controlled evidence directory, with capture time/timezone and reviewer identity.
 
@@ -530,11 +533,12 @@ Do not replace a failed/partial status with PASS based only on a code commit; id
 
 ### 16.1 Embedded diagrams
 
-| Figure | GitHub SVG file | Purpose |
-| --- | --- | --- |
-| 1 | [`diagram-e10-poc-evidence-ladder.svg`](assets/diagrams/diagram-e10-poc-evidence-ladder.svg) | Differentiate implementation, successful functional CDC and unproven production requirements |
-| 2 | [`diagram-f10-readiness-decision.svg`](assets/diagrams/diagram-f10-readiness-decision.svg) | Production NO-GO and conditional DEV continuation decision |
-| 3 | [`diagram-g10-remediation-workstreams.svg`](assets/diagrams/diagram-g10-remediation-workstreams.svg) | Action owners and acceptance streams for readiness closure |
+**Figure details**
+
+- **1** — [`diagram-e10-poc-evidence-ladder.svg`](assets/diagrams/diagram-e10-poc-evidence-ladder.svg); Differentiate implementation, successful functional CDC and unproven production requirements
+- **2** — [`diagram-f10-readiness-decision.svg`](assets/diagrams/diagram-f10-readiness-decision.svg); Production NO-GO and conditional DEV continuation decision
+- **3** — [`diagram-g10-remediation-workstreams.svg`](assets/diagrams/diagram-g10-remediation-workstreams.svg); Action owners and acceptance streams for readiness closure
+
 
 These are logical assessment diagrams, not screenshots of GoldenGate UI, AWS monitoring or successful recovery tests. They are embedded directly from `docs/assets/diagrams/`.
 
