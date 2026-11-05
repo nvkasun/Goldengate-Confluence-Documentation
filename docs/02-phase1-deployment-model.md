@@ -3,21 +3,24 @@
 > **Oracle GoldenGate on AWS EKS — Implementation Deep Dive**  
 > *Canonical environment contract, runtime discovery, deployment-mode selection, fail-closed governance, EKS preflight and stateful EFS protections*
 
-| Document control | Details |
-| --- | --- |
-| Document ID | GG-EKS-POC-PH1-001 |
-| Version / baseline | 1.0 — 05 November 2026 |
-| Status | **As-built engineering draft — technical and security review required** |
-| Platform | DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev` |
-| Parent documentation | [00 — Architecture & Implementation Overview](00-overview.md) · [01 — Detailed Solution Architecture](01-executive-architecture.md) |
-| Implementation reviewed | [`nvkasun/implementation`](https://github.com/nvkasun/implementation), `main` at `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` |
-| Corporate run evidence | 05-Nov-2026, MAIN Deploy run **#92** succeeded (screenshot supplied; corporate SHA/individual preflight detail to attach) |
-| Requirements baseline | Manager's `GoldenGate_EKS_POC_Extracted_Document.docx` and supplied architecture diagrams |
-| Owner, classification and approvals | **[TO CONFIRM — ADCB technical owner, classification, DBA/security/operations reviewers]** |
+**Document details**
+
+- **Document ID** — GG-EKS-POC-PH1-001
+- **Version / baseline** — 1.0 — 05 November 2026
+- **Status** — **As-built engineering draft — technical and security review required**
+- **Platform** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`
+- **Parent documentation** — [00 — Architecture & Implementation Overview](00-overview.md) · [01 — Detailed Solution Architecture](01-executive-architecture.md)
+- **Implementation reviewed** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), `main` at `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Corporate run evidence** — 05-Nov-2026, MAIN Deploy run **#92** succeeded (screenshot supplied; corporate SHA/individual preflight detail to attach)
+- **Requirements baseline** — Manager's `GoldenGate_EKS_POC_Extracted_Document.docx` and supplied architecture diagrams
+- **Owner, classification and approvals** — **[TO CONFIRM — ADCB technical owner, classification, DBA/security/operations reviewers]**
+
 
 > **What this page establishes:** Phase 1 defines what a GoldenGate runtime **is**, whether a workflow may proceed, which environments and runtimes are selected, and which persistent-state changes must be blocked. It does **not** deploy GoldenGate or configure database connections, Extract, Replicat, trails, checkpoints, publication, or Distribution/Receiver Paths.
 
 **Source-versus-evidence rule:** A code path tagged *implemented* means it is present in the reviewed personal mirror. A successful corporate MAIN run proves top-level workflow success at that point, **not** that every negative-path guard was independently exercised. All production governance claims require the corporate repository, approval record and logs. The manager's architectural reference with runtime sidecars and a separate alerter is **not** the Phase 1 implementation.
+
+**Reading guide:** [Start here](../README.md) · [Evidence and original screenshots](EVIDENCE_REGISTER.md) · [Publication standard](PUBLICATION_GUIDE.md). Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
 
 ## Document navigation
 
@@ -69,30 +72,32 @@ Phase 1 validates GitHub runner prerequisites, resolves the selected environment
 
 ### 2.2 Outside Phase 1
 
-| Capability | Owner / location |
-| --- | --- |
-| Terraform resource plan/apply | Phase 2 / corporate reusable Terraform workflow |
-| Argo CD ownership and reconciliation | Phase 3 |
-| Shared platform, CSI, Fluent Bit and observability installation | Phase 4 |
-| GoldenGate image/chart and StatefulSet convergence, CA trustpoints | Phase 5 |
-| Passive GoldenGate monitor and final deployment acceptance | Phase 6 |
-| GoldenGate database aliases, CDC processes, trails and paths | Authorized DBA / GoldenGate operator — independent manual POC operations |
-| EFS backup/restore and production-safe decommission | Separate approved operational/teardown procedure; not implemented by Phase 1 |
+**Capabilitys explained**
+
+- **Terraform resource plan/apply** — Phase 2 / corporate reusable Terraform workflow
+- **Argo CD ownership and reconciliation** — Phase 3
+- **Shared platform, CSI, Fluent Bit and observability installation** — Phase 4
+- **GoldenGate image/chart and StatefulSet convergence, CA trustpoints** — Phase 5
+- **Passive GoldenGate monitor and final deployment acceptance** — Phase 6
+- **GoldenGate database aliases, CDC processes, trails and paths** — Authorized DBA / GoldenGate operator — independent manual POC operations
+- **EFS backup/restore and production-safe decommission** — Separate approved operational/teardown procedure; not implemented by Phase 1
+
 
 ### 2.3 Authoritative files
 
-| File | Responsibility |
-| --- | --- |
-| `envs/dev/environment.yaml` | Canonical non-secret AWS/EKS/network/IAM/DNS identity |
-| `envs/dev/pipelines/<pipeline>/<runtime>/values.yaml` | Engine/role, enabled flag, per-runtime image/ingress/storage/resource configuration |
-| `automation/goldengate-environment.py` | Strict environment schema, derived values, safe GitHub environment export, deterministic IAM policy generation/check |
-| `automation/goldengate-deployment-model.py` | Strict descriptor parser, runtime inventory/registry and expected managed-EFS inventory |
-| `automation/phases/phase1/phase1_readiness.py` | Mode-aware orchestration, runner state, EKS preflight, EFS checks, canonical outputs and acceptance |
-| `automation/phases/phase1/detect-goldengate-deployments.sh` | Changed/selected/disabled runtime matrix and transition triage; wraps canonical model where applicable |
-| `automation/phases/phase1/managed_efs_inventory_guard.py` | Pure read-only EFS expected/actual classification |
-| `automation/phases/phase1/efs_access_point_cleanup.py` | Narrow DEV cleanup validation and Kubernetes reference screening |
-| `.github/workflows/00-main-goldengate-orchestrator.yaml` | Human workflow inputs, Phase 1 job steps and downstream jobs/conditions |
-| `envs/dev/goldengate_inventory.tf`, `envs/dev/efs.tf` | Terraform-side mirror of the canonical descriptor and persistent storage invariants |
+**Files explained**
+
+- **`envs/dev/environment.yaml`** — Canonical non-secret AWS/EKS/network/IAM/DNS identity
+- **`envs/dev/pipelines/<pipeline>/<runtime>/values.yaml`** — Engine/role, enabled flag, per-runtime image/ingress/storage/resource configuration
+- **`automation/goldengate-environment.py`** — Strict environment schema, derived values, safe GitHub environment export, deterministic IAM policy generation/check
+- **`automation/goldengate-deployment-model.py`** — Strict descriptor parser, runtime inventory/registry and expected managed-EFS inventory
+- **`automation/phases/phase1/phase1_readiness.py`** — Mode-aware orchestration, runner state, EKS preflight, EFS checks, canonical outputs and acceptance
+- **`automation/phases/phase1/detect-goldengate-deployments.sh`** — Changed/selected/disabled runtime matrix and transition triage; wraps canonical model where applicable
+- **`automation/phases/phase1/managed_efs_inventory_guard.py`** — Pure read-only EFS expected/actual classification
+- **`automation/phases/phase1/efs_access_point_cleanup.py`** — Narrow DEV cleanup validation and Kubernetes reference screening
+- **`.github/workflows/00-main-goldengate-orchestrator.yaml`** — Human workflow inputs, Phase 1 job steps and downstream jobs/conditions
+- **`envs/dev/goldengate_inventory.tf`, `envs/dev/efs.tf`** — Terraform-side mirror of the canonical descriptor and persistent storage invariants
+
 
 The current MAIN workflow is **manual `workflow_dispatch` only**. Although one older internal code comment still describes historical push-mode compatibility, the present workflow does not declare a push trigger; do **not** describe Phase 1 as automatically running on every `envs/dev` push.
 
@@ -593,13 +598,13 @@ All diagrams follow the common white/navy/teal professional documentation theme.
 - [00 — Oracle GoldenGate EKS Architecture & Implementation](00-overview.md)
 - [01 — Executive & Detailed Solution Architecture](01-executive-architecture.md)
 - [03 — Phase 2 AWS Infrastructure & Prerequisites](03-phase2-aws-prerequisites.md) *(next, planned)*
-- [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md) *(planned)*
-- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md) *(planned)*
-- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) *(planned)*
-- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) *(planned)*
-- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) *(planned)*
-- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) *(planned)*
-- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) *(planned)*
+- [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md) 
+- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md) 
+- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) 
+- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) 
+- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) 
+- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 **[CONFLUENCE LINK PLACEHOLDER]** Replace uncreated child Markdown links with approved Confluence page links when published.
 
@@ -612,3 +617,6 @@ All diagrams follow the common white/navy/teal professional documentation theme.
 ---
 
 *This page is source-controlled documentation. As the workflow evolves, update the implementation SHA, the exact approved corporate inputs, the storage governance contract and the evidence matrix rather than silently repurposing a previously signed-off diagram.*
+
+
+*Publication QA (06-Nov-2026): Improved reader navigation and replaced selected reference tables with concise explanatory lists. Technical runtime acceptance and bank approvals remain governed by the cited source and evidence records.*
