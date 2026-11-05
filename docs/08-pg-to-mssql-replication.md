@@ -1,7 +1,7 @@
 # 08 — PostgreSQL → Microsoft SQL Server CDC Validation
 
 > **Oracle GoldenGate on Amazon EKS | Functional test record and engineering guide**  
-> Source-only INSERT, UPDATE and DELETE; Extract and Replicat statistics; WSS transport evidence; explicit limits of the POC result.
+> Source-only INSERT, UPDATE and DELETE; Extract and Replicat statistics; WebSocket transport observations; explicit limits of the POC result.
 
 **Document details**
 
@@ -20,6 +20,8 @@
 **Evidence integrity.** This page documents the previously performed and reviewed POC test, **not a new live database execution performed while writing documentation**. The manager's supplied conceptual pod diagram shows **Oracle → PostgreSQL** with proposed sidecars; it is **not the actual PostgreSQL → SQL Server test topology**. The original CDC test screenshots numbered 20–28 were discussed during testing but are not currently stored as images in this GitHub documentation repository. Their locations are specified below without inventing image links or substituting generated pictures for evidence.
 
 **Reading guide:** [Start here](../README.md) · [Publication requirements](PUBLICATION_GUIDE.md) · [Evidence register and original screenshot checklist](EVIDENCE_REGISTER.md). Use actual approved environment screenshots where they establish live behavior, not generated illustrations.
+
+**Evidence correction (06-Nov-2026):** The actual GoldenGate Receiver statistics image `image(20261105-171713).png` reports **Transfer Protocol: WS**, while source Distribution statistics are separately shown in `image(20261105-171443).png`. Port 443 alone does not prove WSS/TLS end-to-end. Treat the observed transport as **WebSocket (WS in the Receiver UI)** and require network/PKI verification of TLS termination and certificate validation. Original screenshots are held in the current project files, but **not yet committed or approved for GitHub/Confluence publication**.
 
 ## Contents
 
@@ -53,7 +55,7 @@ The manager's POC success criteria include functional Extract/trail/Distribution
 | Source UPDATE appears without target-side DML | Target became COMPLETED / 2750.50; timestamp preserved | **PASS** |
 | Source DELETE removes target row | Source and target COUNT for ID 1001 returned 0 | **PASS** |
 | Extract and Replicat capture/apply counts | One INSERT, one UPDATE, one DELETE per process; no reported discards | **PASS** |
-| WSS trail transport path | Distribution/Receiver Running, total and table LCR counters observed | **Observed** |
+| WebSocket trail transport path | Distribution/Receiver Running, total and table LCR counters observed | **Observed** |
 | Sustained throughput, lag SLA and recovery | No representative load, RPO/RTO or node-drain test | **Pending** |
 | Oracle → PostgreSQL CDC | Separate runtime pair exists but no DML parity test | **Not demonstrated** |
 
@@ -65,21 +67,21 @@ The test used **synthetic values**, complying with the manager's direction not t
 
 **Term reference**
 
-- ****CDC**** — Copies source data changes to a target; PostgreSQL → SQL Server
-- ****Heterogeneous**** — Two different database engines; PostgreSQL and SQL Server
-- ****Extract**** — Reads source changes and writes a GoldenGate trail; `EPG001`
-- ****Publication**** — PostgreSQL tables offered for logical decoding; `gg_poc_cdc_pub`
-- ****Replication slot**** — Source-side retained WAL read position; Actual name needs DBA screenshot
-- ****Local trail**** — Files for captured GoldenGate changes; `pa`
-- ****Distribution Path**** — Transmits trail records to target; `DP_PG_MSSQL_001`
-- ****WSS**** — WebSockets over TLS; Distribution → Receiver transport
-- ****Receiver Path**** — Receives records and writes remote trail; `DP_PG_MSSQL_001`
-- ****Remote trail**** — Target-side GoldenGate change files; `ra`
-- ****Replicat**** — Applies target DML; `RMS001`
-- ****LCR**** — Logical Change Record counted by GoldenGate; Three table-level DML LCRs
-- ****Checkpoint**** — Recorded replay/apply position; `gg_poc.gg_checkpoint`
-- ****Canonical**** — Single authoritative definition of a value/identity; The runtime folder name in `envs/dev/pipelines`
-- ****Functional parity**** — The target row matches source after each change; ID 1001 test
+- **CDC** — Copies source data changes to a target; PostgreSQL → SQL Server
+- **Heterogeneous** — Two different database engines; PostgreSQL and SQL Server
+- **Extract** — Reads source changes and writes a GoldenGate trail; `EPG001`
+- **Publication** — PostgreSQL tables offered for logical decoding; `gg_poc_cdc_pub`
+- **Replication slot** — Source-side retained WAL read position; Actual name needs DBA screenshot
+- **Local trail** — Files for captured GoldenGate changes; `pa`
+- **Distribution Path** — Transmits trail records to target; `DP_PG_MSSQL_001`
+- **WebSocket** — WebSockets over TLS; Distribution → Receiver transport
+- **Receiver Path** — Receives records and writes remote trail; `DP_PG_MSSQL_001`
+- **Remote trail** — Target-side GoldenGate change files; `ra`
+- **Replicat** — Applies target DML; `RMS001`
+- **LCR** — Logical Change Record counted by GoldenGate; Three table-level DML LCRs
+- **Checkpoint** — Recorded replay/apply position; `gg_poc.gg_checkpoint`
+- **Canonical** — Single authoritative definition of a value/identity; The runtime folder name in `envs/dev/pipelines`
+- **Functional parity** — The target row matches source after each change; ID 1001 test
 
 
 **Do not confuse:** logical pipeline ID `repltest-pg-to-mssql-001`, Kubernetes runtime IDs `gg-postgresql-repltest-001`/`gg-mssql-repltest-001` and user-configured GoldenGate process names `EPG001`/`RMS001`. The GitOps runtime deployment **does not automatically create DBA-owned Extract, Replicat, publication, path or checkpoint definitions**.
@@ -90,7 +92,7 @@ The test used **synthetic values**, complying with the manager's direction not t
 
 ![Actual PostgreSQL to SQL Server GoldenGate CDC flow](assets/diagrams/diagram-ae-pg-mssql-cdc-as-tested.svg)
 
-*Figure 1 — Source database → Extract EPG001 → trail pa → Distribution DP_PG_MSSQL_001 over WSS → target Receiver → trail ra → Replicat RMS001 → SQL Server. This is an explanatory technical diagram, not a screenshot of the real UI.*
+*Figure 1 — Source database → Extract EPG001 → trail pa → Distribution DP_PG_MSSQL_001 over WebSocket → target Receiver → trail ra → Replicat RMS001 → SQL Server. This is an explanatory technical diagram, not a screenshot of the real UI.*
 
 ### 3.1 Transaction flow
 
@@ -99,7 +101,7 @@ The test used **synthetic values**, complying with the manager's direction not t
 | 1 | PostgreSQL `defaultdb.gg_poc.replication_test` | Source-only INSERT/UPDATE/DELETE |
 | 2 | PostgreSQL logical decoding/publication `gg_poc_cdc_pub` | Exposes committed source changes |
 | 3 | GoldenGate source `gg-postgresql-repltest-001` | `EPG001` captures into local trail `pa` |
-| 4 | Distribution Path `DP_PG_MSSQL_001` | Streams change records using WSS |
+| 4 | Distribution Path `DP_PG_MSSQL_001` | Streams change records using WebSocket |
 | 5 | GoldenGate target `gg-mssql-repltest-001` | Receiver Path writes remote trail `ra` |
 | 6 | Replicat `RMS001` | Applies mapped records to SQL Server |
 | 7 | SQL Server `goldengate_poc.gg_poc.replication_test` | Independent target-side SELECT proves parity |
@@ -143,7 +145,7 @@ Before carrying out a **future authorized DEV** reproduction, verify:
 - Both Phase 5 GoldenGate StatefulSets ready, CSI mounts working and EFS `/u02` PVCs bound; Phase 6 monitor in its expected state.
 - A DBA has configured the source PostgreSQL database/publication/logical slot and source Extract `EPG001`; target checkpoint table, Receiver and Replicat `RMS001`.
 - Local trail `pa` and remote trail `ra` are accessible and not overwritten.
-- Distribution and Receiver Path `DP_PG_MSSQL_001` have correct WSS connection details and verified TLS.
+- Distribution and Receiver Path `DP_PG_MSSQL_001` have the correct WebSocket path, with TLS termination and certificate validation independently verified.
 - Source/target databases, ports, private routes, GoldenGate credentials and table mapping are approved by DBA/security.
 - Test ID is not present on either side; record a baseline. Process counter snapshots are taken **before** issuing any new DML.
 - Only synthetic/customer-free POC data is used.
@@ -210,7 +212,7 @@ In the prior POC, the relevant test ID had a zero-row baseline. Capture fresh pr
 | PostgreSQL publication | `gg_poc_cdc_pub` | Publication table membership |
 | PostgreSQL logical slot | **[Exact slot name to capture]** | Slot state and correct WAL position |
 | Source local trail | `pa` | Correct trail and persisted EFS path |
-| Distribution Path | `DP_PG_MSSQL_001` | Running, WSS, LCR stats |
+| Distribution Path | `DP_PG_MSSQL_001` | Running, WebSocket, LCR stats |
 | Target Receiver Path | `DP_PG_MSSQL_001` | Running, receiver, remote trail |
 | Target remote trail | `ra` | Correct Replicat input |
 | Target Replicat | `RMS001` | Running + stats + mapping |
@@ -334,7 +336,7 @@ The reviewed Distribution screenshot was recorded as **Running**, with **LCR rea
 
 ### 8.4 Receiver path and trail ra
 
-The previously discussed Receiver screenshot was described as **Running**, using WSS with target remote trail `ra`. At its captured snapshot, Receiver counters were recorded as **18.37 MB received**, **2.12 MB sent**, **356.577K messages received** and **1.78 KB written**. These are **cumulative transport snapshot counters**, *not* three-row CDC payload sizes. Confirm exact display units and timestamps from the screenshot before formal publication.
+The previously discussed Receiver screenshot was described as **Running**, using UI-reported WebSocket (WS) with target remote trail `ra`. At its captured snapshot, Receiver counters were recorded as **18.37 MB received**, **2.12 MB sent**, **356.577K messages received** and **1.78 KB written**. These are **cumulative transport snapshot counters**, *not* three-row CDC payload sizes. Confirm exact display units and timestamps from the screenshot before formal publication.
 
 ### 8.5 Replicat RMS001
 
@@ -358,7 +360,7 @@ A path displaying **0s lag at one observation** cannot substantiate a production
 | **CDC-E04** | 23 — DELETE source and target **[confirm original name]** | Two query results show zero rows |
 | **CDC-E05** | `24-goldengate-extract-cdc-statistics.png` | EPG001 Running; 1/1/1, no discards |
 | **CDC-E06** | `25-goldengate-distribution-statistics.png` | Path Running; total 6/6; table-level 3/3; filtered 0 |
-| **CDC-E07** | `26-goldengate-receiver-statistics.png` | Receiver Running, WSS, trail ra and recorded counters |
+| **CDC-E07** | `26-goldengate-receiver-statistics.png` | Receiver Running, UI protocol WS, trail ra and recorded counters |
 | **CDC-E08** | `27-goldengate-replicat-cdc-statistics.png` | RMS001 Running; apply 1/1/1; no discards/conflicts |
 | **CDC-E09** | 28 — GoldenGate monitor CDC **[confirm original name]** | Runtime/process health; **not** falsely claim Receiver Path process inventory |
 
@@ -396,10 +398,10 @@ Three manager-uploaded reference diagrams were reviewed: **Oracle GG19c Classic 
 
 | Symptom | Likely cause or location | Safe first check |
 | --- | --- | --- |
-| Source changed; target empty | Extract, publication, slot, trail, WSS, Receiver, Replicat, DB permissions | Compare current running state and time-aligned counter/checkpoint deltas |
+| Source changed; target empty | Extract, publication, slot, trail, WebSocket, Receiver, Replicat, DB permissions | Compare current running state and time-aligned counter/checkpoint deltas |
 | Extract EPG001 ABENDED | PostgreSQL logical decoding, access, WAL/slot retention | DBA reviews Extract report and source logical slot |
 | Local pa missing | EFS mount, Extract trail path or permission | Confirm existing PVC/EFS and Extract diagnostics; do not reset EFS |
-| Distribution not Running | WSS TLS, route/ingress, Distribution configuration | Inspect approved path/certificates and network |
+| Distribution not Running | WebSocket transport and TLS termination, route/ingress, Distribution configuration | Inspect approved path/certificates and network |
 | Receiver not Running | Target Receiver route, permissions or target trail | Use Receiver UI and preserved trail; no PVC deletion |
 | Remote ra exists but target unchanged | RMS001 stopped/ABENDED, mapping, checkpoint, target privilege | DBA reads Replicat report and checkpoint |
 | UPDATE wrong or rejected | Mapping, data type precision, constraint, target trigger | Compare all row fields and Replicat discard/error report |
@@ -421,7 +423,7 @@ Three manager-uploaded reference diagrams were reviewed: **Oracle GG19c Classic 
 | Validate Extract/trail/Distribution/Receiver/Replicat | Named topology, Running states, path and process counters | **PASS in controlled test** |
 | Validate source-to-target rows/transactions | Source-only INSERT/UPDATE/DELETE, independent target queries | **PASS** |
 | Use no customer data | Synthetic customer `GG_POC_TEST_001`, ID1001 | **PASS** |
-| Validate DB connections and secure network | Native DB routes, WSS, private ALB, CSI | Connectivity supported; DB alias strict cert validation pending |
+| Validate DB connections and secure network | Native DB routes, WebSocket, private ALB, CSI | Connectivity supported; DB alias strict cert validation pending |
 | Measure lag and acceptable latency | Snapshot path lag and transport counters | Insufficient SLA benchmark |
 | Verify logs, dashboards and notifications | Phase 4/6 infrastructure and passive monitor | Notification delivery pending |
 | Test pod restart, node drain and EFS resilience | EFS/PVC preservation design exists | Recovery drill pending |
