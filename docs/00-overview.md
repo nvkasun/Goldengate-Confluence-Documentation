@@ -4,20 +4,21 @@
 >
 > **Document purpose:** Architectural landing page and implementation index for the containerized Oracle GoldenGate POC. This page summarizes *the deployed design*, *how the components work together*, *what was demonstrated*, and *what remains for production readiness*. Detailed build instructions, technical configuration, test cases and runbooks are maintained in the linked child pages.
 
-| Document control | Value |
-| --- | --- |
-| Document ID | GG-EKS-POC-OVERVIEW-001 |
-| Version / baseline | 1.2 — 05 November 2026 |
-| Status | Technical content reviewed against the personal implementation mirror; bank architecture/operations/security approval and final Confluence publishing outstanding |
-| Environment | DEV / POC, AWS Europe (Ireland), `eu-west-1` |
-| Implementation source | [GoldenGate implementation repository](https://github.com/nvkasun/implementation) |
-| Reviewed implementation reference | `main`, commit `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` (personal mirror; checked 05 November 2026) |
-| Corporate deployment evidence | GitHub Actions MAIN environment-wide Deploy, run **#92**, successful on 05 November 2026 (per supplied screenshot) |
-| Document owner / approver | **[TO CONFIRM — team, technical owner, architecture/security reviewers]** |
-| Information classification | **[TO CONFIRM — follow ADCB internal classification and Confluence access policies]** |
-| Evidence register | **[PLACEHOLDER — link to approved evidence index / Confluence attachments]** |
-| POC functional baseline | PostgreSQL → SQL Server CDC demonstration and four-runtime CA registration, 05 November 2026 |
-| Deployment governance status | POC break-glass override default requires review; see §5.1 and §10.1 |
+**Document details**
+
+- **Document ID** — GG-EKS-POC-OVERVIEW-001
+- **Version / baseline** — 1.2 — 05 November 2026
+- **Status** — Technical content reviewed against the personal implementation mirror; bank architecture/operations/security approval and final Confluence publishing outstanding
+- **Environment** — DEV / POC, AWS Europe (Ireland), `eu-west-1`
+- **Implementation source** — [GoldenGate implementation repository](https://github.com/nvkasun/implementation)
+- **Reviewed implementation reference** — `main`, commit `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` (personal mirror; checked 05 November 2026)
+- **Corporate deployment evidence** — GitHub Actions MAIN environment-wide Deploy, run **#92**, successful on 05 November 2026 (per supplied screenshot)
+- **Document owner / approver** — **[TO CONFIRM — team, technical owner, architecture/security reviewers]**
+- **Information classification** — **[TO CONFIRM — follow ADCB internal classification and Confluence access policies]**
+- **Evidence register** — [Evidence attachment register](EVIDENCE_REGISTER.md) — originals and approvals pending
+- **POC functional baseline** — PostgreSQL → SQL Server CDC demonstration and four-runtime CA registration, 05 November 2026
+- **Deployment governance status** — POC break-glass override default requires review; see §5.1 and §10.1
+
 
 > **Architecture images:** Six repository-managed SVG diagrams are embedded directly in this Markdown page under `docs/assets/diagrams/`. They are logical diagrams for engineering review, **not signed-off infrastructure/network drawings**. For Confluence, use the appropriate image export or approved PNG attachment; the illustrated PNG concept images prepared separately are not identical to the repository-managed SVG assets. Diagram and topology accuracy must be reviewed before publication.
 
@@ -33,6 +34,8 @@
 - **Planned / gap:** Not currently implemented or not demonstrated to an acceptable POC standard.
 
 ---
+
+**Reading guide:** [Start here](../README.md) · [Evidence and original screenshots](EVIDENCE_REGISTER.md) · [Publication standard](PUBLICATION_GUIDE.md). Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
 
 ## 1. Executive summary
 
@@ -468,18 +471,19 @@ This is the **parent page**. Technical page owners should maintain the following
 
 ### Code reference index (technical starting points)
 
-| Component | Verified repository paths |
-| --- | --- |
-| Canonical environment and runtime descriptors | `envs/dev/environment.yaml`; `envs/dev/pipelines/**/values.yaml` |
-| MAIN orchestration and phase workflows | `.github/workflows/00-main-goldengate-orchestrator.yaml`, `30-*`, `40-*`, `50-*`, `60-*` |
-| AWS Terraform resources | `Infra-repo/envs/dev/` and `envs/dev/*.tf` (scope varies by resource) |
-| Argo CD Helm and token sync | `helm/argocd/`; `envs/dev/argocd/values.yaml` |
-| GoldenGate Helm and identity hook | `helm/goldengate/`; `helm/goldengate/files/goldengate-identity/` |
-| Phase 5 runtime/CA registrar | `automation/phases/phase5/phase5_runtime.py`; `automation/phases/phase5/ca_trust.py` |
-| Shared platform and Fluent Bit | `helm/goldengate-platform/` |
-| Monitor, Helm and state | `monitoring/monitor/`; `helm/goldengate-monitor/`; `envs/dev/dynamodb.tf` |
-| CloudWatch assets and operations | `envs/dev/cloudwatch*.tf`; `.github/workflows/80-ops-monitor-metrics-config.yaml` |
-| Image import/sync operation | `.github/workflows/91-ops-ecr-image-sync.yaml` |
+**Components explained**
+
+- **Canonical environment and runtime descriptors** — `envs/dev/environment.yaml`; `envs/dev/pipelines/**/values.yaml`
+- **MAIN orchestration and phase workflows** — `.github/workflows/00-main-goldengate-orchestrator.yaml`, `30-*`, `40-*`, `50-*`, `60-*`
+- **AWS Terraform resources** — `envs/dev/*.tf` (app Terraform); `Infra-repo/envs/dev/` contains reconstructed Cloud Factory reference material only
+- **Argo CD Helm and token sync** — `helm/argocd/`; `envs/dev/argocd/values.yaml`
+- **GoldenGate Helm and identity hook** — `helm/goldengate/`; `helm/goldengate/files/goldengate-identity/`
+- **Phase 5 runtime/CA registrar** — `automation/phases/phase5/phase5_runtime.py`; `automation/phases/phase5/ca_trust.py`
+- **Shared platform and Fluent Bit** — `helm/goldengate-platform/`
+- **Monitor, Helm and state** — `monitoring/monitor/`; `helm/goldengate-monitor/`; `envs/dev/dynamodb.tf`
+- **CloudWatch assets and operations** — `envs/dev/cloudwatch*.tf`; `.github/workflows/80-ops-monitor-metrics-config.yaml`
+- **Image import/sync operation** — `.github/workflows/91-ops-ecr-image-sync.yaml`
+
 
 ---
 
@@ -519,3 +523,6 @@ All diagrams should be authored as separate controlled artifacts, clearly versio
 ---
 
 *Related source: `MASTER_PROMPT.md` in the private documentation repository. Manager POC requirements and architecture diagrams are design-context references. All incomplete placeholders are intentionally visible for the next documentation phase.*
+
+
+*Publication QA (06-Nov-2026): Improved reader navigation and replaced selected reference tables with concise explanatory lists. Technical runtime acceptance and bank approvals remain governed by the cited source and evidence records.*
