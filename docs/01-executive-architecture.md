@@ -3,22 +3,25 @@
 > **Oracle GoldenGate on AWS EKS — Enterprise Modernization Proof of Concept**  
 > *Detailed architecture baseline for ADCB engineering, architecture, security, DBA and operations review*
 
-| Document control | Details |
-| --- | --- |
-| Document ID | GG-EKS-POC-ARCH-001 |
-| Document version | 1.0 |
-| Baseline date | 05 November 2026 |
-| Scope / environment | DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev` |
-| Document status | **Engineering draft — technical, security, DBA and architecture sign-off pending** |
-| Implementation reviewed | [`nvkasun/implementation`](https://github.com/nvkasun/implementation), branch `main`, commit `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` |
-| Documentation home | [`00-overview.md`](00-overview.md) |
-| Manager reference | `GoldenGate_EKS_POC_Extracted_Document.docx`; three supplied architecture diagrams; screenshot-reconstructed reference ZIP (context only) |
-| Corporate evidence baseline | Successful six-phase environment-wide MAIN Deploy run **#92**, 05-Nov-2026, as observed in user-supplied screenshot |
-| Classification / owner / approver | **[TO CONFIRM — ADCB-approved Confluence classification, owners and reviewers]** |
+**Document details**
+
+- **Document ID** — GG-EKS-POC-ARCH-001
+- **Document version** — 1.0
+- **Baseline date** — 05 November 2026
+- **Scope / environment** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`
+- **Document status** — **Engineering draft — technical, security, DBA and architecture sign-off pending**
+- **Implementation reviewed** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), branch `main`, commit `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Documentation home** — [`00-overview.md`](00-overview.md)
+- **Manager reference** — `GoldenGate_EKS_POC_Extracted_Document.docx`; three supplied architecture diagrams; screenshot-reconstructed reference ZIP (context only)
+- **Corporate evidence baseline** — Successful six-phase environment-wide MAIN Deploy run **#92**, 05-Nov-2026, as observed in user-supplied screenshot
+- **Classification / owner / approver** — **[TO CONFIRM — ADCB-approved Confluence classification, owners and reviewers]**
+
 
 > **Architectural integrity rule.** This page documents the POC **as implemented in the reviewed code** and the capabilities **demonstrated by supplied evidence**, not an aspirational platform. The manager's proposal, reconstructed example repository and current PROD/DR diagram are reference material. A configured component is **not automatically a tested capability**. The personal implementation mirror does **not** independently prove the commit deployed by the corporate workflow.
 
 **Diagram convention:** All images used below are real repository-managed SVG files under `docs/assets/diagrams/`. GitHub embeds them directly; export to approved PNG/SVG attachments as required for Confluence. Illustrations are **logical** and are not substitutes for authorized AWS VPC, firewall or enterprise architecture drawings.
+
+**Reading guide:** [Start here](../README.md) · [Evidence and original screenshots](EVIDENCE_REGISTER.md) · [Publication standard](PUBLICATION_GUIDE.md). Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
 
 ## Contents
 
@@ -611,15 +614,15 @@ A production recommendation requires more than a successful POC workflow. At min
 ### 16.5 Related documentation
 
 - [00 — Architecture and Implementation Overview](00-overview.md)
-- [02 — Phase 1 Deployment Model & Validation](02-phase1-deployment-model.md) *(planned)*
-- [03 — Phase 2 AWS Infrastructure & Prerequisites](03-phase2-aws-prerequisites.md) *(planned)*
-- [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md) *(planned)*
-- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md) *(planned)*
-- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) *(planned)*
-- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) *(planned)*
-- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) *(planned)*
-- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) *(planned)*
-- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) *(planned)*
+- [02 — Phase 1 Deployment Model & Validation](02-phase1-deployment-model.md) 
+- [03 — Phase 2 AWS Infrastructure & Prerequisites](03-phase2-aws-prerequisites.md) 
+- [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md) 
+- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md) 
+- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) 
+- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) 
+- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) 
+- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 ### 16.6 Review and change record
 
@@ -632,3 +635,6 @@ A production recommendation requires more than a successful POC workflow. At min
 ---
 
 *This page supplements the concise parent overview and is intended to remain a living architecture record. Update the reviewed code commit, diagrams, acceptance state and risk ledger whenever the underlying implementation changes.*
+
+
+*Publication QA (06-Nov-2026): Improved reader navigation and replaced selected reference tables with concise explanatory lists. Technical runtime acceptance and bank approvals remain governed by the cited source and evidence records.*
