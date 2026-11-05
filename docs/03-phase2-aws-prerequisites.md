@@ -3,21 +3,26 @@
 > **Oracle GoldenGate on Amazon EKS — Implementation Deep Dive**  
 > *Application-owned Terraform resources, shared infrastructure dependencies, cross-account roles, persistent EFS, protected secrets, DynamoDB, CloudWatch and corporate deployment governance*
 
-| Document control | Value |
-| --- | --- |
-| Document ID | GG-EKS-POC-PH2-001 |
-| Version / baseline | 1.1 — 05 November 2026 |
-| Status | **Engineering draft; AWS/platform, DBA, security and architecture sign-off pending** |
-| Environment | DEV POC, `eu-west-1`, private EKS `gg-poc-dev` |
-| Parent documents | [00 — Solution Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1 Deployment Model](02-phase1-deployment-model.md) |
-| Implementation source | [`nvkasun/implementation`](https://github.com/nvkasun/implementation), reviewed `main` tree `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` |
-| POC reference | Manager's GoldenGate EKS POC document, current-state/target architecture diagrams and reconstructed reference ZIP |
-| Corporate acceptance reference | Successful six-phase MAIN workflow run #92, 05-Nov-2026 — individual Terraform apply plan/resources and approval evidence to attach |
-| Owner / classification | **[TO CONFIRM — ADCB authorized technical owner, reviewers, classification and retention policy]** |
+**Document details**
+
+- **Document ID** — GG-EKS-POC-PH2-001
+- **Version / baseline** — 1.1 — 05 November 2026
+- **Status** — **Engineering draft; AWS/platform, DBA, security and architecture sign-off pending**
+- **Environment** — DEV POC, `eu-west-1`, private EKS `gg-poc-dev`
+- **Parent documents** — [00 — Solution Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1 Deployment Model](02-phase1-deployment-model.md)
+- **Implementation source** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), reviewed `main` tree `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **POC reference** — Manager's GoldenGate EKS POC document, current-state/target architecture diagrams and reconstructed reference ZIP
+- **Corporate acceptance reference** — Successful six-phase MAIN workflow run #92, 05-Nov-2026 — individual Terraform apply plan/resources and approval evidence to attach
+- **Owner / classification** — **[TO CONFIRM — ADCB authorized technical owner, reviewers, classification and retention policy]**
+
+
+**Cloud Factory source qualification:** The `Infra-repo/` folder in the reviewed implementation mirror is a **reconstruction/reference**, not the approved corporate infrastructure repository. Its `Infra-repo/envs/dev/eks.tf` explicitly documents a missing ACM certificate input; do not present reconstructed node groups, RDS instances or networking as the exact live corporate Terraform or as an independently validated plan/apply. Verify against the authorized Cloud Factory repository and AWS state.
 
 **As-built versus proposal.** The manager's POC calls for an EKS platform with networking, container registry, IAM, persistent storage, secrets, logging and repeatable IaC. **The current application Terraform does not itself create EKS, VPC, subnets, Transit Gateway, Direct Connect, OIDC provider or the internal ALB.** It consumes and verifies the relevant landing-zone infrastructure and provisions the application-owned AWS prerequisites. The manager's third diagram is a proposed multi-account topology, not proof that every pictured integration or alerting function is deployed and tested.
 
 **Classification:** Source-backed = present in reviewed implementation; validated = supported by supplied corporate workflow/runtime/database evidence; pending = not yet independently evidenced; proposed = manager design or future option. This page intentionally excludes live secret contents, account IDs, OIDC issuer IDs, internal route/CIDR details, credential exports and unapproved screenshots.
+
+**Reading guide:** [Start here](../README.md) · [Evidence and original screenshots](EVIDENCE_REGISTER.md) · [Publication standard](PUBLICATION_GUIDE.md). Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
 
 ## Terminology — What does “canonical” mean?
 
@@ -167,15 +172,16 @@ A green MAIN workflow is supportive integration evidence. It is **not** a substi
 
 The environment source is `envs/dev/environment.yaml`, read in Terraform by `envs/dev/environment.tf` through `yamldecode(file(...))` and by Python via `automation/goldengate-environment.py`. Do not independently paste EKS region, account, OIDC, role or certificate identifiers into child modules.
 
-| Configuration class | How Phase 2 consumes it |
-| --- | --- |
-| Region, workload/build account | AWS provider, target role expectations and module identity |
-| Cluster name, ARN, OIDC issuer | EKS data-source check and generated IRSA trust policies |
-| Namespace/service-account roles | IAM trust/permission policies and later Kubernetes workloads |
-| Shared DNS, ALB group, ACM certificate | Used by workflow/Helm layers; not separate ALB construction in Terraform |
-| KMS and Secrets Manager references | Approved secret identities and relevant permission policy contracts |
-| Shared EFS SG description | Read-only lookup of existing infrastructure security group |
-| Governance/business tags | Applied to app-owned modules/resources according to corporate tagging schema |
+**Configuration classs explained**
+
+- **Region, workload/build account** — AWS provider, target role expectations and module identity
+- **Cluster name, ARN, OIDC issuer** — EKS data-source check and generated IRSA trust policies
+- **Namespace/service-account roles** — IAM trust/permission policies and later Kubernetes workloads
+- **Shared DNS, ALB group, ACM certificate** — Used by workflow/Helm layers; not separate ALB construction in Terraform
+- **KMS and Secrets Manager references** — Approved secret identities and relevant permission policy contracts
+- **Shared EFS SG description** — Read-only lookup of existing infrastructure security group
+- **Governance/business tags** — Applied to app-owned modules/resources according to corporate tagging schema
+
 
 ### 4.2 Terraform root and backend
 
@@ -588,34 +594,35 @@ All diagrams are repository-hosted SVG images displayed inline in Markdown. They
 
 ### 16.3 Implementation source index
 
-| Source file | Purpose |
-| --- | --- |
-| `.github/workflows/00-main-goldengate-orchestrator.yaml` | Phase 2 entry/dependencies and governance input forwarding |
-| `.github/workflows/10-sub-iam-secrets.yaml` | Phase 2A checks and Phase 2B corporate reusable Terraform apply |
-| `automation/phases/phase2/phase2_prerequisites.py` | Phase 2 environment/IAM/region/governance and second EFS gate |
-| `automation/goldengate-environment.py` | Canonical environment parsing and IAM render/check |
-| `envs/dev/environment.yaml`, `envs/dev/environment.tf` | Canonical environment and Terraform live EKS/OIDC data sources |
-| `envs/dev/main.tf` | Provider version, S3 state backend, Terraform version contract |
-| `envs/dev/iam.tf`, `envs/dev/policies/` | Six corporate IAM role modules and generated policy documents |
-| `envs/dev/efs.tf`, `envs/dev/goldengate_inventory.tf` | Managed EFS, deterministic runtime identities and no-decommission contract |
-| `envs/dev/secret.tf` | Protected TLS/source/target admin Secrets Manager objects |
-| `envs/dev/dynamodb.tf` | `gg-eks-pipeline`, `gg-alerts`, `gg-metrics-history`, seed items |
-| `envs/dev/cloudwatch_logs.tf` | Runtime and monitor CloudWatch Logs groups |
-| `envs/dev/cloudwatch_observability.tf` | Container Insights performance log group |
-| `envs/dev/cloudwatch_dashboard.tf` | Canonical registry-driven GoldenGate CloudWatch overview |
+**Source files explained**
+
+- **`.github/workflows/00-main-goldengate-orchestrator.yaml`** — Phase 2 entry/dependencies and governance input forwarding
+- **`.github/workflows/10-sub-iam-secrets.yaml`** — Phase 2A checks and Phase 2B corporate reusable Terraform apply
+- **`automation/phases/phase2/phase2_prerequisites.py`** — Phase 2 environment/IAM/region/governance and second EFS gate
+- **`automation/goldengate-environment.py`** — Canonical environment parsing and IAM render/check
+- **`envs/dev/environment.yaml`, `envs/dev/environment.tf`** — Canonical environment and Terraform live EKS/OIDC data sources
+- **`envs/dev/main.tf`** — Provider version, S3 state backend, Terraform version contract
+- **`envs/dev/iam.tf`, `envs/dev/policies/`** — Six corporate IAM role modules and generated policy documents
+- **`envs/dev/efs.tf`, `envs/dev/goldengate_inventory.tf`** — Managed EFS, deterministic runtime identities and no-decommission contract
+- **`envs/dev/secret.tf`** — Protected TLS/source/target admin Secrets Manager objects
+- **`envs/dev/dynamodb.tf`** — `gg-eks-pipeline`, `gg-alerts`, `gg-metrics-history`, seed items
+- **`envs/dev/cloudwatch_logs.tf`** — Runtime and monitor CloudWatch Logs groups
+- **`envs/dev/cloudwatch_observability.tf`** — Container Insights performance log group
+- **`envs/dev/cloudwatch_dashboard.tf`** — Canonical registry-driven GoldenGate CloudWatch overview
+
 
 ### 16.4 Related pages
 
 - [00 — Oracle GoldenGate on EKS Main Overview](00-overview.md)
 - [01 — Detailed Solution Architecture](01-executive-architecture.md)
 - [02 — Phase 1 Deployment Model & Validation](02-phase1-deployment-model.md)
-- [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md) *(planned)*
-- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md) *(planned)*
-- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) *(planned)*
-- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) *(planned)*
-- [08 — PostgreSQL to SQL Server CDC Validation](08-pg-to-mssql-replication.md) *(planned)*
-- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) *(planned)*
-- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) *(planned)*
+- [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md) 
+- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md) 
+- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) 
+- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) 
+- [08 — PostgreSQL to SQL Server CDC Validation](08-pg-to-mssql-replication.md) 
+- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 **[CONFLUENCE PAGE-LINK PLACEHOLDER]** Replace relative Markdown links with approved internal Confluence links after publication.
 
@@ -631,3 +638,6 @@ All diagrams are repository-hosted SVG images displayed inline in Markdown. They
 ---
 
 *This page is source-controlled documentation of the reviewed implementation. A new Terraform commit, approved corporate workflow change, new EFS/DynamoDB/CloudWatch behavior or completed recovery/alert test requires updating the baseline SHA, diagram and acceptance matrix before final publication.*
+
+
+*Publication QA (06-Nov-2026): Improved reader navigation and replaced selected reference tables with concise explanatory lists. Technical runtime acceptance and bank approvals remain governed by the cited source and evidence records.*
