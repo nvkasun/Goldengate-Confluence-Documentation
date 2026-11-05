@@ -295,7 +295,7 @@ The project has supplied monitor/CDC screenshots covering GoldenGate runtime/rep
 
 ![Monitor CloudWatch publication controls and gaps](assets/diagrams/diagram-ad-phase6-cloudwatch-gates.svg)
 
-*Figure 4 — Both the global deployment setting and each runtime's DynamoDB CONFIG setting must be literal true; publication is separate from alarm delivery.*
+*Figure 3 — Both the global deployment setting and each runtime's DynamoDB CONFIG setting must be literal true; publication is separate from alarm delivery.*
 
 ### 8.1 Actual custom metric names
 
@@ -353,7 +353,7 @@ The Phase 2 `gg-alerts` table and `gg-metrics-history` table exist as infrastruc
 
 ![Generic discovery-aware health acceptance](assets/diagrams/diagram-ac-phase6-health-classifier.svg)
 
-*Figure 3 — The monitor must show current, healthy runtime and lease data; an EMPTY configured-process inventory is valid before DBA setup, while unhealthy discovered processes fail acceptance.*
+*Figure 4 — The monitor must show current, healthy runtime and lease data; an EMPTY configured-process inventory is valid before DBA setup, while unhealthy discovered processes fail acceptance.*
 
 ### 9.1 Phase 6D — validate the monitor itself
 
@@ -588,8 +588,8 @@ An approved monitor chart/image rollback and global publication switch disableme
 | --- | --- | --- |
 | 1 | [`diagram-aa-phase6-six-job-acceptance.svg`](assets/diagrams/diagram-aa-phase6-six-job-acceptance.svg) | Six-job lifecycle and mode-aware final gate |
 | 2 | [`diagram-ab-phase6-monitor-collector.svg`](assets/diagrams/diagram-ab-phase6-monitor-collector.svg) | Passive collector, registry, lease/fencing and portal |
-| 3 | [`diagram-ac-phase6-health-classifier.svg`](assets/diagrams/diagram-ac-phase6-health-classifier.svg) | Generic process-discovery safety acceptance |
-| 4 | [`diagram-ad-phase6-cloudwatch-gates.svg`](assets/diagrams/diagram-ad-phase6-cloudwatch-gates.svg) | Global and per-runtime CloudWatch publication gates |
+| 3 | [`diagram-ad-phase6-cloudwatch-gates.svg`](assets/diagrams/diagram-ad-phase6-cloudwatch-gates.svg) | Global and per-runtime CloudWatch publication gates |
+| 4 | [`diagram-ac-phase6-health-classifier.svg`](assets/diagrams/diagram-ac-phase6-health-classifier.svg) | Generic process-discovery safety acceptance |
 
 All SVG files use the same white/navy/teal theme as previous pages. The diagrams represent **logical control and data flows**, not an approved low-level network topology.
 
