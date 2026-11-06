@@ -48,7 +48,7 @@ The manager's reference architecture includes a conceptual Oracle→PostgreSQL p
 
 ## Architecture diagrams and real evidence
 
-Each chapter embeds its relevant **native SVG architecture diagrams**, stored in [`docs/assets/diagrams/`](docs/assets/diagrams/). These explain how components relate; they are **not** screenshots of production AWS accounts, live GoldenGate UIs or completed recovery drills.
+Each chapter embeds **Google Drive-hosted PNG copies of the native SVG architecture diagrams**. The editable SVG originals remain in [`docs/assets/diagrams/`](docs/assets/diagrams/). These explain how components relate; they are **not** screenshots of production AWS accounts, live GoldenGate UIs or completed recovery drills.
 
 Genuine timestamped POC screenshots have been located and mapped in the [evidence register](docs/EVIDENCE_REGISTER.md). They must be **reviewed, redacted and attached by an authorized project owner** before final Confluence publication; architecture diagrams are not substitutes for this evidence. Do not substitute an architecture illustration or generate a simulated UI image to claim test evidence.
 
