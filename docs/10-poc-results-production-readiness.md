@@ -10,7 +10,7 @@
 - **Assessment decision** — **DEV POC achieved a validated functional CDC milestone; NOT READY for production cutover**
 - **Review status** — **Engineering assessment draft — project sponsor, GoldenGate DBA, platform, InfoSec and change authority sign-off pending**
 - **Environment** — DEV POC; AWS `eu-west-1`; EKS `gg-poc-dev`
-- **Implementation source** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), verified `main` tree `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Implementation source** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
 - **Original POC requirements** — Manager-provided `GoldenGate_EKS_POC_Extracted_Document.docx`, sections 1–13, including success criteria, testing, rollback and deliverables
 - **Architecture references** — Three supplied manager diagrams: legacy 19c PROD/DR, conceptual GoldenGate pod, AWS multi-account target; manager's example-code ZIP is reference-only
 - **Deployment evidence** — Corporate MAIN workflow **#92** (05-Nov-2026), six top-level phases reported successful; exact corporate run URL/source SHA and granular job logs require attachment
@@ -435,7 +435,7 @@ No names, signatures or operational dates are invented in this assessment.
 - **EV-01** — Manager `GoldenGate_EKS_POC_Extracted_Document.docx` §§4, 10–13; Original goals, explicit tests, rollback and deliverables
 - **EV-02** — Manager's three architecture image references; Existing Oracle19c baseline and proposed container/AWS target
 - **EV-03** — Manager's reference-code ZIP; Proposed example only; **not** the as-built implementation
-- **EV-04** — Implementation repo `nvkasun/implementation` `main` SHA `ca6e0b...`; Live source basis for Terraform/Helm/Actions/monitoring
+- **EV-04** — Implementation repo `AbuDhabiCommercialBank/goldengate-eks-app` `main` corporate SHA pending verification; Live source basis for Terraform/Helm/Actions/monitoring
 - **EV-05** — Corporate MAIN workflow #92, 05-Nov-2026; Reported six-phase top-level Deploy success; exact corporate SHA/logs pending
 - **EV-06** — Chapter [08 — CDC Validation](08-pg-to-mssql-replication.md); Synthetic PostgreSQL→MSSQL test description and observed results
 - **EV-07** — Chapter [09 — Operations](09-operations-troubleshooting-recovery.md); Source-backed safeguards, diagnostic and recovery gaps
@@ -508,7 +508,7 @@ No names, signatures or operational dates are invented in this assessment.
 ### 15.1 Controlled publication review
 
 Before sharing beyond the approved project audience:
-- Confirm exact source branch/SHA used for each corporate deployment, not merely the personal implementation mirror commit.
+- Confirm exact source branch/SHA used for each corporate deployment, not merely the reviewed implementation code commit.
 - Review all included diagrams against the network/platform and DBA-approved as-built environment.
 - Confirm screenshots display only synthetic data and redact classified internal domains, AWS identities, actual credentials and sensitive logs.
 - Ensure the current static dashboard text reflects post-05-Nov CDC setup; retain the older mismatch as a tracked defect.
