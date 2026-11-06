@@ -511,7 +511,7 @@ All diagrams should be authored as separate controlled artifacts, clearly versio
 
 ## 13. Document lifecycle and change history
 
-- **Source of truth:** current corporate-approved implementation and live evidence; the implementation reference repository is a reviewable code mirror, not proof of what corporate `main` currently contains.
+- **Source of truth:** current corporate-approved implementation and live evidence; the corporate implementation repository must be matched to the actual approved deployment SHA.
 - **Revision trigger:** architecture changes, new POC runtime, new CDC engine-pair result, monitoring change, security decision, recovery test or formal production-readiness acceptance.
 - **Review workflow:** update page source → verify code and evidence → technical/DBA/security review as applicable → publish updated Confluence page → record version/commit/date.
 - **No silent status upgrades:** “Implemented” must not become “Validated” without reproducible live evidence and acceptance ownership.
