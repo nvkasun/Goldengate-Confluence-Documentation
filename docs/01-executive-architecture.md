@@ -10,14 +10,14 @@
 - **Baseline date** — 05 November 2026
 - **Scope / environment** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`
 - **Document status** — **Engineering draft — technical, security, DBA and architecture sign-off pending**
-- **Implementation reviewed** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), branch `main`, commit `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Implementation reviewed** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
 - **Documentation home** — [`00-overview.md`](00-overview.md)
 - **Manager reference** — `GoldenGate_EKS_POC_Extracted_Document.docx`; three supplied architecture diagrams; screenshot-reconstructed reference ZIP (context only)
 - **Corporate evidence baseline** — Successful six-phase environment-wide MAIN Deploy run **#92**, 05-Nov-2026, as observed in user-supplied screenshot
 - **Classification / owner / approver** — **[TO CONFIRM — ADCB-approved Confluence classification, owners and reviewers]**
 
 
-> **Architectural integrity rule.** This page documents the POC **as implemented in the reviewed code** and the capabilities **demonstrated by supplied evidence**, not an aspirational platform. The manager's proposal, reconstructed example repository and current PROD/DR diagram are reference material. A configured component is **not automatically a tested capability**. The personal implementation mirror does **not** independently prove the commit deployed by the corporate workflow.
+> **Architectural integrity rule.** This page documents the POC **as implemented in the reviewed code** and the capabilities **demonstrated by supplied evidence**, not an aspirational platform. The manager's proposal, reconstructed example repository and current PROD/DR diagram are reference material. A configured component is **not automatically a tested capability**. The reviewed implementation code does **not** independently prove the commit deployed by the corporate workflow.
 
 **Diagram convention:** All images used below are real repository-managed SVG files under `docs/assets/diagrams/`. GitHub embeds them directly; export to approved PNG/SVG attachments as required for Confluence. Illustrations are **logical** and are not substitutes for authorized AWS VPC, firewall or enterprise architecture drawings.
 
@@ -307,7 +307,7 @@ The manual corporate workflow `.github/workflows/00-main-goldengate-orchestrator
 
 The action defaults to **`validate`**. `deploy` is explicitly selected and approval-governed; a blank `deployment_id` selects environment-wide runtimes. A separate `efs-access-point-cleanup` action exists for narrowly authorized DEV maintenance and is not a standard deploy or disaster-recovery action.
 
-**Governance review finding:** The personal mirror at the reviewed commit currently defaults `terraform_governance_override` to **`true`**, despite its description saying normal execution should leave it false. It also supplies a default POC justification string. The corporate run #92 title displays `governance-override=true`. This deviation requires corporate code/approval comparison and change-controlled remediation; it is **not** represented as safe standard policy. Do not retroactively claim a non-override run.
+**Governance review finding:** The reviewed source baseline at the reviewed commit currently defaults `terraform_governance_override` to **`true`**, despite its description saying normal execution should leave it false. It also supplies a default POC justification string. The corporate run #92 title displays `governance-override=true`. This deviation requires corporate code/approval comparison and change-controlled remediation; it is **not** represented as safe standard policy. Do not retroactively claim a non-override run.
 
 ### 8.3 Argo CD ownership and chart credential refresh
 
@@ -542,7 +542,7 @@ The manager's `GoldenGate_EKS_POC_Extracted_Document.docx` provides goals, scope
 
 | ID | Issue / architectural impact | Required next action | Status |
 | --- | --- | --- | --- |
-| GOV-01 | MAIN `terraform_governance_override` is `true` by default in the personal mirror although normal path should not override | Reconcile corporate code and make false-by-default through approved engineering PR; retain authenticated exception evidence | **Review priority** |
+| GOV-01 | MAIN `terraform_governance_override` is `true` by default in the reviewed source baseline although normal path should not override | Reconcile corporate code and make false-by-default through approved engineering PR; retain authenticated exception evidence | **Review priority** |
 | SEC-01 | Runtime containers currently run as UID/GID 0 | Vendor-compatible non-root/capability and admission review; capture decision | **Review priority** |
 | SEC-02 | PostgreSQL CA bundle exists, but active credential alias `verify-full` not independently verified | DBA test active alias hostname and certificate validation | **Open** |
 | SEC-03 | Runtime/monitor log groups currently default to 30 days and no customer-managed KMS key | Validate against bank log retention/encryption controls | **Open** |
@@ -567,7 +567,7 @@ A production recommendation requires more than a successful POC workflow. At min
 ### 16.1 Source-of-truth hierarchy
 
 1. **Deployed-state evidence:** corporate workflow logs and approvals, actual AWS/Kubernetes/Argo pages, GoldenGate UI and database outcomes; time-stamped and sanitized.
-2. **Current implementation:** reviewed corporate-approved code; the linked personal implementation mirror is a convenient code-review source, not guaranteed corporate SHA parity.
+2. **Current implementation:** reviewed corporate-approved code; the linked reviewed implementation code is a convenient code-review source, not guaranteed corporate SHA parity.
 3. **Project requirements:** manager's extracted POC document for goals, risks, testing and deliverables.
 4. **Reference diagrams:** manager's current state, illustrative Oracle→PostgreSQL proposal and AWS target drawing; may contain components not implemented.
 5. **Reference code ZIP:** screenshot reconstruction of a proposed design, **not** authoritative as-built code or evidence of deployed sidecars/alerter/Kafka.
