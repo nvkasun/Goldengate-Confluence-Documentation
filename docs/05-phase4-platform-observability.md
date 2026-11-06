@@ -368,9 +368,6 @@ An `AWSCURRENT` label is **not** proof that:
 
 Those require independent Phase 5/runtime/security acceptance. The bank's `ADCB_ROOTCA` and `ADCB_SUBCA01` trustpoint verification was later demonstrated on all four runtimes, but should not be misattributed to this Phase 4G metadata-only job.
 
-### 7.4 Read-only acceptance evidence
-
-
 ---
 
 ## 8. Security and governance controls
