@@ -9,7 +9,7 @@
 - **Version / baseline** — 1.0 — 05 November 2026
 - **Status** — **Engineering draft — cloud/platform, information security, DBA and observability review pending**
 - **Environment** — DEV POC; AWS `eu-west-1`; EKS `gg-poc-dev`
-- **Code reviewed** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), `main` at `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Code reviewed** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
 - **Manager reference** — Supplied `GoldenGate_EKS_POC_Extracted_Document.docx`, current 19c PROD/DR diagram, conceptual pod diagram and multi-account AWS reference
 - **Corporate deployment evidence** — MAIN run #92, 05-Nov-2026: six-phase workflow shown successful; isolated Phase 4 job logs/evidence to attach
 - **Parent pages** — [00 — Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md)
