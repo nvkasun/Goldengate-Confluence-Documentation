@@ -38,7 +38,7 @@ The manager's reference architecture includes a conceptual Oracle→PostgreSQL p
 
 ## Validate the actual data path
 
-[08 — PostgreSQL → SQL Server CDC Validation](docs/08-pg-to-mssql-replication.md) records the tested path from Extract `EPG001` to Replicat `RMS001` through WSS Distribution and Receiver. A synthetic row was inserted, updated and deleted **at the PostgreSQL source only**, with corresponding observations at SQL Server. The source and target matched at each stage. This is **functional evidence for one POC scenario**, not a production RPO/RTO or throughput certification.
+[08 — PostgreSQL → SQL Server CDC Validation](docs/08-pg-to-mssql-replication.md) records the tested path from Extract `EPG001` to Replicat `RMS001` through GoldenGate Distribution and Receiver (WebSocket protocol `WS` reported by the Receiver UI; TLS must be verified separately). A synthetic row was inserted, updated and deleted **at the PostgreSQL source only**, with corresponding observations at SQL Server. The source and target matched at each stage. This is **functional evidence for one POC scenario**, not a production RPO/RTO or throughput certification.
 
 ## Operate, troubleshoot and assess readiness
 
@@ -53,6 +53,20 @@ Each chapter embeds its relevant **native SVG architecture diagrams**, stored in
 Genuine timestamped POC screenshots have been located and mapped in the [evidence register](docs/EVIDENCE_REGISTER.md). They must be **reviewed, redacted and attached by an authorized project owner** before final Confluence publication; architecture diagrams are not substitutes for this evidence. Do not substitute an architecture illustration or generate a simulated UI image to claim test evidence.
 
 Read [Publication standards and checklist](docs/PUBLICATION_GUIDE.md), [Evidence attachment register](docs/EVIDENCE_REGISTER.md), and the [Final documentation QA report](docs/FINAL_PUBLICATION_QA_2026-11-06.md) before publishing.
+
+## Google Drive image rendering test (temporary)
+
+**Test only — do not use this as the production diagram hosting design.** This section checks whether GitHub Markdown can render a public Google Drive image in your local browser and the VDR environment. It does not change any existing architecture diagrams.
+
+![Google Drive public image embed test](https://drive.google.com/thumbnail?id=19ckOiP_n0-OdENC2VRnNMxsZPPlbRkrn&sz=w1600)
+
+**Fallback:** [Open the original test image in Google Drive](https://drive.google.com/file/d/19ckOiP_n0-OdENC2VRnNMxsZPPlbRkrn/view?usp=sharing).
+
+**How to interpret the test:** If the fallback link opens but the image above is blank, the Drive viewer is accessible but its thumbnail/image response may not be supported by GitHub's image proxy or the VDR network. If both fail only on VDR, have the bank network/security team investigate the blocked hostnames. Do not bypass VDR restrictions.
+
+**Bank data handling:** Do not make GoldenGate infrastructure diagrams, screenshots or confidential documentation publicly accessible through a personal Drive. Use bank-approved Confluence attachments, repository-hosted assets or approved corporate storage for final publication.
+
+---
 
 ## Document conventions
 
