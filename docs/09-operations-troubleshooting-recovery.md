@@ -117,7 +117,7 @@ These are a **suggested engineering triage model**, not approved ADCB incident s
 
 ## 3. First-response triage checklist
 
-![GoldenGate on EKS operational incident triage](assets/diagrams/diagram-a9-operations-triage.svg)
+![GoldenGate on EKS operational incident triage](https://drive.google.com/thumbnail?id=19MZ4A9MIIHgPldgCqObiwB0kCsVfMJP4&sz=w1700)
 
 *Figure 1 — Incident diagnosis traverses pipeline, cluster, GoldenGate and database boundaries. At each stage, collect read-only evidence before involving the owner of any mutation.*
 
@@ -283,7 +283,7 @@ Actual network routes/firewalls/DNS and security groups are platform/network-tea
 
 ## 7. EFS/PVC protection and storage incidents
 
-![GoldenGate durable EFS, PVC and lifecycle safety architecture](assets/diagrams/diagram-b9-state-safety.svg)
+![GoldenGate durable EFS, PVC and lifecycle safety architecture](https://drive.google.com/thumbnail?id=1i034XiFeJ80aA8Qvu1K-RRVNTT-Q1u5Y&sz=w1700)
 
 *Figure 2 — EFS, the exact PVC/PV identity and the CSI access-point directory are separate stateful resources. Retaining only the filesystem is not enough to prove access to the original GoldenGate files.*
 
@@ -424,7 +424,7 @@ This repository does **not** provide a tested bank-approved “run this exact co
 
 ## 10. Monitoring, DynamoDB, logs and metrics
 
-![Platform, GoldenGate, process and business-health evidence hierarchy](assets/diagrams/diagram-d9-operational-observability.svg)
+![Platform, GoldenGate, process and business-health evidence hierarchy](https://drive.google.com/thumbnail?id=1OHEAY79xNDOUCUOZhEM3OS61KdMy6Dmn&sz=w1700)
 
 *Figure 3 — Pod readiness, GoldenGate service status, discovered process status and source/target transaction parity must be assessed independently.*
 
@@ -505,7 +505,7 @@ The current MAIN Terraform override default is a known governance finding; do no
 
 ## 12. Recovery decision tree and untested scenarios
 
-![GoldenGate EKS safe recovery decision and escalation](assets/diagrams/diagram-c9-recovery-decision.svg)
+![GoldenGate EKS safe recovery decision and escalation](https://drive.google.com/thumbnail?id=1N7UlqlOZ1SMU2LyOY1g3wNrceZFI_dGz&sz=w1700)
 
 *Figure 4 — Recovery begins with failure classification and identity preservation. Proposed destructive actions are conditional on explicit owner approval and test evidence.*
 
