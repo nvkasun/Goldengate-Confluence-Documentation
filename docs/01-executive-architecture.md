@@ -87,7 +87,7 @@ At the 05-Nov-2026 baseline, the corporate environment-wide deployment workflow 
 
 The manager-supplied current-state drawing describes an on-premises GoldenGate 19c Classic estate spanning **ADCB INJIZAT (PROD)** and **ADCB DOZ (DR)**, with Oracle databases, active/passive arrangement, ACFS-based filesystems and a site-to-site storage/replication relationship. Its purpose is to show existing operating context and dependencies. The drawing does not establish that the EKS POC has superseded or migrated these workloads.
 
-![Reference GoldenGate 19c Classic PROD/DR environment](assets/diagrams/diagram-a-current-state.svg)
+![Reference GoldenGate 19c Classic PROD/DR environment](https://drive.google.com/thumbnail?id=1EhHDr2d6HIhGl3buc4aq0xYoOPf-TULH&sz=w1700)
 
 *Figure 1 — Simplified existing-state reference, derived from the manager's PROD/DR diagram. Verify the precise site roles, storage paths and DR topology against the original approved drawing before external publication.*
 
@@ -141,7 +141,7 @@ Not in the completed proof: enterprise-wide migration; production DR replacement
 
 ### 4.1 Enterprise as-built logical model
 
-![Logical as-built GoldenGate EKS architecture](assets/diagrams/diagram-b-aws-eks-as-built.svg)
+![Logical as-built GoldenGate EKS architecture](https://drive.google.com/thumbnail?id=1purlLACyNhYH6FtWrtlsfST2yIzIpiqe&sz=w1700)
 
 *Figure 2 — As-built logical ecosystem showing private EKS, separate Engineering ECR, GoldenGate runtimes, EFS, managed secrets, Argo CD, passive monitoring and CloudWatch. It is not an authorized subnet or firewall architecture. The second pipeline is deployed but its CDC validation is pending.*
 
@@ -171,7 +171,7 @@ The key architectural separation is between **artifact supply**, **cluster appli
 
 ### 5.1 Responsibility and trust-zone diagram
 
-![AWS account, network and operating responsibility boundaries](assets/diagrams/diagram-g-account-boundaries.svg)
+![AWS account, network and operating responsibility boundaries](https://drive.google.com/thumbnail?id=1pvQximVfEidw6UsQhY6euAd0-ILMxXG-&sz=w1700)
 
 *Figure 3 — Logical responsibilities: Engineering/build artifact supply, enterprise networking and private workload account. Lines illustrate intended control/connectivity relationships and do not prove individual Transit Gateway routes, Direct Connect circuits, security group rules or subnet assignments.*
 
@@ -217,7 +217,7 @@ GoldenGate runtime descriptors use Kubernetes Service type `ClusterIP`, manageme
 
 ### 6.1 Detailed runtime architecture
 
-![GoldenGate StatefulSet, EFS and deployment identity architecture](assets/diagrams/diagram-h-runtime-persistence.svg)
+![GoldenGate StatefulSet, EFS and deployment identity architecture](https://drive.google.com/thumbnail?id=13WSVxiIR733apblAnnSjrIp9inpRFB4e&sz=w1700)
 
 *Figure 4 — Stateful runtime contract: descriptor → Helm/Argo desired state → StatefulSet → init + one GoldenGate main container → EFS/ephemeral volumes, with CSI secrets and startup registration checks.*
 
@@ -317,7 +317,7 @@ ApplicationSet/Helm-driven reconciliation manages permitted application resource
 
 ### 8.4 Logical deployment diagram
 
-![GoldenGate artifact image and chart lifecycle](assets/diagrams/diagram-d-artifact-delivery.svg)
+![GoldenGate artifact image and chart lifecycle](https://drive.google.com/thumbnail?id=1A2A8wZnDtlgQik95HMyZfGwb6ddUW4ZV&sz=w1700)
 
 *Figure 5 — Oracle image import, Engineering ECR, GitHub MAIN, Helm OCI publication, Argo CD reconciliation and stateful EKS runtime; functional image/OCI contracts, not individual package-transfer packet capture.*
 
@@ -329,7 +329,7 @@ ApplicationSet/Helm-driven reconciliation manages permitted application resource
 
 ### 9.1 Trust, identity and telemetry separation
 
-![GoldenGate security controls and operational planes](assets/diagrams/diagram-i-control-trust-telemetry.svg)
+![GoldenGate security controls and operational planes](https://drive.google.com/thumbnail?id=1FY_cWp1G3x4IPffaLQKHj-4uMCRVWzXe&sz=w1700)
 
 *Figure 6 — Identity/approval, GoldenGate management, persistent state and passive monitoring have separate privileges and operating contracts.*
 
@@ -385,7 +385,7 @@ However, the original functional CDC proof used a PostgreSQL alias with encrypti
 
 ### 10.1 Verified architecture
 
-![PostgreSQL to SQL Server GoldenGate CDC flow](assets/diagrams/diagram-c-postgresql-mssql-cdc.svg)
+![PostgreSQL to SQL Server GoldenGate CDC flow](https://drive.google.com/thumbnail?id=1du_nfRSCAtyamWPMxzs-epNShJ5x8bF2&sz=w1700)
 
 *Figure 7 — Successfully demonstrated PostgreSQL `defaultdb` → `EPG001` → local encrypted trail `pa` → Distribution `DP_PG_MSSQL_001` → WebSocket → Receiver → remote trail `ra` → `RMS001` → SQL Server `goldengate_poc`.*
 
@@ -428,7 +428,7 @@ See [08 — PostgreSQL to SQL Server Replication Validation](08-pg-to-mssql-repl
 
 ### 11.1 Monitoring architecture diagram
 
-![GoldenGate passive monitoring and trust boundaries](assets/diagrams/diagram-e-security-observability.svg)
+![GoldenGate passive monitoring and trust boundaries](https://drive.google.com/thumbnail?id=1khNNr8BVVIWNH18msdBYzQxFt5ZmxokC&sz=w1700)
 
 *Figure 8 — REST process health, DynamoDB state, CloudWatch metrics and Fluent Bit log shipping form independent observability layers.*
 
