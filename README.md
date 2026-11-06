@@ -2,7 +2,7 @@
 
 **Start here.** This repository contains the engineering handover for the GoldenGate on AWS EKS development proof of concept (POC). It explains what was built, how the deployment pipeline works, how GoldenGate state is protected, what the PostgreSQL → SQL Server CDC test demonstrated, and what remains before a production decision.
 
-**Assessment baseline:** 6 November 2026 · **Implementation reference:** [`nvkasun/implementation`](https://github.com/nvkasun/implementation), reviewed `main` tree `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` · **Status:** engineering draft awaiting formal bank review.
+**Assessment baseline:** 6 November 2026 · **Implementation reference:** [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm · **Status:** engineering draft awaiting formal bank review.
 
 > **Decision at a glance:** The DEV POC demonstrated the six-phase deployment workflow and one synthetic PostgreSQL → SQL Server INSERT/UPDATE/DELETE CDC scenario. It has **not** demonstrated production-grade recovery, representative performance, end-to-end on-call alert delivery or production cutover readiness. See [Chapter 10 — POC Results and Production Readiness](docs/10-poc-results-production-readiness.md).
 
@@ -62,7 +62,7 @@ Read [Publication standards and checklist](docs/PUBLICATION_GUIDE.md), [Evidence
 - **Pending** = evidence, security approval or functional test has not been accepted.
 - **Production GO** = requires formal bank approval, not just a green GitHub Actions run.
 
-**Source integrity:** The `Infra-repo/` directory in the implementation mirror contains **reconstructed infrastructure reference files**, including explicit missing-input notes. Treat it as a design clue, **not** as an authenticated full corporate infrastructure source. The GoldenGate application Terraform under `envs/dev/` and the actual corporate infrastructure repository have different owners.
+**Source integrity:** The `Infra-repo/` directory in the implementation source repository contains **reconstructed infrastructure reference files**, including explicit missing-input notes. Treat it as a design clue, **not** as an authenticated full corporate infrastructure source. The GoldenGate application Terraform under `envs/dev/` and the actual corporate infrastructure repository have different owners.
 
 **Security:** Use synthetic data in the POC. Never paste customer data, passwords, private certificate keys, Secret values, unrestricted AWS identifiers, or confidential network maps into unrestricted documentation.
 
