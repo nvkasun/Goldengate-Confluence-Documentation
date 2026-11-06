@@ -13,7 +13,6 @@
 - **Manager reference** — Supplied `GoldenGate_EKS_POC_Extracted_Document.docx`, current 19c PROD/DR diagram, conceptual pod diagram and multi-account AWS reference
 - **Corporate deployment evidence** — MAIN run #92, 05-Nov-2026: six-phase workflow shown successful; isolated Phase 4 job logs/evidence to attach
 - **Parent pages** — [00 — Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md)
-- **Document owner / classification** — **[TO CONFIRM — ADCB-approved technical owner, document classification and reviewers]**
 
 
 **Scope rule:** This page documents the **as-built** Phase 4 platform and observability code and the live POC evidence we have. The manager’s proposed utility sidecar, Fluent Bit sidecar, Kafka/DAA path and separate `gg-alerter` are **reference architecture elements, not deployed Phase 4 features**. GoldenGate Extract/Replicat creation and database CDC belong to operator-led configuration and later evidence pages.
@@ -126,7 +125,6 @@ The wrapper exposes `validate_platform_ready_result`, `validate_observability_re
 
 For AWS access, temporary GitHub OIDC credentials are scoped to individual steps. Platform and observability shell commands assume the intended EKS deployment role. No AWS access key/secret/session token is committed to repository files or the runner-local non-secret workflow state.
 
-**[EVIDENCE PLACEHOLDER — Phase 4A–4G statuses, successful corporate MAIN #92 job summary, selected runtime environment, exact internal acceptance outputs.]**
 
 ---
 
@@ -177,7 +175,6 @@ This prevents a future Argo CD Application prune/cascading removal from silently
 
 The chart must not create a GoldenGate runtime StatefulSet/Deployment. It owns shared ServiceAccounts and the logging DaemonSet, while the actual engine runtime chart is separate. The runtime namespace belongs to Argo CD's managedNamespaceMetadata contract. Platform validators reject rendered forbidden workload kinds and unexpected IAM role assignments.
 
-**[EVIDENCE PLACEHOLDER — `goldengate-dev` Namespace labels, `gg-runtime-sa` IRSA annotation (redacted), platform Argo CD Application `Synced/Healthy` and absence of an independently Helm-owned Namespace manifest.]**
 
 ---
 
@@ -256,7 +253,6 @@ kubectl get pods -n goldengate-dev -o wide
 
 **Expected:** DaemonSet desired/available scheduling is appropriate for eligible nodes; current image digest matches the approved `FLUENT_BIT_IMAGE`; ConfigMap contains two authorized input patterns and separate outputs. CloudWatch delivery must be checked in the AWS log groups, not inferred from DaemonSet readiness.
 
-**[EVIDENCE PLACEHOLDER — Fluent Bit DaemonSet status, runtime/monitor input path configuration, pre/post logging incident results, sanitized CloudWatch record proof, buffering/health metrics.]**
 
 ---
 
@@ -332,7 +328,6 @@ kubectl get amazoncloudwatchagents.cloudwatch.aws.amazon.com -n amazon-cloudwatc
 
 **Expected:** the approved observability Application has current desired-state health; required agents/controllers are ready and service-account role matches the Terraform-controlled CloudWatch IAM role. Actual telemetry acceptance additionally requires observed CloudWatch metrics/data points with the correct cluster/namespace context.
 
-**[EVIDENCE PLACEHOLDER — chart 6.2.0 ECR pull, resolved four image digests, Argo CD Application health, CloudWatch Agent objects, Container Insights metrics in AWS.]**
 
 ---
 
@@ -375,7 +370,6 @@ Those require independent Phase 5/runtime/security acceptance. The bank's `ADCB_
 
 ### 7.4 Read-only acceptance evidence
 
-**[EVIDENCE PLACEHOLDER — phase 4G output confirming three canonical names exist with AWSCURRENT; role/account identity validation sanitized; no secret values or version-specific sensitive metadata.]**
 
 ---
 
@@ -617,7 +611,6 @@ These four SVG files are committed inside `docs/assets/diagrams/` and embedded i
 - [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
 - [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
-**[CONFLUENCE PAGE LINK PLACEHOLDER]** Replace relative links after approved pages are created and published.
 
 ### 13.4 Change history
 
@@ -632,4 +625,3 @@ These four SVG files are committed inside `docs/assets/diagrams/` and embedded i
 *Implementation claims reflect reviewed source and the known 05-Nov-2026 DEV baseline. Update this page when the corporate workflow revision, image references, Fluent Bit output behavior, metrics configuration, secret validation or production acceptance status changes.*
 
 
-*Publication QA (06-Nov-2026): Reframed selected reference tables as concise lists, added a reader path and checked navigation and evidence boundaries. Final browser/Confluence diagram inspection and bank sign-off remain pending.*
