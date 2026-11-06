@@ -50,7 +50,7 @@ A README comment can be stale. Favor implementation code for implementation beha
 
 ### Source authority and provenance
 
-The implementation source repository reviewed for these documents is `AbuDhabiCommercialBank/goldengate-eks-app` at `corporate-deployment-SHA-to-confirm`. It is **not** the corporate deployment commit identity; those run details must come from approved corporate records.
+The corporate implementation source is [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app). The **exact deployed commit SHA** must be obtained from the approved corporate workflow run before formal release sign-off.
 
 The implementation repository's `Infra-repo/` is a **reconstructed/reference copy** of parts of Cloud Factory infrastructure (explicit reconstruction-gap comments exist in `Infra-repo/envs/dev/eks.tf`). Do **not** claim its module blocks are exact, approved or successfully applied corporate infrastructure without original corporate source, plan and state evidence.
 
