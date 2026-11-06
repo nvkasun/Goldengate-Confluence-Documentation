@@ -32,7 +32,7 @@
 6. [GoldenGate process configuration](#6-goldengate-process-configuration)
 7. [Controlled CDC test procedure](#7-controlled-cdc-test-procedure)
 8. [Recorded results and process statistics](#8-recorded-results-and-process-statistics)
-9. [Screenshot and evidence register](#9-screenshot-and-evidence-register)
+9. [Screenshot and evidence register](#9-recorded-test-evidence)
 10. [Layered acceptance](#10-layered-acceptance)
 11. [Troubleshooting and recovery safety](#11-troubleshooting-and-recovery-safety)
 12. [Manager requirements crosswalk](#12-manager-requirements-crosswalk)
