@@ -404,25 +404,11 @@ A production review should not be scheduled as a final GO until each box is supp
 
 **Authorize continued DEV POC evaluation and documented remediation only.** The current result is sufficiently valuable to continue planning a production-aligned architecture, but **does not meet the evidence threshold for a production change request or production traffic migration**.
 
-### 12.2 Release decision template
+### 12.2 Formal production approval
 
-| Decision field | Required entry |
-| --- | --- |
-| Intended production topology and workload | **[Owner to define]** |
-| Current signed architecture and security approvals | **[Evidence links / signatures]** |
-| GoldenGate image/version/SBOM/scan/license record | **[Digest and approved attestation]** |
-| Quantified lag, RPO, RTO and availability objectives | **[Targets and measured outcomes]** |
-| Data reconciliation/test scope | **[DBA-approved dataset/results]** |
-| Source/target mapping and CDC process names | **[Configuration baseline, redacted]** |
-| Failover/recovery/cutover/rollback test reports | **[Dates, incident/CRQ IDs, result]** |
-| Observability/on-call sign-off | **[Alert test and acknowledgment]** |
-| Legacy 19c rollback/fallback coverage | **[DBA architecture/change approval]** |
-| Open risks and accepted exceptions | **[Risk owners and signed exceptions]** |
-| Release decision | **[GO / NO-GO / DEFER]** |
-| Authorizing bank approvers | **[GoldenGate DBA, platform, security, operations, change authority]** |
-| Effective change and rollback window | **[Approved schedule, not inferred]** |
+A production release requires a bank-approved architecture baseline, GoldenGate image and licensing evidence, verified source-to-target data integrity, measured RPO/RTO and replication-lag targets, documented backup/restore and rollback exercises, operational alert delivery, and signed acceptance from the DBA, cloud platform, information security, operations and change-management authorities.
 
-No names, signatures or operational dates are invented in this assessment.
+At the current DEV POC baseline, those mandatory acceptance records are incomplete. The documented recommendation therefore remains **NO-GO for production cutover**. Future approval must reference an actual corporate change record and test evidence; no production authorization is implied by this report.
 
 ---
 
@@ -574,4 +560,3 @@ These are logical assessment diagrams, not screenshots of GoldenGate UI, AWS mon
 *This report preserves the evidence boundary of the 05-Nov-2026 DEV POC. A successful synthetic CDC test and a successful application deployment workflow are meaningful achievements, but they do not constitute bank production change approval, measured disaster recovery or certified enterprise readiness.*
 
 
-*Publication QA (06-Nov-2026): Streamlined metadata/source references into readable lists, linked real evidence requirements and clarified implementation-versus-reference boundaries. This editorial review is not bank production approval.*
