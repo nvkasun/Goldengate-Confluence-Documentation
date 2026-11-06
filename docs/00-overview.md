@@ -13,8 +13,6 @@
 - **Implementation source** — [GoldenGate implementation repository](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app)
 - **Reviewed implementation reference** — corporate `main`; deployed revision to confirm (reviewed source baseline; checked 05 November 2026)
 - **Corporate deployment evidence** — GitHub Actions MAIN environment-wide Deploy, run **#92**, successful on 05 November 2026 (per supplied screenshot)
-- **Document owner / approver** — **[TO CONFIRM — team, technical owner, architecture/security reviewers]**
-- **Information classification** — **[TO CONFIRM — follow ADCB internal classification and Confluence access policies]**
 - **Evidence register** — [Evidence attachment register](EVIDENCE_REGISTER.md) — originals and approvals pending
 - **POC functional baseline** — PostgreSQL → SQL Server CDC demonstration and four-runtime CA registration, 05 November 2026
 - **Deployment governance status** — POC break-glass override default requires review; see §5.1 and §10.1
@@ -78,10 +76,7 @@ The reference architecture supplied for this initiative depicts **Oracle GoldenG
 ![Current-state GoldenGate 19c Classic architecture](https://drive.google.com/thumbnail?id=1EhHDr2d6HIhGl3buc4aq0xYoOPf-TULH&sz=w1700)
 
 
-
 *Figure A — Simplified conceptual redraw based on the manager's existing-state Oracle-to-Oracle PROD/DR reference, **not** an as-built reconstruction or evidence of a production cutover. Confirm precise active/passive component direction and storage topology against the original approved diagram before Confluence publication.*
-
-*[Optional — replace with approved, finalized Confluence architecture image after technical review.]*
 
 ### 2.2 Why EKS / intended benefits
 
@@ -104,10 +99,7 @@ The POC is designed as a **controlled proving ground**. It does not itself autho
 ![As-built AWS EKS GoldenGate architecture](https://drive.google.com/thumbnail?id=1purlLACyNhYH6FtWrtlsfST2yIzIpiqe&sz=w1700)
 
 
-
 *Figure B — Logical as-built component relationships, not a routing, subnet, security-group or IAM implementation diagram. Engineering ECR and workload EKS occupy separate accounts. Database access is direct/private from the appropriate runtime, **not routed through the management ALB**; the ALB serves management/monitor ingress and GoldenGate secure transport endpoints as configured. The Oracle→PostgreSQL pipeline is a deployed topology but not yet a verified CDC result. Validate exact network-account boundaries before producing a detailed network topology.*
-
-*[Optional — replace with approved, finalized Confluence architecture image after technical review.]*
 
 ### 3.1 Logical component inventory
 
@@ -165,10 +157,7 @@ The managed-EFS decommission list in `envs/dev/efs.tf` is currently empty and ha
 ![Image and Helm OCI delivery lifecycle](https://drive.google.com/thumbnail?id=1A2A8wZnDtlgQik95HMyZfGwb6ddUW4ZV&sz=w1700)
 
 
-
 *Figure D — Reusable image-sync and deployment pathways; the standard MAIN Deploy resolves existing approved images rather than rebuilding Oracle GoldenGate binaries on every run. Distinguish corporate image-scan/provenance evidence from the mere presence of a registry artifact.*
-
-*[Optional — replace with approved, finalized Confluence architecture image after technical review.]*
 
 ### 4.2 GitOps and runtime configuration ownership
 
@@ -183,10 +172,7 @@ A green infrastructure workflow is **not sufficient evidence of CDC operation**.
 ![Verified PostgreSQL to SQL Server CDC](https://drive.google.com/thumbnail?id=1du_nfRSCAtyamWPMxzs-epNShJ5x8bF2&sz=w1700)
 
 
-
 *Figure C — Functionally verified synthetic row ID 1001: 1 captured and applied INSERT, 1 UPDATE and 1 DELETE. Source and target SQL evidence agrees with GoldenGate Extract and Replicat statistics. Replication processes/paths were configured manually for the POC, separate from GitOps infrastructure reconciliation.*
-
-*[Optional — replace with approved, finalized Confluence architecture image after technical review.]*
 
 ```text
 PostgreSQL defaultdb.gg_poc.replication_test
@@ -222,10 +208,7 @@ The PostgreSQL logical publication explicitly includes INSERT, UPDATE and DELETE
 ![Security and passive observability architecture](https://drive.google.com/thumbnail?id=1khNNr8BVVIWNH18msdBYzQxFt5ZmxokC&sz=w1700)
 
 
-
 *Figure E — Three distinct telemetry functions: Fluent Bit container log shipping, AWS-native container metrics, and a passive GoldenGate REST collector with DynamoDB state. No runtime Fluent Bit or utility sidecars, no monitoring-controlled Extract/Replicat start/stop, and no claim of live notification delivery.*
-
-*[Optional — replace with approved, finalized Confluence architecture image after technical review.]*
 
 ---
 
@@ -242,7 +225,6 @@ The PostgreSQL logical publication explicitly includes INSERT, UPDATE and DELETE
 | Passive monitoring with DynamoDB leases | Observe health without creating unsafe feedback loops or acting on replication processes | Monitor reports but never repairs, repositions or starts Extract/Replicat |
 | Separate Fluent Bit, EKS telemetry and GoldenGate metrics | Respect the different log/metrics sources and their activation contracts | Do not conflate Kubernetes/container health with a healthy CDC pipeline |
 
-**[PLACEHOLDER — Link to the full architecture decision record in `decisions/ARCHITECTURE_DECISIONS.md` once published.]**
 
 ---
 
@@ -261,14 +243,11 @@ The corporate MAIN run supports **Validate** and explicitly authorized **Deploy*
 | **5 — GoldenGate Runtimes** | Render/publish runtime charts, reconcile enabled StatefulSets and verify readiness; automated CA registration | Dynamic runtime matrix; EFS state retention; registered-name resolution; trustpoint idempotence | [Phase 5](06-phase5-runtime-deployment.md) |
 | **6 — GoldenGate Monitor & Final Acceptance** | Reconcile passive monitor, validate inventory/freshness/critical services and final deployment contract | No exact desired replication-process enforcement; no automated CDC configuration; bounded health acceptance | [Phase 6](07-phase6-monitor-acceptance.md) |
 
-**[SCREENSHOT PLACEHOLDER — Successful corporate MAIN workflow #92]**  
-*Show overall green phases, 05-Nov-2026 timestamp and sanitized run context. Clearly note that the run title included governance-override=true, subject to its audited authorization, and that one annotation warning was present.*
-
 ### 5.1 Deployment actions, explicit selection and governance controls
 
 The reviewed `00-main-goldengate-orchestrator.yaml` is triggered through **manual `workflow_dispatch`**. The action options are `validate`, `deploy`, and the exceptional `efs-access-point-cleanup` operation. The default lifecycle action is **`validate`**, and a blank `deployment_id` selects enabled runtimes environment-wide; a populated ID selects one runtime for the applicable execution path. Concurrency is serialized per branch with `cancel-in-progress: false`. The environment identity is resolved from the canonical non-secret environment contract, not hardcoded independently in every job.
 
-**Important reviewed-code finding — governance override default:** In the checked personal-mirror revision, the `terraform_governance_override` input description says **“Leave false for normal execution,” yet its YAML `default` is `true`**. The justification field also has a pre-filled POC rationale. Therefore the documentation must **not** characterize an omitted input as a normal non-override deployment. The successful corporate run #92 visibly included `governance-override=true`; the run screenshot does not establish who approved that exception or whether every corporate workflow control was satisfied. **Security/governance review action:** confirm the corporate workflow and approvals, change the default to `false` through the normal engineering change process when authorized, and require explicit written reasons for exceptional overrides. This document does not itself change the implementation.
+**Important reviewed-code finding — governance override default:** In the reviewed source revision, the `terraform_governance_override` input description says **“Leave false for normal execution,” yet its YAML `default` is `true`**. The justification field also has a pre-filled POC rationale. Therefore the documentation must **not** characterize an omitted input as a normal non-override deployment. The successful corporate run #92 visibly included `governance-override=true`; the run screenshot does not establish who approved that exception or whether every corporate workflow control was satisfied. **Security/governance review action:** confirm the corporate workflow and approvals, change the default to `false` through the normal engineering change process when authorized, and require explicit written reasons for exceptional overrides. This document does not itself change the implementation.
 
 The separate `efs-access-point-cleanup` action is an explicit DEV storage maintenance route; it is **not** a general teardown or GoldenGate failover mechanism. It requires named, authorized target identities and does not authorize implicit deletion of an EFS filesystem. Likewise, the normal Deploy process must not modify the manually configured GoldenGate replication process state.
 
@@ -277,10 +256,7 @@ The separate `efs-access-point-cleanup` action is an explicit DEV storage mainte
 ![Six-phase MAIN deployment lifecycle](https://drive.google.com/thumbnail?id=1aHfkwUeiUtbVQPfT6AqsaVAkW3e6uNMY&sz=w1700)
 
 
-
 *Figure F — Conceptual sequential high-level orchestration; the real GitHub Actions workflow contains conditionally skipped jobs, reusable workflows and dependency gates. It must not be read as a substitute for the exact workflow DAG. Validate performs only the validations specifically permitted by workflow mode and does not register CAs or reconcile runtimes. A governance override is exceptional and requires authorized justification.*
-
-*[Optional — replace with approved, finalized Confluence architecture image after technical review.]*
 
 ---
 
@@ -294,9 +270,6 @@ The separate `efs-access-point-cleanup` action is an explicit DEV storage mainte
 | `repltest-ora-to-pg-002` | `gg-postgresql-repltest-002` | PostgreSQL | Target | **Deployed; replication test not yet established** |
 
 The runtime inventory is **generated from the canonical `envs/dev/pipelines/` descriptors**, not a hardcoded runtime list inside the workflow. This table records the four known DEV POC deployments at the 05-Nov-2026 baseline; later deployments must be discovered and documented from the current registry.
-
-**[SCREENSHOT PLACEHOLDER — Four GoldenGate runtime deployment health / Argo CD view]**  
-*Capture sanitized application inventory and Ready/Healthy status, with code/evidence revision noted.*
 
 ---
 
@@ -322,13 +295,6 @@ The data-plane results were corroborated by **GoldenGate-native process statisti
 | SQL Server Replicat `RMS001` | RUNNING; 1 INSERT, 1 UPDATE, 1 DELETE; zero discards/conflicts/ignores | Replicat statistics |
 | Custom monitor | Source Extract + Distribution and target Replicat shown RUNNING; deployments UP/Fresh | Monitor fleet screenshot |
 
-**[EVIDENCE PLACEHOLDER — CDC screenshot gallery]**  
-*Link to approved images 20–28 (names below), presented with an expected/actual caption; retain original screenshots and sanitize only approved copies.*
-
-- `20-goldengate-replication-running.png` — entire process/path status baseline.
-- `21-cdc-insert-proof.png`, `22-cdc-update-proof.png`, `23-cdc-delete-proof.png` — source and target data evidence.
-- `24-goldengate-extract-cdc-statistics.png`, `25-goldengate-distribution-statistics.png`, `26-goldengate-receiver-statistics.png`, `27-goldengate-replicat-cdc-statistics.png` — GoldenGate process and transport statistics.
-- `28-goldengate-monitor-cdc.png` — passive monitor status and freshness.
 
 A complete sequence, SQL scripts, publication/slot prerequisites, parameter files, checkpoints, timestamps and troubleshooting are maintained in [PostgreSQL → SQL Server replication test](08-pg-to-mssql-replication.md).
 
@@ -379,7 +345,6 @@ The initial functional POC PostgreSQL credential configuration was known to allo
 | Monitor, alerts, incident response and ongoing runbooks | Platform observability / operations | Log/metric dashboards, enabled alarm routes, on-call ownership, tested escalation and runbooks |
 | POC evaluation and production acceptance | Project technical owner / architecture board | Requirements-to-evidence matrix, risk register, production go/no-go approvals |
 
-**[TO CONFIRM — actual accountable people, change-management identifiers, classification, retention policy and review dates. This table is a role map, not an approved RACI assignment.]**
 
 ---
 
@@ -392,9 +357,6 @@ The implemented architecture intentionally separates three telemetry roles:
 **B. CloudWatch Observability.** Upstream CloudWatch Observability Helm integration targets EKS cluster/node/pod/container telemetry. It is distinct from the custom GoldenGate process health collector and may require source-specific query validation before a metric is represented as a working dashboard KPI.
 
 **C. `gg-monitor` + DynamoDB + GoldenGate REST.** The dedicated monitoring application reads the canonical runtime inventory, polls management and process endpoints, manages DynamoDB lease/state/config records and exposes a read-only fleet dashboard. Per-deployment CloudWatch metric publication uses explicit configuration gating. Configured metric charts and alarms are not proof of activated, routed notifications.
-
-**[SCREENSHOT PLACEHOLDER — Monitoring portal with running CDC processes]**  
-*Use screenshot 28 showing the source Extract/Distribution, target Replicat, UP/Fresh and critical-services state.*
 
 **Known monitor limitations at current baseline:**
 
@@ -438,16 +400,13 @@ Current `envs/dev/cloudwatch_logs.tf` creates separate runtime/monitor log group
 
 ### 10.1 Tracked priorities
 
-1. **Governance default (review priority):** the personal-mirror MAIN workflow describes a break-glass override but currently defaults it to `true`; confirm corporate parity and approval, and correct default/justification under change control.
+1. **Governance default (review priority):** the reviewed MAIN workflow describes a break-glass override but currently defaults it to `true`; confirm corporate parity and approval, and correct default/justification under change control.
 2. **Monitoring correctness:** troubleshoot zero-lag alert rendering and implement Receiver Path discovery without altering replication processes.
 3. **Operational observability:** validate specific CloudWatch log and metric delivery paths; finish approved alerting routes and runbooks.
 4. **Stateful resilience:** design safe, auditable pod restart, reschedule, EFS and checkpoint persistence/backup/restore tests; do not destroy/recreate persistent state to simulate failure.
 5. **Scale and recovery benchmarks:** measure CDC latency, lag, resource limits, recovery times and throughput under controlled synthetic load.
 6. **Additional replication flows:** complete Oracle→PostgreSQL and future engine-pair acceptance individually.
 7. **Production readiness:** architecture/security/DBA/operations reviews, licensing/image provenance, monitoring ownership, RPO/RTO and explicit go/no-go.
-
-**[PLACEHOLDER — open-items / risk ledger]**  
-*Link to `tracking/OPEN_ITEMS.md` and `tracking/REQUIREMENTS_TRACEABILITY.md` when created. Every item should record status, accountable team, dependency, expected evidence and last review date.*
 
 ---
 
@@ -468,9 +427,6 @@ This is the **parent page**. Technical page owners should maintain the following
 | **09 — Operations, Troubleshooting & Recovery** | Support runbooks, fault handling, EFS/slot/checkpoint safety, recovery and rollback | [09-operations-troubleshooting-recovery.md](09-operations-troubleshooting-recovery.md) |
 | **10 — POC Results & Production Readiness** | Manager requirement traceability, tests, risk register, remediation and go/no-go | [10-poc-results-production-readiness.md](10-poc-results-production-readiness.md) |
 
-**[PLACEHOLDER — Confluence child-page links]**  
-*Replace relative Markdown links with final internal Confluence page links after pages are published. Do not insert invented Confluence page IDs.*
-
 ### Code reference index (technical starting points)
 
 **Components explained**
@@ -489,23 +445,11 @@ This is the **parent page**. Technical page owners should maintain the following
 
 ---
 
-## 12. Architecture diagrams and evidence insertion register
+## 12. Architecture figures and evidence
 
-| Placeholder | Artifact required | Primary section | Verification before publication |
-| --- | --- | --- | --- |
-| A | Current GoldenGate 19c Classic PROD/DR reference | §2 | Reference-only attribution; no implied migration |
-| B | Detailed as-built multi-account EKS architecture | §3 | All arrows/resources grounded in code and live scope; no utility or Fluent Bit sidecars |
-| C | Verified PostgreSQL→SQL Server CDC pipeline | §4.3 | Real process names, source/target tables, trails and WebSocket |
-| D | Oracle image → Engineering ECR → Helm OCI → Argo CD → EKS | §4.1 | Exact registry/build responsibilities and digest controls |
-| E | Security/observability trust and telemetry paths | §4.4 | Distinguish Fluent Bit, CloudWatch Observability and monitor |
-| F | MAIN six-phase DAG / approval and validation | §5 | Match actual conditional workflow and control gates |
-| S1 | Corporate run #92 | §5 | Screenshot sanitized, governance override noted |
-| S2 | GoldenGate four-runtime Service Manager certificates | §3/§8 | Both approved ADCB CAs, no key material |
-| S3 | Running source and target processes | §7 | UI status captured after successful startup |
-| S4 | CDC dataset proof and process stats | §7 | Screenshots 21–27 indexed with timestamp and DB names |
-| S5 | Passive monitor UI | §9 | Include receiver-gap and alert-style caveats |
+The embedded architecture figures explain the current-state estate, EKS architecture, delivery lifecycle, GoldenGate CDC process and monitoring design. The diagrams are explanatory design assets rather than original test screenshots.
 
-All diagrams should be authored as separate controlled artifacts, clearly versioned and captioned. Add them only after their architecture matches current implementation and bank publishing rules.
+The corporate deployment and CDC verification results are described in [Chapter 08 — CDC Validation](08-pg-to-mssql-replication.md) and [Chapter 10 — POC Results and Production Readiness](10-poc-results-production-readiness.md). The [evidence register](EVIDENCE_REGISTER.md) records the original captured images and any outstanding verification. No recovery, alert-delivery or performance evidence is implied by these figures.
 
 ---
 
@@ -524,7 +468,4 @@ All diagrams should be authored as separate controlled artifacts, clearly versio
 
 ---
 
-*Related source: `MASTER_PROMPT.md` in the private documentation repository. Manager POC requirements and architecture diagrams are design-context references. All incomplete placeholders are intentionally visible for the next documentation phase.*
 
-
-*Publication QA (06-Nov-2026): Improved reader navigation and replaced selected reference tables with concise explanatory lists. Technical runtime acceptance and bank approvals remain governed by the cited source and evidence records.*
