@@ -13,7 +13,6 @@
 - **Manager references** — GoldenGate EKS POC extracted document; current-state, conceptual pod and AWS target architecture diagrams
 - **Related documents** — [00 — Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md)
 - **Corporate execution evidence** — MAIN run #92, 05-Nov-2026, six phases successful; detailed Phase 3 screenshots/logs to attach
-- **Classification / approver** — **[TO CONFIRM — approved ADCB classification, cloud/platform owner, security, GitOps maintainer]**
 
 
 **In this page:** Learn why Argo CD is used, what Phase 3 installs, how ownership protection works, how Helm charts are published to ECR, how Argo CD authenticates to private OCI repositories, how the shared internal ALB is configured, and how to validate or troubleshoot deployment safely.
@@ -201,7 +200,6 @@ kubectl get ingress argocd-server-ingress -n argocd -o wide
 
 These commands display live state. They do not change it; however, they require authorized cluster access.
 
-**[EVIDENCE PLACEHOLDER — Phase 3A ownership classification output and read-only resource inventory; preserve the exact selected state and redacted diagnostics.]**
 
 ---
 
@@ -219,7 +217,6 @@ This is separate from the **corporate Terraform governance** and its current ove
 
 **Do not manually set or simulate `orchestrated_by_main=true` as an operational shortcut.** The intended user interface for normal full-stack deployment remains MAIN.
 
-**[EVIDENCE PLACEHOLDER — Approved protected-environment review, reviewer decision and linked corporate run. Do not include confidential change notes in public documentation.]**
 
 ---
 
@@ -353,7 +350,6 @@ The configuration intentionally leaves `sslPolicy`, subnets, security groups, in
 
 Phase 3 checks rendered and live ingress structure, including namespace, host, backend port, ingress class, target type, group name/order, certificate, HTTPS listener, healthcheck settings and resident `scheme`. It waits **up to 900 seconds** for the AWS Load Balancer Controller to publish an ingress load-balancer address. An incorrect live hostname is an immediate failure, not a transient condition.
 
-**[EVIDENCE PLACEHOLDER — sanitized Ingress description with owner labels, HTTPS listener/ALB address, target health and corporate DNS/ACM validation.]**
 
 ---
 
@@ -384,7 +380,6 @@ A fresh acceptance check ensures configuration **drift** (difference between des
 
 ### 10.3 GitHub evidence
 
-**[EVIDENCE PLACEHOLDER — Phase 3A ABSENT/OWNED preflight, protected approval record, Phase 3C image/chart/Helm/token-sync evidence and Phase 3D HEALTHY result from run #92.]**
 
 ---
 
@@ -517,7 +512,6 @@ The manager's illustrative diagram contains runtime utility/Fluent Bit sidecars,
 | P3-09 | Source/runner SHA and change approval | Traceable approved deployment version |
 | P3-10 | Production-hardening review, when applicable | SSO, default admin, Redis HA, artifacts and recovery decisions |
 
-**[SCREENSHOT PLACEHOLDER — Approved Phase 3 screenshot gallery, sanitized. Do not attach unapproved internal hostnames, auth tokens, ECR password or credential-bearing Secret YAML.]**
 
 ### 15.2 Open items
 
@@ -579,7 +573,6 @@ All diagrams follow the documentation set's white/navy/teal visual theme and are
 - [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
 - [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
-**[CONFLUENCE INTERNAL-LINK PLACEHOLDER]** Replace links to unpublished pages after they have been created and reviewed.
 
 ### 16.4 Change history
 
@@ -595,4 +588,3 @@ All diagrams follow the documentation set's white/navy/teal visual theme and are
 *Documentation is version-controlled, but the deployment evidence and production approval remain separate artifacts. Update this page when Argo CD/OCI versions, approval model, IAM/Ingress configuration or downstream Application creation responsibilities change.*
 
 
-*Publication QA (06-Nov-2026): Reframed selected reference tables as concise lists, added a reader path and checked navigation and evidence boundaries. Final browser/Confluence diagram inspection and bank sign-off remain pending.*
