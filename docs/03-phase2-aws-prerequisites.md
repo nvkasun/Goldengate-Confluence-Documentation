@@ -13,14 +13,13 @@
 - **Implementation source** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
 - **POC reference** — Manager's GoldenGate EKS POC document, current-state/target architecture diagrams and reconstructed reference ZIP
 - **Corporate acceptance reference** — Successful six-phase MAIN workflow run #92, 05-Nov-2026 — individual Terraform apply plan/resources and approval evidence to attach
-- **Owner / classification** — **[TO CONFIRM — ADCB authorized technical owner, reviewers, classification and retention policy]**
 
 
 **Cloud Factory source qualification:** The `Infra-repo/` folder in the reviewed implementation source repository is a **reconstruction/reference**, not the approved corporate infrastructure repository. Its `Infra-repo/envs/dev/eks.tf` explicitly documents a missing ACM certificate input; do not present reconstructed node groups, RDS instances or networking as the exact live corporate Terraform or as an independently validated plan/apply. Verify against the authorized Cloud Factory repository and AWS state.
 
 **As-built versus proposal.** The manager's POC calls for an EKS platform with networking, container registry, IAM, persistent storage, secrets, logging and repeatable IaC. **The current application Terraform does not itself create EKS, VPC, subnets, Transit Gateway, Direct Connect, OIDC provider or the internal ALB.** It consumes and verifies the relevant landing-zone infrastructure and provisions the application-owned AWS prerequisites. The manager's third diagram is a proposed multi-account topology, not proof that every pictured integration or alerting function is deployed and tested.
 
-**Classification:** Source-backed = present in reviewed implementation; validated = supported by supplied corporate workflow/runtime/database evidence; pending = not yet independently evidenced; proposed = manager design or future option. This page intentionally excludes live secret contents, account IDs, OIDC issuer IDs, internal route/CIDR details, credential exports and unapproved screenshots.
+**Classification:** Source-backed = present in reviewed implementation; validated = supported by supplied corporate workflow/runtime/database evidence; pending = not yet independently evidenced; proposed = manager design or future option. This page does not reproduce credential contents or unrestricted infrastructure identifiers.
 
 **Reading guide:** [Start here](../README.md) · [Evidence and original screenshots](EVIDENCE_REGISTER.md) · [Publication standard](PUBLICATION_GUIDE.md). Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
 
@@ -117,7 +116,6 @@ Phase 2 prepares the AWS **application prerequisites** for subsequent Argo CD, G
 
 The manager's target drawing shows a complete AWS path from enterprise network through EKS to observability. This page **does not pretend that the application repository owns all those boxes**. Cross-account architecture must be documented as a combination of inherited landing-zone services, Phase 2 application Terraform and later Kubernetes/GitOps resources.
 
-**[NETWORK DIAGRAM PLACEHOLDER — approved central account, VPC, subnet, DX/TGW, DNS/private ALB route, EFS SG and VPC endpoint ownership. Use network-team-approved image rather than inventing exact routes.]**
 
 ---
 
@@ -160,7 +158,6 @@ The **Phase 2 standalone** `workflow_dispatch` currently defaults `terraform_gov
 
 ### 3.5 Corporate run evidence
 
-**[SCREENSHOT PLACEHOLDER — MAIN #92 Phase 2 success, corporate Terraform job log, plan/apply summary, approval/exception, environment, Terraform state backend identity (redacted).]**
 
 A green MAIN workflow is supportive integration evidence. It is **not** a substitute for inspecting the Terraform plan's exact resource actions and ensuring that protected existing state/secret objects were not replaced.
 
@@ -240,7 +237,6 @@ The manager's success criteria include a successful EKS cluster, managed node gr
 
 The internal ALB appears after Kubernetes Ingress reconciliation. Argo CD provides the bootstrap/standalone ingress anchor; subsequent GoldenGate/monitor applications join an approved shared ALB group where configured. No independent `aws_lb` or `aws_lb_listener` resource was identified in this application root. That distinction matters when troubleshooting Terraform changes versus load-balancer-controller failures.
 
-**[SCREENSHOT PLACEHOLDER — private EKS name/status, node groups and OIDC, central routing approval, service endpoints, EFS SG and ALB target health. Do not expose network secrets.]**
 
 ---
 
@@ -271,7 +267,6 @@ GoldenGate runtime application code should not write monitor state, CloudWatch a
 
 ### 6.3 Required security evidence
 
-**[SCREENSHOT PLACEHOLDER — role names/subject bindings (redacted), IAM policy review, EKS OIDC association, `gg-runtime-sa`/monitor/Fluent Bit/agent role annotations and successful permitted/denied access checks.]**
 
 Do not assert a completed IAM penetration test or least-privilege certification merely because module files are present.
 
@@ -331,7 +326,6 @@ The EFS lifecycle is **separate from whether a runtime is enabled**. A disabled 
 
 ### 8.4 EFS evidence
 
-**[SCREENSHOT PLACEHOLDER — per-runtime EFS filesystem inventory, ownership tags, EFS mount targets/AZs, SG association, CSI access points/PVC, mount readiness, TLS and authorized backup/restore configuration.]**
 
 Do not disclose filesystem IDs unless approved for the internal appendix.
 
@@ -361,7 +355,6 @@ The secret identities feed later Secrets Store CSI `SecretProviderClass` mounts.
 
 **Distinct boundary:** Phase 2 establishes the secret resource and access prerequisite; Phase 5 proves truststore import. PostgreSQL database server verification is a separate active credential-alias configuration, not automatically proven by installing a CA bundle or registering GoldenGate management CAs.
 
-**[SCREENSHOT PLACEHOLDER — protected secret resource metadata and tags only, CSI role policy, bank PKI certificate metadata without private key, state migration review and rotation/restore policy.]**
 
 ---
 
@@ -402,7 +395,6 @@ Each enabled runtime gets a Terraform-owned `CONFIG` item with initial controls;
 
 The passive monitor reads GoldenGate services/processes and persists/reads its configured state. A DynamoDB table named `gg-alerts` is **not itself an alert processor** and does not prove email/SNS events. Similarly, future history storage does not establish a current 100-day audit writer. The manager's conceptual `gg-alerter` routing system is **not validated as deployed**.
 
-**[SCREENSHOT PLACEHOLDER — three table names/key schemas, sanitized CONFIG defaults, monitor LEASE/STATE health, encryption/backup/PITR settings, evidence that notifications remain disabled or of later activated tests.]**
 
 ---
 
@@ -433,7 +425,6 @@ The same dashboard file includes text claiming Extract/Replicat processes are no
 - **Phase 6:** passive monitor and optional gated custom GoldenGate metrics.
 - **Future work:** active alert route delivery, receiver process inventory, lag mode classification, full log ingestion/metric verification, GoldenGate `/u02` application file-log forwarding.
 
-**[SCREENSHOT PLACEHOLDER — CloudWatch log group list/retention, dashboard overview, real Logs Insights messages and custom metric datapoints, agent permissions. Mark actual active/inactive widgets accurately.]**
 
 ---
 
@@ -624,7 +615,6 @@ All diagrams are repository-hosted SVG images displayed inline in Markdown. They
 - [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
 - [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
-**[CONFLUENCE PAGE-LINK PLACEHOLDER]** Replace relative Markdown links with approved internal Confluence links after publication.
 
 ### 16.5 Change log and review requirements
 
@@ -640,4 +630,3 @@ All diagrams are repository-hosted SVG images displayed inline in Markdown. They
 *This page is source-controlled documentation of the reviewed implementation. A new Terraform commit, approved corporate workflow change, new EFS/DynamoDB/CloudWatch behavior or completed recovery/alert test requires updating the baseline SHA, diagram and acceptance matrix before final publication.*
 
 
-*Publication QA (06-Nov-2026): Improved reader navigation and replaced selected reference tables with concise explanatory lists. Technical runtime acceptance and bank approvals remain governed by the cited source and evidence records.*
