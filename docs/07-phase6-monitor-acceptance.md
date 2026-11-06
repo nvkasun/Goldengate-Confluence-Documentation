@@ -14,7 +14,6 @@
 - **Reference baseline** — Manager's GoldenGate EKS POC document and proposed architecture diagrams, compared with the actual monitor/workflow/Helm/DynamoDB source
 - **Known integration proof** — Corporate MAIN workflow **#92** on 05-Nov-2026 completed its six top-level phases; precise Phase 6A–6F logs and live monitoring screenshots to attach
 - **Related pages** — [00 — Overview](00-overview.md) · [01 — Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md) · [05 — Phase 4](05-phase4-platform-observability.md) · [06 — Phase 5](06-phase5-runtime-deployment.md)
-- **Owner, classification and approval** — **[TO CONFIRM — bank-approved classification, DevSecOps owner, GoldenGate DBA, monitoring/on-call and security reviewers]**
 
 
 **Read first:** A successful **Phase 6 deployment acceptance** means that the configured platform and shared monitor can observe all enabled runtime deployments, that those deployments are current and healthy, and that any *discovered* GoldenGate processes pass generic safety checks. **It does not require the DBA to have configured an Extract or Replicat yet** and is **not** a substitute for synthetic INSERT/UPDATE/DELETE proof. The manager's proposed active alerter, automatic process recovery, and Kafka/DAA path are not assumed implemented just because a monitor dashboard exists.
@@ -208,7 +207,6 @@ The collector overwrites current tick state rather than carrying forward a previ
 
 A monitor-run configuration edit must use the explicit governance workflow rather than changing Terraform state, manually updating DynamoDB without review, or pretending a dashboard control commits those settings.
 
-**[EVIDENCE PLACEHOLDER — sanitized CONFIG, LEASE, STATE#_deployment and STATE#<process> items for one active runtime; timestamp, holder, freshness and key schema without secrets.]**
 
 ---
 
@@ -294,7 +292,6 @@ The portal displays deployment identity, grouped pipeline/role, effective status
 
 The project has supplied monitor/CDC screenshots covering GoldenGate runtime/replication health and the monitor page. For publication, preserve their original timestamps and captions, and verify every visible value against the actual runtime/monitor state. The screenshot collection referenced as `20-goldengate-replication-running.png` through `28-goldengate-monitor-cdc.png` belongs primarily in the dedicated CDC validation page, with selected monitoring figures cross-referenced here.
 
-**[EVIDENCE PLACEHOLDER — actual monitor portal grouped runtime inventory, lease/freshness states, process rows and dashboard date/time, after bank-approved redaction.]**
 
 ---
 
@@ -352,7 +349,6 @@ This operational workflow itself correctly states that enabling the CONFIG gate 
 
 The Phase 2 `gg-alerts` table and `gg-metrics-history` table exist as infrastructure. Their presence does **not** prove an active `gg-alerter`, SNS distribution, email/on-call notifications or a continuous metrics-history writer. The initial alert routing policy is disabled. No automatic GoldenGate repair or restart is performed.
 
-**[EVIDENCE PLACEHOLDER — actual deployed global switch, per-runtime CONFIG, CloudWatch custom metrics with matching dimensions, alarm configuration and SNS/on-call test results if later implemented.]**
 
 ---
 
@@ -651,4 +647,3 @@ All SVG files use the same white/navy/teal theme as previous pages. The diagrams
 *This is source-backed documentation of the reviewed DEV implementation. Do not publish untested monitoring capabilities as implemented or treat the automated end-to-end deployment gate as proof of SQL-level change replication.*
 
 
-*Publication QA (06-Nov-2026): Reframed selected reference tables as concise lists, added a reader path and checked navigation and evidence boundaries. Final browser/Confluence diagram inspection and bank sign-off remain pending.*
