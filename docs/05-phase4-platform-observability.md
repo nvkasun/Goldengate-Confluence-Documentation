@@ -85,7 +85,7 @@ Phase 4 is complete, for an authorized Deploy, when:
 
 ## 3. Phase 4 seven-job deployment lifecycle
 
-![Phase 4 seven-job platform, observability and secrets DAG](assets/diagrams/diagram-s-phase4-seven-job-dag.svg)
+![Phase 4 seven-job platform, observability and secrets DAG](assets/diagrams/diagram-s-phase4-seven-job-dag.png)
 
 *Figure 1 — Two parallel reconciliation branches join at the shared-secrets gate. For Deploy, Phase 4G requires both branches’ strict acceptance. For Validate, the platform/observability branches skip and the read-only shared-secret validation can still execute.*
 
@@ -183,7 +183,7 @@ The chart must not create a GoldenGate runtime StatefulSet/Deployment. It owns s
 
 ## 5. Fluent Bit centralized container logging
 
-![Phase 4 shared Fluent Bit namespace-scoped logging pipeline](assets/diagrams/diagram-t-phase4-fluent-bit-logs.svg)
+![Phase 4 shared Fluent Bit namespace-scoped logging pipeline](assets/diagrams/diagram-t-phase4-fluent-bit-logs.png)
 
 *Figure 2 — Shared Fluent Bit DaemonSet uses two namespace-specific input paths, dedicated position databases and direct tagged CloudWatch outputs. No runtime sidecar and no persistent GoldenGate `/u02` file-log collection.*
 
@@ -262,7 +262,7 @@ kubectl get pods -n goldengate-dev -o wide
 
 ## 6. CloudWatch OpenTelemetry Container Insights
 
-![Phase 4 metrics-only CloudWatch OTel architecture](assets/diagrams/diagram-u-phase4-otel-metrics.svg)
+![Phase 4 metrics-only CloudWatch OTel architecture](assets/diagrams/diagram-u-phase4-otel-metrics.png)
 
 *Figure 3 — Independent OTel Container Insights deployment using a private upstream chart and digest-pinned images. It does not replace Fluent Bit or the GoldenGate-specific monitor.*
 
@@ -338,7 +338,7 @@ kubectl get amazoncloudwatchagents.cloudwatch.aws.amazon.com -n amazon-cloudwatc
 
 ## 7. Shared secrets and identity validation
 
-![Phase 4 IAM, runtime identity and shared-secrets validation](assets/diagrams/diagram-v-phase4-secrets-identity.svg)
+![Phase 4 IAM, runtime identity and shared-secrets validation](assets/diagrams/diagram-v-phase4-secrets-identity.png)
 
 *Figure 4 — One protected shared runtime identity, separate logging role and a read-only cross-account verification of existing Secrets Manager objects.*
 

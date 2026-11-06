@@ -114,7 +114,7 @@ The manager's legacy Oracle 19c PROD/DR diagram remains a **reference for migrat
 
 ## 3. POC evidence ladder
 
-![Evidence level from deployment through functional CDC to production gaps](assets/diagrams/diagram-e10-poc-evidence-ladder.svg)
+![Evidence level from deployment through functional CDC to production gaps](assets/diagrams/diagram-e10-poc-evidence-ladder.png)
 
 *Figure 1 — Deployment evidence, a functional single-record CDC test, and production resilience/compliance acceptance are distinct levels.*
 
@@ -229,7 +229,7 @@ The following chapters are present in the documentation repository:
 
 ## 7. Architecture decision and production recommendation
 
-![Evidence-gated production readiness decision](assets/diagrams/diagram-f10-readiness-decision.svg)
+![Evidence-gated production readiness decision](assets/diagrams/diagram-f10-readiness-decision.png)
 
 *Figure 2 — Current production recommendation is NO-GO, while controlled DEV POC hardening may proceed. A future production GO requires all exit gates and formal authorization.*
 
@@ -361,7 +361,7 @@ That is appropriate for infrastructure acceptance, but **the production gate mus
 
 ## 11. Production-readiness workstreams and exit checklist
 
-![Production-readiness workstreams by accountable team](assets/diagrams/diagram-g10-remediation-workstreams.svg)
+![Production-readiness workstreams by accountable team](assets/diagrams/diagram-g10-remediation-workstreams.png)
 
 *Figure 3 — The three workstreams and their acceptance domains. No item is complete until its specific evidence and reviewer authorization are recorded.*
 
