@@ -76,4 +76,4 @@ Architecture illustrations in this documentation are embedded as externally host
 
 ---
 
-**Document owner:** [Bank-approved owner to assign] · **Classification:** [To confirm] · **Final architecture, DBA, InfoSec and operations approval:** Pending.
+**Document governance:** The final publishing owner, information classification and architecture/DBA/security approvals are administered through the bank's normal Confluence review and change-control process.
