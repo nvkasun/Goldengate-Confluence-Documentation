@@ -10,7 +10,7 @@
 - **Status** — **Engineering draft; AWS/platform, DBA, security and architecture sign-off pending**
 - **Environment** — DEV POC, `eu-west-1`, private EKS `gg-poc-dev`
 - **Parent documents** — [00 — Solution Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1 Deployment Model](02-phase1-deployment-model.md)
-- **Implementation source** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
+- **Implementation source** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; use the approved workflow run to identify the exact deployed revision
 - **POC reference** — Manager's GoldenGate EKS POC document, current-state/target architecture diagrams and reconstructed reference ZIP
 - **Corporate acceptance reference** — Successful six-phase MAIN workflow run #92, 05-Nov-2026 — individual Terraform apply plan/resources and approval evidence to attach
 
