@@ -10,7 +10,7 @@
 - **Status** — **Engineering draft — corporate log/evidence review and cloud/DBA/security acceptance pending**
 - **Environment** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`
 - **Runtime namespaces** — `goldengate-dev`, `goldengate-monitoring`, `argocd`
-- **Code reviewed** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), `main` at `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Code reviewed** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
 - **Reference baseline** — Manager's GoldenGate EKS POC document and proposed architecture diagrams, compared with the actual monitor/workflow/Helm/DynamoDB source
 - **Known integration proof** — Corporate MAIN workflow **#92** on 05-Nov-2026 completed its six top-level phases; precise Phase 6A–6F logs and live monitoring screenshots to attach
 - **Related pages** — [00 — Overview](00-overview.md) · [01 — Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md) · [05 — Phase 4](05-phase4-platform-observability.md) · [06 — Phase 5](06-phase5-runtime-deployment.md)
