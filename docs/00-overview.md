@@ -75,7 +75,7 @@ The reference architecture supplied for this initiative depicts **Oracle GoldenG
 
 ### Diagram A — Existing GoldenGate 19c Classic (reference only)
 
-![Current-state GoldenGate 19c Classic architecture](assets/diagrams/diagram-a-current-state.svg)
+![Current-state GoldenGate 19c Classic architecture](https://drive.google.com/thumbnail?id=1EhHDr2d6HIhGl3buc4aq0xYoOPf-TULH&sz=w1700)
 
 
 
@@ -101,7 +101,7 @@ The POC is designed as a **controlled proving ground**. It does not itself autho
 
 ### Diagram B — As-built logical AWS EKS architecture
 
-![As-built AWS EKS GoldenGate architecture](assets/diagrams/diagram-b-aws-eks-as-built.svg)
+![As-built AWS EKS GoldenGate architecture](https://drive.google.com/thumbnail?id=1purlLACyNhYH6FtWrtlsfST2yIzIpiqe&sz=w1700)
 
 
 
@@ -162,7 +162,7 @@ The managed-EFS decommission list in `envs/dev/efs.tf` is currently empty and ha
 
 ### Diagram D — Image and Helm OCI artifact delivery lifecycle
 
-![Image and Helm OCI delivery lifecycle](assets/diagrams/diagram-d-artifact-delivery.svg)
+![Image and Helm OCI delivery lifecycle](https://drive.google.com/thumbnail?id=1A2A8wZnDtlgQik95HMyZfGwb6ddUW4ZV&sz=w1700)
 
 
 
@@ -180,7 +180,7 @@ A green infrastructure workflow is **not sufficient evidence of CDC operation**.
 
 ### Diagram C — Verified PostgreSQL → SQL Server CDC flow
 
-![Verified PostgreSQL to SQL Server CDC](assets/diagrams/diagram-c-postgresql-mssql-cdc.svg)
+![Verified PostgreSQL to SQL Server CDC](https://drive.google.com/thumbnail?id=1du_nfRSCAtyamWPMxzs-epNShJ5x8bF2&sz=w1700)
 
 
 
@@ -219,7 +219,7 @@ The PostgreSQL logical publication explicitly includes INSERT, UPDATE and DELETE
 
 ### Diagram E — Security, logging and passive monitoring boundaries
 
-![Security and passive observability architecture](assets/diagrams/diagram-e-security-observability.svg)
+![Security and passive observability architecture](https://drive.google.com/thumbnail?id=1khNNr8BVVIWNH18msdBYzQxFt5ZmxokC&sz=w1700)
 
 
 
@@ -274,7 +274,7 @@ The separate `efs-access-point-cleanup` action is an explicit DEV storage mainte
 
 ### Diagram F — Six-phase MAIN lifecycle and operational separation
 
-![Six-phase MAIN deployment lifecycle](assets/diagrams/diagram-f-six-phase-main.svg)
+![Six-phase MAIN deployment lifecycle](https://drive.google.com/thumbnail?id=1aHfkwUeiUtbVQPfT6AqsaVAkW3e6uNMY&sz=w1700)
 
 
 
