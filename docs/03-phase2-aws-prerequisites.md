@@ -367,7 +367,7 @@ The secret identities feed later Secrets Store CSI `SecretProviderClass` mounts.
 | Table | Key schema / mode | Actual role and readiness |
 | --- | --- | --- |
 | **`gg-eks-pipeline`** | Partition `pipeline` (S), sort `recordType` (S); PAY_PER_REQUEST, TTL enabled | Active monitor CONFIG/LEASE/STATE substrate; seeded CONFIG rows disabled by default |
-| **`gg-alerts`** | Partition `alert_id` (S); PAY_PER_REQUEST, TTL disabled | Routing policy placeholder; GLOBAL seed currently `enabled=false`; no proof of running `gg-alerter` |
+| **`gg-alerts`** | Partition `alert_id` (S); PAY_PER_REQUEST, TTL disabled | Unimplemented alert-routing policy; GLOBAL seed is `enabled=false`; no active `gg-alerter` is demonstrated |
 | **`gg-metrics-history`** | Partition `deployment_name` (S), sort `timestamp` (N); PAY_PER_REQUEST, TTL enabled | Prepared future metrics-history store; no seed/writer implemented in current POC |
 
 The current file passes `custom_kms_key_arn = null` for **all three tables**. That means this root does **not** configure a dedicated customer-managed DynamoDB key through these module calls. AWS at-rest encryption may still exist via AWS-managed/default behavior; the actual configuration and banking CMK requirement must be checked. The existence of a `kms.monitorDynamoDbKeyArn` field elsewhere in canonical config does **not** mean `dynamodb.tf` passes that key to the module.
