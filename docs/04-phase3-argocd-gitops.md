@@ -80,7 +80,7 @@ Phase 3 succeeds only after:
 
 ## 2. Architecture and execution flow
 
-![Phase 3 ownership, approval, reconciliation and strict acceptance](assets/diagrams/diagram-p-phase3-control-flow.svg)
+![Phase 3 ownership, approval, reconciliation and strict acceptance](https://drive.google.com/thumbnail?id=1-vsOLvkDrekHuwgJ_aru9tmvprgzP_c7&sz=w1700)
 
 *Figure 1 — Phase 3A–3D is a safety-gated convergence process. Ownership classification determines whether reconciliation is safe; acceptance validates that reconciliation actually succeeded.*
 
@@ -271,7 +271,7 @@ An existing Argo CD installation may have the correct owner but an old image tag
 
 ## 8. Private Helm OCI authentication — in-cluster token refresh
 
-![Private ECR OCI publication, token sync and Argo CD consumers](assets/diagrams/diagram-q-phase3-oci-private-ecr.svg)
+![Private ECR OCI publication, token sync and Argo CD consumers](https://drive.google.com/thumbnail?id=1QYpJ9kMd5r3goltuH0SDNY9OmvUj5Kl9&sz=w1700)
 
 *Figure 2 — The GitHub runner can publish the chart, while a dedicated in-cluster CronJob maintains Argo CD repository credentials for later chart retrieval.*
 
@@ -319,7 +319,7 @@ Do not dump Secret YAML/data or ECR passwords to Confluence or troubleshooting c
 
 ## 9. Internal ALB ingress and routing
 
-![Argo CD resident internal ALB ingress and strict health checks](assets/diagrams/diagram-r-phase3-alb-and-drift.svg)
+![Argo CD resident internal ALB ingress and strict health checks](https://drive.google.com/thumbnail?id=1k4LpGPliG_qwNQ7GhEcBA0d0h7bpLy9z&sz=w1700)
 
 *Figure 3 — The Argo CD server Ingress is the resident anchor for the shared internal ALB group. Later applications join it using shared-mode rules without duplicating exclusive ALB annotations.*
 
