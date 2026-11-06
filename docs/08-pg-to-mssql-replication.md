@@ -11,7 +11,7 @@
 - **Test date** — **05-Nov-2026**
 - **Pipeline** — `repltest-pg-to-mssql-001`
 - **Environment** — AWS `eu-west-1`, EKS `gg-poc-dev`, GoldenGate `23.26.3.0.6`
-- **Implementation reference** — [AbuDhabiCommercialBank/goldengate-eks-app](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main` (exact deployed revision to be confirmed)
+- **Implementation reference** — [AbuDhabiCommercialBank/goldengate-eks-app](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main` (the deployed revision is recorded by its workflow run)
 - **Manager reference** — Supplied GoldenGate EKS POC document; existing 19c reference diagram; proposed GoldenGate pod/AWS account architecture
 - **Related pages** — [Overview](00-overview.md) · [Phase 5 runtime](06-phase5-runtime-deployment.md) · [Phase 6 monitoring](07-phase6-monitor-acceptance.md)
 
