@@ -1,0 +1,77 @@
+name: Publish portable diagram images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-diagram-images.yml'
+      - 'docs/assets/diagrams/**'
+      - 'README.md'
+      - 'docs/**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install SVG converter
+        run: python -m pip install 'CairoSVG==2.8.2'
+
+      - name: Render SVG diagrams and update Markdown image references
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          import cairosvg
+
+          root = Path(".")
+          images = sorted((root / "docs/assets/diagrams").glob("*.svg"))
+          if not images:
+              raise SystemExit("ERROR: No source SVG diagrams found.")
+
+          for svg in images:
+              png = svg.with_suffix(".png")
+              cairosvg.svg2png(url=str(svg), write_to=str(png), output_width=1450)
+
+          # Change only embedded diagram images, never ordinary links to SVG source files.
+          # This retains the editable SVGs while GitHub Markdown embeds PNG versions.
+          pattern = re.compile(r'(!\[[^\]]*\]\()([^\)\s]+\.svg)(\))')
+          changed = 0
+          for md in [root / "README.md", *sorted((root / "docs").rglob("*.md"))]:
+              before = md.read_text(encoding="utf-8")
+              def replace(match):
+                  original = match.group(2)
+                  if "assets/diagrams/" not in original:
+                      return match.group(0)
+                  return match.group(1) + original[:-4] + ".png" + match.group(3)
+              after = pattern.sub(replace, before)
+              if after != before:
+                  md.write_text(after, encoding="utf-8")
+                  changed += 1
+          print(f"Rendered {len(images)} diagrams; updated {changed} Markdown files.")
+          PY
+
+      - name: Commit portable images and corrected links
+        shell: bash
+        run: |
+          git add README.md docs
+          if git diff --cached --quiet; then
+            echo "All diagram images and Markdown references are already up to date."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'docs: publish PNG diagrams for anonymous readers'
+          git push
