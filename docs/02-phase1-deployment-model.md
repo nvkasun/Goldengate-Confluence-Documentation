@@ -18,7 +18,7 @@
 
 > **What this page establishes:** Phase 1 defines what a GoldenGate runtime **is**, whether a workflow may proceed, which environments and runtimes are selected, and which persistent-state changes must be blocked. It does **not** deploy GoldenGate or configure database connections, Extract, Replicat, trails, checkpoints, publication, or Distribution/Receiver Paths.
 
-**Source-versus-evidence rule:** A code path tagged *implemented* means it is present in the reviewed reviewed source baseline. A successful corporate MAIN run proves top-level workflow success at that point, **not** that every negative-path guard was independently exercised. All production governance claims require the corporate repository, approval record and logs. The manager's architectural reference with runtime sidecars and a separate alerter is **not** the Phase 1 implementation.
+**Source-versus-evidence rule:** A code path tagged *implemented* means it is present in the reviewed implementation source. A successful corporate MAIN run proves top-level workflow success at that point, **not** that every negative-path guard was independently exercised. All production governance claims require the corporate repository, approval record and logs. The manager's architectural reference with runtime sidecars and a separate alerter is **not** the Phase 1 implementation.
 
 **Reading guide:** [Start here](../README.md) · [Evidence and original screenshots](EVIDENCE_REGISTER.md) · [Publication standard](PUBLICATION_GUIDE.md). Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
 
