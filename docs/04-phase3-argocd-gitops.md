@@ -9,7 +9,7 @@
 - **Version / baseline** — 1.1 — 05 November 2026
 - **Status** — **Engineering draft; review and final Confluence evidence required**
 - **Environment** — DEV POC; AWS `eu-west-1`; EKS `gg-poc-dev`; namespace `argocd`
-- **Reviewed source** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
+- **Reviewed source** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; use the approved workflow run to identify the exact deployed revision
 - **Manager references** — GoldenGate EKS POC extracted document; current-state, conceptual pod and AWS target architecture diagrams
 - **Related documents** — [00 — Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md)
 - **Corporate execution evidence** — MAIN run #92, 05-Nov-2026, six phases successful; detailed Phase 3 screenshots/logs to attach
