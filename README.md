@@ -2,7 +2,7 @@
 
 **Start here.** This repository contains the engineering handover for the GoldenGate on AWS EKS development proof of concept (POC). It explains what was built, how the deployment pipeline works, how GoldenGate state is protected, what the PostgreSQL → SQL Server CDC test demonstrated, and what remains before a production decision.
 
-**Assessment baseline:** 6 November 2026 · **Implementation reference:** [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm · **Status:** engineering draft awaiting formal bank review.
+**Assessment baseline:** 6 November 2026 · **Implementation reference:** [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; use the approved workflow run to identify the exact deployed revision · **Status:** engineering draft awaiting formal bank review.
 
 > **Decision at a glance:** The DEV POC demonstrated the six-phase deployment workflow and one synthetic PostgreSQL → SQL Server INSERT/UPDATE/DELETE CDC scenario. It has **not** demonstrated production-grade recovery, representative performance, end-to-end on-call alert delivery or production cutover readiness. See [Chapter 10 — POC Results and Production Readiness](docs/10-poc-results-production-readiness.md).
 
