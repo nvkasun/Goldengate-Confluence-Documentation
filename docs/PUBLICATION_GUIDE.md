@@ -58,7 +58,7 @@ The manager's `GoldenGate_EKS_POC_Extracted_Document.docx` and supplied images d
 
 ## 3. Use diagrams and screenshots correctly
 
-**Architecture diagram:** can show AWS account boundaries, runtime/controller sequence, CSI/EFS data flow, process topology, or monitoring relationships. Store versioned native SVGs under `docs/assets/diagrams/` and embed them directly after the narrative that introduces them. Give each an informative *Figure* caption stating what is in and out of scope.
+**Architecture diagram:** can show AWS account boundaries, runtime/controller sequence, CSI/EFS data flow, process topology, or monitoring relationships. Keep versioned native SVG source under `docs/assets/diagrams/`. For the present VDR reading workflow, chapter Markdown embeds matching PNG thumbnails hosted in the designated external Google Drive folder. After copying into the bank's Confluence, attach approved PNGs directly inside Confluence instead of retaining a dependency on public Google Drive links. Give each an informative *Figure* caption stating what is in and out of scope.
 
 **Evidence screenshot:** must be a genuine captured GitHub Actions, AWS/EKS, Argo CD, GoldenGate UI, database query, CloudWatch or monitor screen. Before publication:
 1. Confirm screenshot's actual environment, time/timezone, version and observed result.
@@ -72,12 +72,12 @@ The manager's `GoldenGate_EKS_POC_Extracted_Document.docx` and supplied images d
 
 ### Diagram quality gates
 
-Before considering a generated SVG final:
+Before considering a generated SVG and its hosted PNG copy final:
 - One valid `<svg>... </svg>` root and no escaped markup such as `&lt;rect` accidentally embedded in text.
 - Correct visible labels, arrows, boundaries and legends, including arrow direction.
 - Content fits the viewBox and remains readable at typical Confluence width (ideally verify a rendered screenshot/PNG).
 - The figure caption matches **actual deployed** components, not just proposed ones.
-- Relative Markdown asset link exists in GitHub and displays after page rendering.
+- The PNG thumbnail URL points to the correct verified Google Drive file ID, matches the latest SVG and displays after GitHub page rendering. Keep direct SVG source links intact.
 - No internal account numbers, IAM role ARNs, credentials or sensitive network map unless specifically approved for the document's classification.
 
 A markup/link check is **not** a substitute for human browser/Confluence visual inspection. Record the reviewer and date.
@@ -91,6 +91,8 @@ A markup/link check is **not** a substitute for human browser/Confluence visual 
 - Use descriptive titles; avoid giant, repeated source tables at the beginning of a chapter.
 - Keep references to the exact file path and implementation baseline in a concise **Sources and assumptions** section.
 - Maintain numbered heading hierarchy (H1 page title; H2 main topics; H3 subsections).
+
+**External hosting notice:** The 40 PNG preview copies currently reside in a publicly link-readable personal Google Drive folder. This is for a short-term VDR viewing/copy workflow only and does not establish bank approval for publishing infrastructure details to the internet. Move approved images into restricted corporate Confluence attachments before final publication.
 
 ## 5. Confluence publication gates
 
