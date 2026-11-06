@@ -67,7 +67,7 @@ The operational model is built around:
 | **Medium — platform degraded** | Pod not Ready, Argo OutOfSync, EFS mount pending, collector not ready | Distinguish compute drift from storage/identity; follow component ownership |
 | **Medium — visibility degraded** | No CloudWatch logs, missing monitor state, collector stale, metrics absent | Check collector/log pipeline and switches, but **do not equate lack of metrics to health** |
 
-These are engineering triage examples rather than approved corporate incident severities or response-time targets. Escalation follows the organization's designated incident-management and DBA/on-call processes. **[OWNER/SLA PLACEHOLDER: attach corporate incident severity matrix, on-call contacts, change windows and escalation path.]**
+These are engineering triage examples rather than approved corporate incident severities or response-time targets. Escalation follows the organization's designated incident-management and DBA/on-call processes. 
 
 ### 1.3 Golden rule
 
@@ -581,21 +581,12 @@ After a legitimate deployment or incident correction:
 7. When replication behavior was affected, **DBA runs separate synthetic data parity test and checks checkpoints**. Phase 6 generic acceptance alone is insufficient.
 8. Attach sanitized before/after evidence and close change only with the accountable owner.
 
-### 13.3 Shift handover template
+### 13.3 Shift handover record
 
-> **Environment / incident ID:** [approved value]  
-> **Time window and timezone:** [start/end]  
-> **Affected pipelines/runtime IDs:** [exact descriptor names]  
-> **Last good MAIN run and Git commit:** [URL/commit]  
-> **Detected signal:** [GG process/DB data/platform/logs/monitor]  
-> **Evidence collected:** [read-only queries, logs, IDs redacted]  
-> **Current data-integrity confidence:** [verified / unverified / at risk]  
-> **Persistent state protected:** [original PVC UID, EFS/AP verified?]  
-> **Change actions/approvals:** [CRQ, approver, exact change]  
-> **Remaining risks and next owner:** [named approved team]  
-> **Recovery and validation result:** [actual evidence or pending]
+At shift change or incident transfer, document the environment, incident identifier and time range (with timezone), affected pipeline/runtime IDs, last verified workflow run and commit, and the current problem.
 
-This is a template; it does not include fabricated bank contact details or ticket references.
+Include the read-only diagnostic evidence, any confirmed data-integrity risk, EFS/PVC identity checks, authorized remediation and corresponding change reference. Name the current accountable operations or DBA team and summarize the observed post-change validation. Do not record credentials, customer data or inaccessible assumptions as facts.
+
 
 ---
 
