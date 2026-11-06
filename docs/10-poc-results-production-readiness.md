@@ -10,7 +10,7 @@
 - **Assessment decision** — **DEV POC achieved a validated functional CDC milestone; NOT READY for production cutover**
 - **Review status** — **Engineering assessment draft — project sponsor, GoldenGate DBA, platform, InfoSec and change authority sign-off pending**
 - **Environment** — DEV POC; AWS `eu-west-1`; EKS `gg-poc-dev`
-- **Implementation source** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
+- **Implementation source** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; each deployment revision is traceable through its corporate workflow run
 - **Original POC requirements** — Manager-provided `GoldenGate_EKS_POC_Extracted_Document.docx`, sections 1–13, including success criteria, testing, rollback and deliverables
 - **Architecture references** — Three supplied manager diagrams: legacy 19c PROD/DR, conceptual GoldenGate pod, AWS multi-account target; manager's example-code ZIP is reference-only
 - **Deployment evidence** — Corporate MAIN workflow **#92** (05-Nov-2026), six top-level phases reported successful; exact corporate run URL/source SHA and granular job logs require attachment
