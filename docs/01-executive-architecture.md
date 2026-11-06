@@ -10,7 +10,7 @@
 - **Baseline date** — 05 November 2026
 - **Scope / environment** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`
 - **Document status** — **Engineering draft — technical, security, DBA and architecture sign-off pending**
-- **Implementation reviewed** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
+- **Implementation reviewed** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; use the approved workflow run to identify the exact deployed revision
 - **Documentation home** — [`00-overview.md`](00-overview.md)
 - **Manager reference** — `GoldenGate_EKS_POC_Extracted_Document.docx`; three supplied architecture diagrams; screenshot-reconstructed reference ZIP (context only)
 - **Corporate evidence baseline** — Successful six-phase environment-wide MAIN Deploy run **#92**, 05-Nov-2026, as observed in user-supplied screenshot
