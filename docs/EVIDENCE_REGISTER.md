@@ -8,7 +8,7 @@
 
 The previously reviewed POC records support a reported six-phase successful corporate MAIN workflow **#92** on 05-Nov-2026 and a PostgreSQL→SQL Server synthetic **INSERT → UPDATE → DELETE** functional test. Extract `EPG001` and Replicat `RMS001` reported **1/1/1** test DML with no reported discards, and the SQL Server row matched before final removal. The four EKS GoldenGate runtime declarations and the monitoring implementation are present in the reviewed code. **Do not extend these observations to recovery, load, automatic failover or production alert delivery.**
 
-The implementation mirror `nvkasun/implementation` is not the corporate deployment source-of-truth. The `Infra-repo/` directory is a reconstructed reference, not a verified corporate Terraform source.
+The implementation source repository `AbuDhabiCommercialBank/goldengate-eks-app` is not the corporate deployment source-of-truth. The `Infra-repo/` directory is a reconstructed reference, not a verified corporate Terraform source.
 
 ## Genuine screenshots to attach
 
