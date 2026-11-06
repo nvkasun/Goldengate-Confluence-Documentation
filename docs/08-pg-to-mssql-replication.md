@@ -11,7 +11,7 @@
 - **Test date** — **05-Nov-2026**
 - **Pipeline** — `repltest-pg-to-mssql-001`
 - **Environment** — AWS `eu-west-1`, EKS `gg-poc-dev`, GoldenGate `23.26.3.0.6`
-- **Implementation reference** — [AbuDhabiCommercialBank/goldengate-eks-app](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), main tree `corporate-deployment-SHA-to-confirm`
+- **Implementation reference** — [AbuDhabiCommercialBank/goldengate-eks-app](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main` (exact deployed revision to be confirmed)
 - **Manager reference** — Supplied GoldenGate EKS POC document; existing 19c reference diagram; proposed GoldenGate pod/AWS account architecture
 - **Related pages** — [Overview](00-overview.md) · [Phase 5 runtime](06-phase5-runtime-deployment.md) · [Phase 6 monitoring](07-phase6-monitor-acceptance.md)
 - **Reviewers and classification** — **[TO CONFIRM — GoldenGate DBA, PostgreSQL and SQL Server SMEs, security, project owner]**
@@ -106,7 +106,7 @@ The test used **synthetic values**, complying with the manager's direction not t
 | 6 | Replicat `RMS001` | Applies mapped records to SQL Server |
 | 7 | SQL Server `goldengate_poc.gg_poc.replication_test` | Independent target-side SELECT proves parity |
 
-**Cloud Factory source caveat:** The `Infra-repo/envs/dev/rds_mssql_repltest.tf` and corresponding PostgreSQL module in the reviewed reviewed source baseline are **reconstructed reference files**, not an authenticated copy of the corporate applied infrastructure code. Their specified engine, instance class and ports describe the proposed/reconstructed DEV design; verify actual RDS configuration from approved Cloud Factory source and AWS console before relying on these values operationally.
+**Cloud Factory source caveat:** The `Infra-repo/envs/dev/rds_mssql_repltest.tf` and corresponding PostgreSQL module in the reviewed implementation source are **reconstructed reference files**, not an authenticated copy of the corporate applied infrastructure code. Their specified engine, instance class and ports describe the proposed/reconstructed DEV design; verify actual RDS configuration from approved Cloud Factory source and AWS console before relying on these values operationally.
 
 **Critical port distinction:** PostgreSQL source service, RDS SQL Server's native **TCP 5002** (per Cloud Factory DEV Terraform), GoldenGate Distribution **9013**, Receiver **9014**, internal management HTTPS **8443**, and ALB HTTPS **443** are **different protocols/purposes**. Do not label Receiver 9014 as the SQL Server database listener.
 
