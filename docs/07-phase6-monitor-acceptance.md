@@ -632,7 +632,6 @@ All SVG files use the same white/navy/teal theme as previous pages. The diagrams
 - [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
 - [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
-**[CONFLUENCE INTERNAL LINK PLACEHOLDER]** Replace relative links for unpublished child pages after review and publication.
 
 ### 16.4 Change log
 
