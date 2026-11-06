@@ -10,7 +10,7 @@
 - **Document status** — **Engineering draft / operational review required. Tested DR, restore and cutover runbooks are not yet established.**
 - **Reference environment** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`
 - **Runtime namespace / monitor** — `goldengate-dev` / `goldengate-monitoring`
-- **Reviewed source** — [AbuDhabiCommercialBank/goldengate-eks-app](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
+- **Reviewed source** — [AbuDhabiCommercialBank/goldengate-eks-app](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; each deployment revision is traceable through its corporate workflow run
 - **Manager's source** — Supplied GoldenGate EKS POC document, existing Oracle19c architecture and proposed EKS/multi-account diagrams
 - **Related documentation** — [00 Overview](00-overview.md) · [01 Architecture](01-executive-architecture.md) · [02 Phase 1](02-phase1-deployment-model.md) · [03 Phase 2](03-phase2-aws-prerequisites.md) · [04 Phase 3](04-phase3-argocd-gitops.md) · [05 Phase 4](05-phase4-platform-observability.md) · [06 Phase 5](06-phase5-runtime-deployment.md) · [07 Phase 6](07-phase6-monitor-acceptance.md) · [08 CDC Evidence](08-pg-to-mssql-replication.md)
 
