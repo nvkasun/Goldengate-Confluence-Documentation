@@ -12,7 +12,7 @@ Start with [00 — Solution Overview](docs/00-overview.md) if you are new to Ora
 
 The manager's reference architecture includes a conceptual Oracle→PostgreSQL pod design. The **actual DEV implementation differs intentionally**: four GoldenGate runtimes in two pipelines, a shared platform Fluent Bit DaemonSet, a separate passive monitor and DBA-controlled replication process configuration. The original GoldenGate 19c PROD/DR estate was **not migrated** by this POC.
 
-![Six-phase GoldenGate EKS deployment workflow](docs/assets/diagrams/diagram-f-six-phase-main.svg)
+![Six-phase GoldenGate EKS deployment workflow](https://drive.google.com/thumbnail?id=1aHfkwUeiUtbVQPfT6AqsaVAkW3e6uNMY&sz=w1700)
 
 *Figure — The complete application deployment lifecycle. Each phase has an independent validation or ownership boundary.*
 
@@ -32,7 +32,7 @@ The manager's reference architecture includes a conceptual Oracle→PostgreSQL p
 
 **Important:** A successful six-phase deployment establishes infrastructure and operational health gates. **Extract, Replicat, paths, trails and DB aliases are configured by the DBA**; a separate source-to-target database test is required to prove CDC.
 
-![PostgreSQL to SQL Server GoldenGate CDC](docs/assets/diagrams/diagram-c-postgresql-mssql-cdc.svg)
+![PostgreSQL to SQL Server GoldenGate CDC](https://drive.google.com/thumbnail?id=1du_nfRSCAtyamWPMxzs-epNShJ5x8bF2&sz=w1700)
 
 *Figure — The tested CDC data path. Receiver statistics display WebSocket protocol `WS`; TLS termination needs independent verification.*
 
@@ -54,17 +54,11 @@ Genuine timestamped POC screenshots have been located and mapped in the [evidenc
 
 Read [Publication standards and checklist](docs/PUBLICATION_GUIDE.md), [Evidence attachment register](docs/EVIDENCE_REGISTER.md), and the [Final documentation QA report](docs/FINAL_PUBLICATION_QA_2026-11-06.md) before publishing.
 
-## Google Drive image rendering test (temporary)
+## Diagram rendering in VDR and Confluence
 
-**Test only — do not use this as the production diagram hosting design.** This section checks whether GitHub Markdown can render a public Google Drive image in your local browser and the VDR environment. It does not change any existing architecture diagrams.
+Architecture illustrations in this documentation are embedded as externally hosted PNG images for consistent rendering in the VDR browser. Editable SVG source files remain in the repository under [`docs/assets/diagrams/`](docs/assets/diagrams/). The image copies are currently stored in a link-shared external folder; obtain bank approval before transferring them into Confluence or relying on those URLs as long-term document assets.
 
-![Google Drive public image embed test](https://drive.google.com/thumbnail?id=19ckOiP_n0-OdENC2VRnNMxsZPPlbRkrn&sz=w1600)
-
-**Fallback:** [Open the original test image in Google Drive](https://drive.google.com/file/d/19ckOiP_n0-OdENC2VRnNMxsZPPlbRkrn/view?usp=sharing).
-
-**How to interpret the test:** If the fallback link opens but the image above is blank, the Drive viewer is accessible but its thumbnail/image response may not be supported by GitHub's image proxy or the VDR network. If both fail only on VDR, have the bank network/security team investigate the blocked hostnames. Do not bypass VDR restrictions.
-
-**Bank data handling:** Do not make GoldenGate infrastructure diagrams, screenshots or confidential documentation publicly accessible through a personal Drive. Use bank-approved Confluence attachments, repository-hosted assets or approved corporate storage for final publication.
+**Confluence handover:** Copy only the approved content and screenshots into the bank's restricted Confluence space. Attach the diagrams directly to Confluence for long-term maintenance, rather than relying permanently on an externally hosted image URL.
 
 ---
 
