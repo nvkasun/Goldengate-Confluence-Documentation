@@ -1,8 +1,8 @@
 # MASTER PROMPT — Oracle GoldenGate on AWS EKS Confluence Documentation
 
 **Version:** 1.0 | **Baseline date:** 2026-11-05  
-**Documentation repository:** `nvkasun/Goldengate-Confluence-Documentation` (PRIVATE)  
-**Implementation reference:** `nvkasun/implementation` (source code; not the documentation repository)  
+**Documentation repository:** `Internal GoldenGate Confluence Documentation` (PRIVATE)  
+**Implementation reference:** `AbuDhabiCommercialBank/goldengate-eks-app` (source code; not the documentation repository)  
 **Delivery target:** ADCB Confluence, structured parent page + child pages  
 **Status:** Documentation planning approved; writing and review to proceed one page at a time.
 
@@ -22,7 +22,7 @@ The documentation must:
 - Keep confidential data out: no private keys, passwords, tokens, sensitive account IDs, unrestricted IAM policy text, internal network secrets, or unapproved screenshots. Follow bank classification and publishing policies.
 - Write **one page or a manageable coherent section at a time**, review it against current repository code and verified screenshots, then commit the source page under this private documentation repository. Never indiscriminately write/overwrite every page at once.
 - Respect that ChatGPT's linked GitHub app may read/write this private documentation repo; do not commit changes without the user's request and appropriate confirmation of file paths/content. The implementation repo is a reference only, not a mutation target for this documentation task.
-- Re-check implementation HEAD and relevant changes whenever documentation is revised; record the code commit/branch reviewed. Do not assume GitHub personal mirror equals corporate repository deployment without verified evidence.
+- Re-check implementation HEAD and relevant changes whenever documentation is revised; record the code commit/branch reviewed. Do not assume GitHub reviewed source baseline equals corporate repository deployment without verified evidence.
 - Maintain an evidence index and an open-issues ledger, with owner and date where known. Don't fabricate test results or resource metrics.
 
 ## 2. Purpose, context and manager expectations
@@ -70,7 +70,7 @@ GoldenGate state:
 - Canonical folder-driven runtime discovery, MAIN approvals, Validate/Deploy separation, and fail-closed ownership/storage guards are essential architectural decisions.
 - Service Manager registration may differ from descriptor runtime ID on retained `/u02`; startup identity hooks resolve the registered name rather than rename the persisted deployment.
 
-**Automated CA trustpoint registration** is integrated into Phase 5B. Last reviewed personal mirror implementation commit `2d5942296a226afe3a0982b2b8aa52d8114704c6`. The CA chain is delivered through AWS Secrets Manager → Secrets Store CSI → runtime mount; the bank-controlled managed secret is the approved POC trust source. No mandatory GitHub SHA pin variable. Registration validates CA chain, performs idempotent `truststore` import via GoldenGate REST API, verifies fingerprints against mounted certificates, fails closed on existing mismatches, respects TLS, and runs dynamically per applicable Deploy runtime. Both ADCB Root and Sub CA entries appeared in all four GoldenGate Service Manager UIs after the successful environment-wide workflow.
+**Automated CA trustpoint registration** is integrated into Phase 5B. reviewed implementation; corporate deployed revision to confirm. The CA chain is delivered through AWS Secrets Manager → Secrets Store CSI → runtime mount; the bank-controlled managed secret is the approved POC trust source. No mandatory GitHub SHA pin variable. Registration validates CA chain, performs idempotent `truststore` import via GoldenGate REST API, verifies fingerprints against mounted certificates, fails closed on existing mismatches, respects TLS, and runs dynamically per applicable Deploy runtime. Both ADCB Root and Sub CA entries appeared in all four GoldenGate Service Manager UIs after the successful environment-wide workflow.
 
 **Functionally verified CDC — PostgreSQL → SQL Server:**
 - Source PostgreSQL DB `defaultdb`, schema `gg_poc`, table `replication_test`.
