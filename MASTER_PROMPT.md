@@ -22,7 +22,7 @@ The documentation must:
 - Keep confidential data out: no private keys, passwords, tokens, sensitive account IDs, unrestricted IAM policy text, internal network secrets, or unapproved screenshots. Follow bank classification and publishing policies.
 - Write **one page or a manageable coherent section at a time**, review it against current repository code and verified screenshots, then commit the source page under this private documentation repository. Never indiscriminately write/overwrite every page at once.
 - Respect that ChatGPT's linked GitHub app may read/write this private documentation repo; do not commit changes without the user's request and appropriate confirmation of file paths/content. The implementation repo is a reference only, not a mutation target for this documentation task.
-- Re-check implementation HEAD and relevant changes whenever documentation is revised; record the code commit/branch reviewed. Do not assume GitHub reviewed source baseline equals corporate repository deployment without verified evidence.
+- Re-check implementation HEAD and relevant changes whenever documentation is revised; record the code commit/branch reviewed. Do not assume the reviewed code matches the revision actually deployed by a corporate workflow without run evidence.
 - Maintain an evidence index and an open-issues ledger, with owner and date where known. Don't fabricate test results or resource metrics.
 
 ## 2. Purpose, context and manager expectations
