@@ -462,7 +462,7 @@ The corporate deployment and CDC verification results are described in [Chapter 
 
 | Version | Date | Change summary | Review / publication |
 | --- | --- | --- | --- |
-| 1.0 | 05-Nov-2026 | Initial comprehensive parent page based on six-phase POC implementation and verified PostgreSQL→SQL Server CDC | Draft for technical review |
+| 1.0 | 05-Nov-2026 | Initial comprehensive parent page based on six-phase POC implementation and verified PostgreSQL→SQL Server CDC | Engineering baseline; corporate sign-off remains separate |
 | 1.1 | 05-Nov-2026 | Embed six repository-managed SVG images into the Confluence landing-page source | Pending architecture review |
 | 1.2 | 05-Nov-2026 | Technical cross-check: clarify MAIN action/override defaults, EFS ownership, TLS trust boundaries, monitor metrics and log retention; add RACI, decisions and navigation | Pending bank technical/security/operational sign-off |
 
