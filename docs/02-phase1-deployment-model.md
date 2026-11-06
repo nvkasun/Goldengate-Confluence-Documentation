@@ -10,7 +10,7 @@
 - **Status** — **As-built engineering draft — technical and security review required**
 - **Platform** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`
 - **Parent documentation** — [00 — Architecture & Implementation Overview](00-overview.md) · [01 — Detailed Solution Architecture](01-executive-architecture.md)
-- **Implementation reviewed** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
+- **Implementation reviewed** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; use the approved workflow run to identify the exact deployed revision
 - **Corporate run evidence** — 05-Nov-2026, MAIN Deploy run **#92** succeeded (screenshot supplied; corporate SHA/individual preflight detail to attach)
 - **Requirements baseline** — Manager's `GoldenGate_EKS_POC_Extracted_Document.docx` and supplied architecture diagrams
 
