@@ -10,7 +10,7 @@
 - **Documentation status** — **Engineering implementation draft — architecture, cloud platform, GoldenGate DBA and security sign-off pending**
 - **Environment** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`, namespace `goldengate-dev`
 - **GoldenGate runtime version** — `23.26.3.0.6` in reviewed runtime descriptors; Oracle GoldenGate for PostgreSQL, SQL Server and Oracle
-- **Code baseline** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), reviewed `main` commit `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Code baseline** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
 - **Corporate deployment reference** — Successful MAIN six-phase run **#92**, 05-Nov-2026, user-provided evidence; exact corporate source SHA and job logs require attachment
 - **Manager references** — `GoldenGate_EKS_POC_Extracted_Document.docx`; existing 19c PROD/DR, conceptual GoldenGate pod and AWS multi-account architecture diagrams
 - **Parent / preceding chapters** — [00 — Solution Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md) · [05 — Phase 4](05-phase4-platform-observability.md)
@@ -647,7 +647,7 @@ Helm/Argo CD chart rollback can reverse desired Kubernetes compute configuration
 | **HA-01** | POC has one runtime replica per StatefulSet; no proven failover/RPO/RTO | Production HA model and controlled failure simulations |
 | **ALERT-01** | GoldenGate-specific alert routing not yet accepted end-to-end | Phase 6 and operations notification tests |
 | **CDC-02** | Oracle→PostgreSQL runtime pair exists but CDC is unproven | DBA configure and test with synthetic transactions |
-| **GOV-01** | MAIN Terraform governance override defaults `true` in personal mirror | Fix under approved change process and reconcile corporate execution |
+| **GOV-01** | MAIN Terraform governance override defaults `true` in reviewed source baseline | Fix under approved change process and reconcile corporate execution |
 | **DOC-01** | Corporate exact deployed SHA, actual 5A–5D logs/approval and architecture sign-offs not attached | Insert sanitized Confluence evidence and reviewer decisions |
 
 **Production recommendation is not yet granted.** Completion of runtime delivery, even with verified PostgreSQL→SQL Server DML, does not establish cross-region DR, transparent failover, consistent database state after recovery, acceptable high-volume lag, independent PKI approval, or operational alert delivery.
