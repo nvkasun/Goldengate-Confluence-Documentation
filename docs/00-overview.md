@@ -11,7 +11,7 @@
 - **Status** — Technical content reviewed against the reviewed implementation code; bank architecture/operations/security approval and final Confluence publishing outstanding
 - **Environment** — DEV / POC, AWS Europe (Ireland), `eu-west-1`
 - **Implementation source** — [GoldenGate implementation repository](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app)
-- **Reviewed implementation reference** — corporate `main`; deployed revision to confirm (reviewed source baseline; checked 05 November 2026)
+- **Reviewed implementation reference** — corporate `main`; use the approved workflow run to identify the exact deployed revision (reviewed source baseline; checked 05 November 2026)
 - **Corporate deployment evidence** — GitHub Actions MAIN environment-wide Deploy, run **#92**, successful on 05 November 2026 (per supplied screenshot)
 - **Evidence register** — [Evidence attachment register](EVIDENCE_REGISTER.md) — originals and approvals pending
 - **POC functional baseline** — PostgreSQL → SQL Server CDC demonstration and four-runtime CA registration, 05 November 2026
