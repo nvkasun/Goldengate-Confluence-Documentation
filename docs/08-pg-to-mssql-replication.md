@@ -14,7 +14,6 @@
 - **Implementation reference** — [AbuDhabiCommercialBank/goldengate-eks-app](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main` (exact deployed revision to be confirmed)
 - **Manager reference** — Supplied GoldenGate EKS POC document; existing 19c reference diagram; proposed GoldenGate pod/AWS account architecture
 - **Related pages** — [Overview](00-overview.md) · [Phase 5 runtime](06-phase5-runtime-deployment.md) · [Phase 6 monitoring](07-phase6-monitor-acceptance.md)
-- **Reviewers and classification** — **[TO CONFIRM — GoldenGate DBA, PostgreSQL and SQL Server SMEs, security, project owner]**
 
 
 **Evidence integrity.** This page documents the previously performed and reviewed POC test, **not a new live database execution performed while writing documentation**. The manager's supplied conceptual pod diagram shows **Oracle → PostgreSQL** with proposed sidecars; it is **not the actual PostgreSQL → SQL Server test topology**. The original CDC test screenshots numbered 20–28 were discussed during testing but are not currently stored as images in this GitHub documentation repository. Their locations are specified below without inventing image links or substituting generated pictures for evidence.
@@ -348,23 +347,13 @@ A path displaying **0s lag at one observation** cannot substantiate a production
 
 ---
 
-## 9. Screenshot and evidence register
+## 9. Recorded test evidence
 
-**Original screenshot files are not presently in the documentation repo.** The table identifies the previously described POC evidence; exact filenames for some snapshots remain to be confirmed. **Do not replace original GoldenGate UI or SQL evidence with an AI-generated screenshot, or turn an absent image into a broken Markdown link.**
+The PostgreSQL-to-SQL Server proof combines independent SQL observations with GoldenGate-native statistics. The Extract (`EPG001`) and Replicat (`RMS001`) each reported one INSERT, one UPDATE and one DELETE in the recorded synthetic test, with no reported discards. The Distribution path reported three table-level DML LCRs and six total LCRs; the latter count must not be mistaken for six business transactions.
 
-| Evidence | Previously discussed filename / identity | Required caption and verification |
-| --- | --- | --- |
-| **CDC-E01** | 20 — final replication RUNNING **[confirm original name]** | Process/path state *after* successful CDC, not earlier stopped state |
-| **CDC-E02** | 21 — INSERT source and target **[confirm original name]** | ID1001; NEW; 1500.00; original timestamp |
-| **CDC-E03** | 22 — UPDATE source and target **[confirm original name]** | COMPLETED; 2750.50; unchanged timestamp |
-| **CDC-E04** | 23 — DELETE source and target **[confirm original name]** | Two query results show zero rows |
-| **CDC-E05** | `24-goldengate-extract-cdc-statistics.png` | EPG001 Running; 1/1/1, no discards |
-| **CDC-E06** | `25-goldengate-distribution-statistics.png` | Path Running; total 6/6; table-level 3/3; filtered 0 |
-| **CDC-E07** | `26-goldengate-receiver-statistics.png` | Receiver Running, UI protocol WS, trail ra and recorded counters |
-| **CDC-E08** | `27-goldengate-replicat-cdc-statistics.png` | RMS001 Running; apply 1/1/1; no discards/conflicts |
-| **CDC-E09** | 28 — GoldenGate monitor CDC **[confirm original name]** | Runtime/process health; **not** falsely claim Receiver Path process inventory |
+The original capture files available for the engineering evidence review include `image(20261105-171148).png` (Extract), `image(20261105-171136).png` (Replicat), `image(20261105-171443).png` (Distribution), `image(20261105-171713).png` (Receiver) and `image(20261105-171954).png` (monitor). They have not been embedded here as public images. The Receiver screenshot labels its transport protocol `WS`; transport encryption must be verified separately.
 
-**Publication step:** Authorized owner uploads approved, redacted PNG originals under `docs/assets/evidence/pg-mssql-cdc/` (or a restricted Confluence attachment library). After verifying exact files, insert relative Markdown images with precise captions and link each statistic to its real source. Preserve screenshot timestamps, bank classification, test operator, source/target version and approval.
+Detailed original screenshot names, observations and approval requirements are recorded in the [evidence register](EVIDENCE_REGISTER.md). The documented SQL outcomes and process observations are the evidence basis for the functional result; no screenshot availability or security approval is assumed by this page.
 
 ### 9.1 Manager diagram comparison
 
@@ -499,11 +488,9 @@ These are actual repository-hosted SVG illustrations, not test-result screenshot
 | --- | --- | --- | --- |
 | **1.0** | 06-Nov-2026 | Complete source-backed CDC test documentation with SQL statements, 3 diagrams, row and process statistics, screenshot register, runbook and acceptance boundary | Engineering draft, DBA/security approval and original evidence pending |
 
-**[CONFLUENCE LINK AND SCREENSHOT ATTACHMENT PLACEHOLDER]** Replace unpublished page links and attach bank-approved, redacted original evidence. Record exact UTC/local test timestamp, actual counter display units and responsible DBA before final sign-off.
 
 ---
 
 *This page documents an already performed synthetic POC validation; it is not authorization to execute DML, manipulate GoldenGate processes, drop logical slots, delete trails, replay checkpoints or perform a production cutover.*
 
 
-*Publication QA (06-Nov-2026): Streamlined metadata/source references into readable lists, linked real evidence requirements and clarified implementation-versus-reference boundaries. This editorial review is not bank production approval.*
