@@ -10,7 +10,7 @@
 - **Documentation status** — **Engineering implementation draft — architecture, cloud platform, GoldenGate DBA and security sign-off pending**
 - **Environment** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`, namespace `goldengate-dev`
 - **GoldenGate runtime version** — `23.26.3.0.6` in reviewed runtime descriptors; Oracle GoldenGate for PostgreSQL, SQL Server and Oracle
-- **Code baseline** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
+- **Code baseline** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; use the approved workflow run to identify the exact deployed revision
 - **Corporate deployment reference** — Successful MAIN six-phase run **#92**, 05-Nov-2026, user-provided evidence; exact corporate source SHA and job logs require attachment
 - **Manager references** — `GoldenGate_EKS_POC_Extracted_Document.docx`; existing 19c PROD/DR, conceptual GoldenGate pod and AWS multi-account architecture diagrams
 - **Parent / preceding chapters** — [00 — Solution Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md) · [05 — Phase 4](05-phase4-platform-observability.md)
