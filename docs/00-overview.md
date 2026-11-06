@@ -22,7 +22,7 @@
 
 ### Quick navigation
 
-[Executive summary](#1-executive-summary) · [Current state](#2-background-and-scope) · [As-built architecture](#3-as-built-architecture-and-system-boundaries) · [Solution flows](#4-how-the-complete-solution-operates) · [Six phases](#5-automated-six-phase-deployment-lifecycle) · [Runtime inventory](#6-deployed-runtime-inventory) · [CDC proof](#7-demonstrated-replication-functionality-and-results) · [Security](#8-security-and-operational-governance) · [Monitoring](#9-observability-monitoring-and-alerting-design) · [Readiness](#10-poc-acceptance-snapshot-and-production-readiness) · [Child pages](#11-navigation-and-implementation-ownership) · [Evidence register](#12-architecture-diagrams-and-evidence-insertion-register)
+[Executive summary](#1-executive-summary) · [Current state](#2-background-and-scope) · [As-built architecture](#3-as-built-architecture-and-system-boundaries) · [Solution flows](#4-how-the-complete-solution-operates) · [Six phases](#5-automated-six-phase-deployment-lifecycle) · [Runtime inventory](#6-deployed-runtime-inventory) · [CDC proof](#7-demonstrated-replication-functionality-and-results) · [Security](#8-security-and-operational-governance) · [Monitoring](#9-observability-monitoring-and-alerting-design) · [Readiness](#10-poc-acceptance-snapshot-and-production-readiness) · [Child pages](#11-navigation-and-implementation-ownership) · [Evidence register](#12-architecture-figures-and-evidence)
 
 **Evidence status terminology used throughout**
 
