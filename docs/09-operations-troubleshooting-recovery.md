@@ -13,7 +13,6 @@
 - **Reviewed source** — [AbuDhabiCommercialBank/goldengate-eks-app](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
 - **Manager's source** — Supplied GoldenGate EKS POC document, existing Oracle19c architecture and proposed EKS/multi-account diagrams
 - **Related documentation** — [00 Overview](00-overview.md) · [01 Architecture](01-executive-architecture.md) · [02 Phase 1](02-phase1-deployment-model.md) · [03 Phase 2](03-phase2-aws-prerequisites.md) · [04 Phase 3](04-phase3-argocd-gitops.md) · [05 Phase 4](05-phase4-platform-observability.md) · [06 Phase 5](06-phase5-runtime-deployment.md) · [07 Phase 6](07-phase6-monitor-acceptance.md) · [08 CDC Evidence](08-pg-to-mssql-replication.md)
-- **Accountable owner and classification** — **[TO CONFIRM — ADCB change owner, cloud platform, DBA, operations, monitoring, PKI and document classification]**
 
 
 **Read before running commands:** This page is an operational *diagnostic and escalation guide*, not permission to run destructive recovery commands. The manager's POC requires successful restart/rescheduling, backup/restore, rollback, monitoring, alerts and production recommendations. The reviewed code implements useful safeguards, but **the successful six-phase POC run and single-row CDC demonstration do not prove that node failure, GoldenGate process replay, database cutover, EFS restoration or alert delivery have been tested**.
@@ -68,7 +67,7 @@ The operational model is built around:
 | **Medium — platform degraded** | Pod not Ready, Argo OutOfSync, EFS mount pending, collector not ready | Distinguish compute drift from storage/identity; follow component ownership |
 | **Medium — visibility degraded** | No CloudWatch logs, missing monitor state, collector stale, metrics absent | Check collector/log pipeline and switches, but **do not equate lack of metrics to health** |
 
-These are a **suggested engineering triage model**, not approved ADCB incident severities, response times or escalation phone numbers. **[OWNER/SLA PLACEHOLDER: attach corporate incident severity matrix, on-call contacts, change windows and escalation path.]**
+These are engineering triage examples rather than approved corporate incident severities or response-time targets. Escalation follows the organization's designated incident-management and DBA/on-call processes. **[OWNER/SLA PLACEHOLDER: attach corporate incident severity matrix, on-call contacts, change windows and escalation path.]**
 
 ### 1.3 Golden rule
 
@@ -712,11 +711,9 @@ Other chapters 00–08 are cross-linked in the document control table.
 | --- | --- | --- | --- |
 | **1.0** | 06-Nov-2026 | Microsoft Learn–style operational runbook: glossary and component RACI, incident triage, EKS/GitHub/Argo/CSI/EFS/GoldenGate diagnostics, monitor/log/metrics layers, safe changes, recovery decision tree, four diagrams, incident/evidence templates and manager risk crosswalk | Draft pending cloud, DBA, InfoSec, operations and architecture approval |
 
-**[CONFLUENCE PUBLISHING PLACEHOLDER]** Add approved incident templates, bank SLA/on-call RACI, exact corporate workflow revision, original evidence screenshots and the results of controlled recovery drills before calling this a production-ready operations runbook.
 
 ---
 
 *This is an evidence-driven diagnostic guide for a DEV POC. No backup restore, node failover, GoldenGate checkpoint movement, database cutover or production rollback procedure is authorized by this document.*
 
 
-*Publication QA (06-Nov-2026): Streamlined metadata/source references into readable lists, linked real evidence requirements and clarified implementation-versus-reference boundaries. This editorial review is not bank production approval.*
