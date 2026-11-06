@@ -14,7 +14,6 @@
 - **Corporate deployment reference** — Successful MAIN six-phase run **#92**, 05-Nov-2026, user-provided evidence; exact corporate source SHA and job logs require attachment
 - **Manager references** — `GoldenGate_EKS_POC_Extracted_Document.docx`; existing 19c PROD/DR, conceptual GoldenGate pod and AWS multi-account architecture diagrams
 - **Parent / preceding chapters** — [00 — Solution Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md) · [05 — Phase 4](05-phase4-platform-observability.md)
-- **Document classification / accountable reviewers** — **[TO CONFIRM — bank-approved Confluence classification, DBA, cloud/platform, PKI/security and application owner]**
 
 
 > **Source-of-truth and scope:** This page documents the **implemented** runtime deployment model, not an imagined GoldenGate installation. The manager's drawing with utility, logging and alerting sidecars was a reference proposal; the current POC uses **one vendor GoldenGate main container per pod plus one preparation init container**, separate platform Fluent Bit, a separate monitor, and **operator-managed** Extract/Replicat processes. Successful runtime deployment is not itself evidence that a database transaction was replicated.
@@ -124,7 +123,6 @@ The Phase 5C workflow file still includes a historical `github.event_name == 'pu
 
 Preflight tests **ownership safety**, not whether the exact current chart, image and ApplicationSet revision is already running. Both `ABSENT` and `OWNED` proceed through reconciliation. Conflicting/foreign ownership or an API inspection failure returns `BROKEN`/hard failure. Phase 5D separately verifies actual readiness and required state.
 
-**[EVIDENCE PLACEHOLDER — MAIN run #92 Phase 5A–5D job statuses; runtime matrix; strict 5D acceptance over all active runtime IDs.]**
 
 ---
 
@@ -159,7 +157,6 @@ Each descriptor carries `deployment.enabled`, pipeline, role, engine, GoldenGate
 
 A PostgreSQL runtime may require a pinned RDS database CA bundle and operator-defined logical decoding/credential alias options. A SQL Server runtime needs SQL Server-specific connectivity, target credential, and checkpoint behavior. Oracle runtime prerequisites require Oracle database permissions/registration. Helm deploys the runtime, but **DB-specific correctness remains an operator/DBA responsibility**.
 
-**[EVIDENCE PLACEHOLDER — four running GoldenGate UI Service Managers and their runtime versions; EKS namespace StatefulSets and corresponding Argo CD ApplicationSets.]**
 
 ---
 
@@ -325,7 +322,6 @@ kubectl describe pvc gg-postgresql-repltest-001-u02 -n goldengate-dev
 
 For a selected runtime, inspect the effective claim name, PV binding, StorageClass name and Argo CD annotations. Do **not** delete/recreate a claim to test persistence. EFS recovery, pod recreation and node drain tests remain pending formal approval and should use a controlled synthetic workload.
 
-**[EVIDENCE PLACEHOLDER — Four runtime PVC/PV/StorageClass/EFS mappings, the `Prune=false,Delete=false` annotation, retained state after non-destructive restart and actual recovery/backup test when approved.]**
 
 ---
 
@@ -448,7 +444,6 @@ In the accepted POC, **both trustpoints were visible in all four GoldenGate runt
 
 The PostgreSQL runtime chart independently mounts a pinned **AWS RDS `eu-west-1` database CA bundle** as a read-only ConfigMap with a SHA-256 check and rollout checksum. The runtime design expects a DBA alias such as `sslmode=verify-full;sslCa=<approved-mounted-bundle-path>`. However, the original functional CDC alias used encryption without certificate validation. **Do not claim the live source alias enforces `verify-full` until separately captured and verified.**
 
-**[EVIDENCE PLACEHOLDER — Phase 5B CA registrar output per runtime, four Service Manager CA Management screenshots, read-back fingerprint evidence, actual TLS verification and active database credential-alias review.]**
 
 ---
 
@@ -523,7 +518,7 @@ These are operator/GoldenGate UI and **Phase 6 passive monitor + separate CDC SQ
 
 For the PostgreSQL→SQL Server pipeline, a controlled synthetic record `id=1001` was inserted, updated and deleted **at the PostgreSQL source only**. SQL Server showed the matching inserted row, updated values and final absence after delete. GoldenGate source Extract and target Replicat each reported **1 INSERT, 1 UPDATE and 1 DELETE**; the Distribution and Receiver statistics showed a functioning WebSocket transport path.
 
-This proves one end-to-end functional CDC pattern at the test baseline—not backup/restore, disaster recovery, a throughput target or Oracle→PostgreSQL CDC. See the planned [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md).
+This proves one end-to-end functional CDC pattern at the test baseline—not backup/restore, disaster recovery, a throughput target or Oracle→PostgreSQL CDC. See the [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md).
 
 ---
 
@@ -704,7 +699,6 @@ All images are stored under `docs/assets/diagrams/` and embedded as SVG directly
 - [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
 - [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
-**[CONFLUENCE PAGE LINK PLACEHOLDER]** Replace uncreated child Markdown references with approved internal Confluence links after publication.
 
 ### 16.4 Change history and sign-off
 
@@ -719,4 +713,3 @@ All images are stored under `docs/assets/diagrams/` and embedded as SVG directly
 *This is a version-controlled description of the reviewed DEV POC, not a runbook authorizing destructive production operations. Update this page whenever GoldenGate images, registered-name logic, chart templates, storage/CSI identity, trustpoint workflow or acceptance evidence changes.*
 
 
-*Publication QA (06-Nov-2026): Reframed selected reference tables as concise lists, added a reader path and checked navigation and evidence boundaries. Final browser/Confluence diagram inspection and bank sign-off remain pending.*
