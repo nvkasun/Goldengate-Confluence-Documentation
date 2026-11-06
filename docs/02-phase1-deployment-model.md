@@ -10,7 +10,7 @@
 - **Status** — **As-built engineering draft — technical and security review required**
 - **Platform** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`
 - **Parent documentation** — [00 — Architecture & Implementation Overview](00-overview.md) · [01 — Detailed Solution Architecture](01-executive-architecture.md)
-- **Implementation reviewed** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), `main` at `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Implementation reviewed** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
 - **Corporate run evidence** — 05-Nov-2026, MAIN Deploy run **#92** succeeded (screenshot supplied; corporate SHA/individual preflight detail to attach)
 - **Requirements baseline** — Manager's `GoldenGate_EKS_POC_Extracted_Document.docx` and supplied architecture diagrams
 - **Owner, classification and approvals** — **[TO CONFIRM — ADCB technical owner, classification, DBA/security/operations reviewers]**
@@ -18,7 +18,7 @@
 
 > **What this page establishes:** Phase 1 defines what a GoldenGate runtime **is**, whether a workflow may proceed, which environments and runtimes are selected, and which persistent-state changes must be blocked. It does **not** deploy GoldenGate or configure database connections, Extract, Replicat, trails, checkpoints, publication, or Distribution/Receiver Paths.
 
-**Source-versus-evidence rule:** A code path tagged *implemented* means it is present in the reviewed personal mirror. A successful corporate MAIN run proves top-level workflow success at that point, **not** that every negative-path guard was independently exercised. All production governance claims require the corporate repository, approval record and logs. The manager's architectural reference with runtime sidecars and a separate alerter is **not** the Phase 1 implementation.
+**Source-versus-evidence rule:** A code path tagged *implemented* means it is present in the reviewed reviewed source baseline. A successful corporate MAIN run proves top-level workflow success at that point, **not** that every negative-path guard was independently exercised. All production governance claims require the corporate repository, approval record and logs. The manager's architectural reference with runtime sidecars and a separate alerter is **not** the Phase 1 implementation.
 
 **Reading guide:** [Start here](../README.md) · [Evidence and original screenshots](EVIDENCE_REGISTER.md) · [Publication standard](PUBLICATION_GUIDE.md). Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
 
@@ -368,7 +368,7 @@ Yet its description says **“Leave false for normal execution.”** The justifi
 
 ### 7.2 Required governance resolution
 
-**GOV-01 — Review priority:** Compare the deployed corporate workflow definition with the personal mirror, review the authorized override reason/approval and, through a normal PR/change process, change the override default to `false` and require an explicit, current rationale for exceptional use. Do not patch the deployment repository as a side effect of documentation changes.
+**GOV-01 — Review priority:** Compare the deployed corporate workflow definition with the reviewed source baseline, review the authorized override reason/approval and, through a normal PR/change process, change the override default to `false` and require an explicit, current rationale for exceptional use. Do not patch the deployment repository as a side effect of documentation changes.
 
 ### 7.3 Other workflow permissions
 
@@ -561,7 +561,7 @@ The manager's AWS architecture proposal provides contextual account/network/obse
 
 **Technical draft completed:** The exact model, action contract, strict parsing, mode-aware preflight, storage safety controls, governance behavior and downstream outputs have been explained from source. Three image diagrams are embedded. 
 
-**Publication acceptance pending:** Attach the approved corporate Phase 1 evidence and security/change approvals, confirm final reviewer names, and reconcile any differences between the corporate deployed code and the personal implementation mirror. Do not mark the page as bank-approved until these are supplied.
+**Publication acceptance pending:** Attach the approved corporate Phase 1 evidence and security/change approvals, confirm final reviewer names, and reconcile any differences between the corporate deployed code and the reviewed implementation code. Do not mark the page as bank-approved until these are supplied.
 
 ---
 
