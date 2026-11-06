@@ -37,7 +37,7 @@ This is a deliberate tradeoff: replacing all tables with paragraphs would make t
 
 ### Architecture and diagrams
 
-The repository includes **40 native SVG architecture diagrams**; the 11 chapters embed **45 image references**, reusing useful figures where needed. All 40 SVGs passed structural checks for a complete root, shapes and no escaped structural tags. The previously broken Phase 3 diagrams remain corrected.
+The repository retains **40 native SVG architecture diagrams**. A later VDR preview migration rendered all 40 as PNG and embedded their externally hosted Drive thumbnails in the README and all 11 chapters (**47 current PNG image references**, including reused figures). All 40 SVGs passed structural checks for a complete root, shapes and no escaped structural tags. The previously broken Phase 3 diagrams remain corrected.
 
 **Limit of this audit:** structural/link verification is not the same as viewing a diagram at actual GitHub and Confluence screen width. A human must still inspect all diagrams for overlaps, readability, accurate arrow direction, text clipping and classification before publication.
 
@@ -101,3 +101,14 @@ This review intentionally did **not** change the production or POC deployment co
 ---
 
 **Editorial QA revision:** 06-Nov-2026. **Approval:** pending. See [Publication Guide](PUBLICATION_GUIDE.md), [Evidence Register](EVIDENCE_REGISTER.md) and [Start Here](../README.md).
+
+
+## Addendum — VDR PNG preview migration (06-Nov-2026)
+
+- All **40** native SVG diagrams were rendered as PNG at 1700-pixel width through a successful temporary GitHub Actions export. The conversion workflow was removed after exporting the images.
+- All 40 PNGs were uploaded into the user-specified link-readable Google Drive folder; each Google file ID was verified in the folder inventory.
+- The README and 11 chapters now embed **47** matching `drive.google.com/thumbnail` references to **40** distinct files. Original SVG files and text links remain in GitHub.
+- This supports the observed VDR-compatible thumbnail method, but **full visual validation of every new thumbnail URL on VDR remains the user's browser check**.
+- **External-hosting caveat:** the destination folder has `anyone/reader` sharing. Bank approval and restricted Confluence attachments remain essential before final controlled publication. Do not present public Drive as long-term approved hosting.
+
+See [the hosted diagram mapping](IMAGE_HOSTING_MAP.md) for complete PNG links and original SVG filenames.
