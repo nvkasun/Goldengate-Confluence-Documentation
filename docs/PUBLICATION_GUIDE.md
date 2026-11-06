@@ -50,7 +50,7 @@ A README comment can be stale. Favor implementation code for implementation beha
 
 ### Source authority and provenance
 
-The implementation mirror reviewed for these documents is `nvkasun/implementation` at `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`. It is **not** the corporate deployment commit identity; those run details must come from approved corporate records.
+The implementation source repository reviewed for these documents is `AbuDhabiCommercialBank/goldengate-eks-app` at `corporate-deployment-SHA-to-confirm`. It is **not** the corporate deployment commit identity; those run details must come from approved corporate records.
 
 The implementation repository's `Infra-repo/` is a **reconstructed/reference copy** of parts of Cloud Factory infrastructure (explicit reconstruction-gap comments exist in `Infra-repo/envs/dev/eks.tf`). Do **not** claim its module blocks are exact, approved or successfully applied corporate infrastructure without original corporate source, plan and state evidence.
 
@@ -97,7 +97,7 @@ A markup/link check is **not** a substitute for human browser/Confluence visual 
 The document set is **authored and version-controlled**, but not yet bank-approved or formally published. Publication requires:
 
 - [ ] DBA/cloud/security/architecture reviewers approve technical claims and diagram architecture.
-- [ ] The actual corporate workflow run URL and deployed source SHA are attached; no personal mirror SHA is substituted.
+- [ ] The actual corporate workflow run URL and deployed source SHA are attached; no reviewed source baseline SHA is substituted.
 - [ ] The original CDC screenshots 20–28 are uploaded and individually verified against their recorded captions.
 - [ ] Each figure is inspected in a browser and again in the intended Confluence width/export format.
 - [ ] Company-sensitive resource identities, network diagrams, secrets, log contents and SQL data are classified and redacted.
