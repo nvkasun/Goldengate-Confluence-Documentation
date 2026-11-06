@@ -1,0 +1,39 @@
+name: Export GoldenGate diagrams to PNG archive
+on:
+  push:
+    paths:
+      - .github/workflows/export-diagrams-png.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install SVG to PNG renderer
+        run: python -m pip install --disable-pip-version-check cairosvg==2.8.2
+      - name: Convert all diagrams preserving basenames
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import cairosvg
+          source=Path('docs/assets/diagrams')
+          images=sorted(source.glob('*.svg'))
+          assert len(images)==40, f'Expected 40, found {len(images)}'
+          target=Path('exported-png'); target.mkdir(exist_ok=True)
+          for svg in images:
+              cairosvg.svg2png(url=str(svg),write_to=str(target/(svg.stem+'.png')),output_width=1700)
+          assert len(list(target.glob('*.png')))==40
+          print('Rendered 40 PNG files')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goldengate-40-diagrams-png
+          path: exported-png/*.png
+          if-no-files-found: error
+          retention-days: 1
