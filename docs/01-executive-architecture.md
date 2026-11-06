@@ -307,7 +307,7 @@ The manual corporate workflow `.github/workflows/00-main-goldengate-orchestrator
 
 The action defaults to **`validate`**. `deploy` is explicitly selected and approval-governed; a blank `deployment_id` selects environment-wide runtimes. A separate `efs-access-point-cleanup` action exists for narrowly authorized DEV maintenance and is not a standard deploy or disaster-recovery action.
 
-**Governance review finding:** The reviewed source baseline at the reviewed commit currently defaults `terraform_governance_override` to **`true`**, despite its description saying normal execution should leave it false. It also supplies a default POC justification string. The corporate run #92 title displays `governance-override=true`. This deviation requires corporate code/approval comparison and change-controlled remediation; it is **not** represented as safe standard policy. Do not retroactively claim a non-override run.
+**Governance review finding:** The reviewed implementation source currently defaults `terraform_governance_override` to **`true`**, despite its description saying normal execution should leave it false. It also supplies a default POC justification string. The corporate run #92 title displays `governance-override=true`. This deviation requires corporate code/approval comparison and change-controlled remediation; it is **not** represented as safe standard policy. Do not retroactively claim a non-override run.
 
 ### 8.3 Argo CD ownership and chart credential refresh
 
