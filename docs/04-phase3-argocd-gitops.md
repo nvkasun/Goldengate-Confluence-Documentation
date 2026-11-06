@@ -378,9 +378,6 @@ This checker distinguishes **`HEALTHY`** from **`BROKEN`** or an inspection fail
 
 A fresh acceptance check ensures configuration **drift** (difference between desired and live values) is not mistaken for success. Phase 3D's result is forwarded to later phases as an explicit output and condition.
 
-### 10.3 GitHub evidence
-
-
 ---
 
 ## 11. Operator validation and expected outputs
@@ -497,7 +494,7 @@ The manager's illustrative diagram contains runtime utility/Fluent Bit sidecars,
 
 ## 15. Evidence checklist and risk register
 
-### 15.1 Evidence to capture for Confluence
+### 15.1 Operational acceptance evidence
 
 | Evidence ID | Required artifact | Expected result |
 | --- | --- | --- |
