@@ -91,7 +91,7 @@ The manager's POC success criteria require a repeatable container deployment, se
 
 ## 3. Four-job Phase 5 runtime lifecycle
 
-![Phase 5 runtime deployment, removal and global acceptance architecture](assets/diagrams/diagram-w-phase5-runtime-lifecycle.png)
+![Phase 5 runtime deployment, removal and global acceptance architecture](assets/diagrams/diagram-w-phase5-runtime-lifecycle.svg)
 
 *Figure 1 — Safe ownership preflight → selected-runtime reconciliation and CA registration; separate guarded removal branch; strict acceptance over the complete active runtime inventory.*
 
@@ -210,7 +210,7 @@ The wrapper intentionally avoids requests for one extra GitHub approval per sele
 
 ## 6. StatefulSet and service architecture
 
-![GoldenGate StatefulSet and Kubernetes service anatomy](assets/diagrams/diagram-x-phase5-statefulset-anatomy.png)
+![GoldenGate StatefulSet and Kubernetes service anatomy](assets/diagrams/diagram-x-phase5-statefulset-anatomy.svg)
 
 *Figure 2 — Each GoldenGate runtime is a single-container vendor process deployment with an init preparation step, persistent `/u02`, scratch `/u03`, CSI credentials/certificates and registered-deployment-aware management routing.*
 
@@ -265,7 +265,7 @@ A running StatefulSet, reachable Service Manager and green Argo CD Application p
 
 ## 7. EFS, PVC and GoldenGate state protection
 
-![GoldenGate EFS persistence, protected PVC and runtime disable architecture](assets/diagrams/diagram-y-phase5-efs-preservation.png)
+![GoldenGate EFS persistence, protected PVC and runtime disable architecture](assets/diagrams/diagram-y-phase5-efs-preservation.svg)
 
 *Figure 3 — GoldenGate durable state survives controlled compute removal only when both the managed EFS filesystem **and the identity of the claim/access-point path** are preserved.*
 
@@ -397,7 +397,7 @@ Suppose a runtime descriptor says `gg-postgresql-repltest-001`, but the old pers
 
 ## 10. Enterprise CA trustpoint registration
 
-![GoldenGate persistent identity, CSI certificate chain and CA reconciliation](assets/diagrams/diagram-z-phase5-ca-identity.png)
+![GoldenGate persistent identity, CSI certificate chain and CA reconciliation](assets/diagrams/diagram-z-phase5-ca-identity.svg)
 
 *Figure 4 — The Phase 5 CA registration uses the approved CSI-mounted bank CA pair to reconcile GoldenGate Service Manager trustpoints; database server TLS validation is a separate trust boundary.*
 

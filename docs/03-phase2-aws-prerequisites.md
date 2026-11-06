@@ -93,7 +93,7 @@ Phase 2 prepares the AWS **application prerequisites** for subsequent Argo CD, G
 
 ## 2. Account and resource ownership model
 
-![Phase 2 resource ownership: existing landing zone versus application Terraform](assets/diagrams/diagram-m-phase2-resource-ownership.png)
+![Phase 2 resource ownership: existing landing zone versus application Terraform](assets/diagrams/diagram-m-phase2-resource-ownership.svg)
 
 *Figure 1 — Approved conceptual ownership separation. GoldenGate Terraform uses an existing EKS/network foundation rather than recreating it. EFS CSI access points, OCI repositories and Kubernetes workloads have distinct ownership.*
 
@@ -123,7 +123,7 @@ The manager's target drawing shows a complete AWS path from enterprise network t
 
 ## 3. Deployment workflow and Terraform execution
 
-![Phase 2 validation, EFS guard and corporate Terraform apply](assets/diagrams/diagram-n-phase2-terraform-control.png)
+![Phase 2 validation, EFS guard and corporate Terraform apply](assets/diagrams/diagram-n-phase2-terraform-control.svg)
 
 *Figure 2 — Reusable workflow entry, two independently checked Phase 2A gates and corporate Phase 2B Terraform apply.*
 
@@ -246,7 +246,7 @@ The internal ALB appears after Kubernetes Ingress reconciliation. Argo CD provid
 
 ## 6. IAM, OIDC and IRSA
 
-![IAM roles and GoldenGate service integration](assets/diagrams/diagram-o-phase2-iam-data.png)
+![IAM roles and GoldenGate service integration](assets/diagrams/diagram-o-phase2-iam-data.svg)
 
 *Figure 3 — IAM role modules are separated by privilege boundary, with their downstream consumers in later application phases. Arrows are permission relationships, not proof of live API transactions.*
 

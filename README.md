@@ -12,7 +12,7 @@ Start with [00 — Solution Overview](docs/00-overview.md) if you are new to Ora
 
 The manager's reference architecture includes a conceptual Oracle→PostgreSQL pod design. The **actual DEV implementation differs intentionally**: four GoldenGate runtimes in two pipelines, a shared platform Fluent Bit DaemonSet, a separate passive monitor and DBA-controlled replication process configuration. The original GoldenGate 19c PROD/DR estate was **not migrated** by this POC.
 
-![Six-phase GoldenGate EKS deployment workflow](docs/assets/diagrams/diagram-f-six-phase-main.png)
+![Six-phase GoldenGate EKS deployment workflow](docs/assets/diagrams/diagram-f-six-phase-main.svg)
 
 *Figure — The complete application deployment lifecycle. Each phase has an independent validation or ownership boundary.*
 
@@ -32,7 +32,7 @@ The manager's reference architecture includes a conceptual Oracle→PostgreSQL p
 
 **Important:** A successful six-phase deployment establishes infrastructure and operational health gates. **Extract, Replicat, paths, trails and DB aliases are configured by the DBA**; a separate source-to-target database test is required to prove CDC.
 
-![PostgreSQL to SQL Server GoldenGate CDC](docs/assets/diagrams/diagram-c-postgresql-mssql-cdc.png)
+![PostgreSQL to SQL Server GoldenGate CDC](docs/assets/diagrams/diagram-c-postgresql-mssql-cdc.svg)
 
 *Figure — The tested CDC data path. Receiver statistics display WebSocket protocol `WS`; TLS termination needs independent verification.*
 

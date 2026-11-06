@@ -75,7 +75,7 @@ The reference architecture supplied for this initiative depicts **Oracle GoldenG
 
 ### Diagram A — Existing GoldenGate 19c Classic (reference only)
 
-![Current-state GoldenGate 19c Classic architecture](assets/diagrams/diagram-a-current-state.png)
+![Current-state GoldenGate 19c Classic architecture](assets/diagrams/diagram-a-current-state.svg)
 
 
 
@@ -101,7 +101,7 @@ The POC is designed as a **controlled proving ground**. It does not itself autho
 
 ### Diagram B — As-built logical AWS EKS architecture
 
-![As-built AWS EKS GoldenGate architecture](assets/diagrams/diagram-b-aws-eks-as-built.png)
+![As-built AWS EKS GoldenGate architecture](assets/diagrams/diagram-b-aws-eks-as-built.svg)
 
 
 
@@ -162,7 +162,7 @@ The managed-EFS decommission list in `envs/dev/efs.tf` is currently empty and ha
 
 ### Diagram D — Image and Helm OCI artifact delivery lifecycle
 
-![Image and Helm OCI delivery lifecycle](assets/diagrams/diagram-d-artifact-delivery.png)
+![Image and Helm OCI delivery lifecycle](assets/diagrams/diagram-d-artifact-delivery.svg)
 
 
 
@@ -180,7 +180,7 @@ A green infrastructure workflow is **not sufficient evidence of CDC operation**.
 
 ### Diagram C — Verified PostgreSQL → SQL Server CDC flow
 
-![Verified PostgreSQL to SQL Server CDC](assets/diagrams/diagram-c-postgresql-mssql-cdc.png)
+![Verified PostgreSQL to SQL Server CDC](assets/diagrams/diagram-c-postgresql-mssql-cdc.svg)
 
 
 
@@ -219,7 +219,7 @@ The PostgreSQL logical publication explicitly includes INSERT, UPDATE and DELETE
 
 ### Diagram E — Security, logging and passive monitoring boundaries
 
-![Security and passive observability architecture](assets/diagrams/diagram-e-security-observability.png)
+![Security and passive observability architecture](assets/diagrams/diagram-e-security-observability.svg)
 
 
 
@@ -274,7 +274,7 @@ The separate `efs-access-point-cleanup` action is an explicit DEV storage mainte
 
 ### Diagram F — Six-phase MAIN lifecycle and operational separation
 
-![Six-phase MAIN deployment lifecycle](assets/diagrams/diagram-f-six-phase-main.png)
+![Six-phase MAIN deployment lifecycle](assets/diagrams/diagram-f-six-phase-main.svg)
 
 
 

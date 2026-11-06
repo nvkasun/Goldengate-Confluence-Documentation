@@ -90,7 +90,7 @@ The test used **synthetic values**, complying with the manager's direction not t
 
 ## 3. As-tested architecture
 
-![Actual PostgreSQL to SQL Server GoldenGate CDC flow](assets/diagrams/diagram-ae-pg-mssql-cdc-as-tested.png)
+![Actual PostgreSQL to SQL Server GoldenGate CDC flow](assets/diagrams/diagram-ae-pg-mssql-cdc-as-tested.svg)
 
 *Figure 1 — Source database → Extract EPG001 → trail pa → Distribution DP_PG_MSSQL_001 over WebSocket → target Receiver → trail ra → Replicat RMS001 → SQL Server. This is an explanatory technical diagram, not a screenshot of the real UI.*
 
@@ -234,7 +234,7 @@ The actual PostgreSQL slot name, GoldenGate Extract/Replicat parameter contents,
 
 ## 7. Controlled CDC test procedure
 
-![Source-only DML and target observations](assets/diagrams/diagram-af-cdc-dml-acceptance-sequence.png)
+![Source-only DML and target observations](assets/diagrams/diagram-af-cdc-dml-acceptance-sequence.svg)
 
 *Figure 2 — Each change was issued once at the PostgreSQL source. The SQL Server target was queried, not manually edited.*
 
@@ -374,7 +374,7 @@ Three manager-uploaded reference diagrams were reviewed: **Oracle GG19c Classic 
 
 ## 10. Layered acceptance
 
-![CDC proof versus deployment and production evidence](assets/diagrams/diagram-ag-cdc-evidence-layering.png)
+![CDC proof versus deployment and production evidence](assets/diagrams/diagram-ag-cdc-evidence-layering.svg)
 
 *Figure 3 — Successful source/target DML parity is stronger than mere Kubernetes health, but narrower than production availability, resilience or capacity certification.*
 
