@@ -82,7 +82,7 @@ Phase 6 adds a shared, **passive** monitoring service that discovers GoldenGate 
 
 ## 3. Six-job monitor and final acceptance workflow
 
-![Phase 6 six-job deployment and validation workflow](assets/diagrams/diagram-aa-phase6-six-job-acceptance.svg)
+![Phase 6 six-job deployment and validation workflow](https://drive.google.com/thumbnail?id=1nc10vPhuLKUzlVayHsNAbfFLeH3h-n0r&sz=w1700)
 
 *Figure 1 — Phase 6A–6F. Deploy and Validate follow different branches, while final validation is always invoked to evaluate their required outcomes.*
 
@@ -126,7 +126,7 @@ The whole-stack MAIN workflow previously demonstrated six-phase success, but rec
 
 ## 4. Shared monitor runtime and architecture
 
-![Passive monitor and DynamoDB data-flow architecture](assets/diagrams/diagram-ab-phase6-monitor-collector.svg)
+![Passive monitor and DynamoDB data-flow architecture](https://drive.google.com/thumbnail?id=1w4olEA0M9hKTtDqhviUIe12dxdzUJLvb&sz=w1700)
 
 *Figure 2 — One service hosts passive collection and a read-only operator portal; writes are lease-fenced and monitoring state resides in DynamoDB.*
 
@@ -300,7 +300,7 @@ The project has supplied monitor/CDC screenshots covering GoldenGate runtime/rep
 
 ## 8. CloudWatch metric contract and two-switch publication
 
-![Monitor CloudWatch publication controls and gaps](assets/diagrams/diagram-ad-phase6-cloudwatch-gates.svg)
+![Monitor CloudWatch publication controls and gaps](https://drive.google.com/thumbnail?id=1iRm-H7hD_4BmLd0R8J8e-sOSFPiE4BCZ&sz=w1700)
 
 *Figure 3 — Both the global deployment setting and each runtime's DynamoDB CONFIG setting must be literal true; publication is separate from alarm delivery.*
 
@@ -358,7 +358,7 @@ The Phase 2 `gg-alerts` table and `gg-metrics-history` table exist as infrastruc
 
 ## 9. Phase 6D/6E health and process acceptance
 
-![Generic discovery-aware health acceptance](assets/diagrams/diagram-ac-phase6-health-classifier.svg)
+![Generic discovery-aware health acceptance](https://drive.google.com/thumbnail?id=1U_e6T20MWyqEtqMoZn9qTF19p7ylc-hc&sz=w1700)
 
 *Figure 4 — The monitor must show current, healthy runtime and lease data; an EMPTY configured-process inventory is valid before DBA setup, while unhealthy discovered processes fail acceptance.*
 
