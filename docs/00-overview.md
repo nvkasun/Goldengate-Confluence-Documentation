@@ -8,10 +8,10 @@
 
 - **Document ID** — GG-EKS-POC-OVERVIEW-001
 - **Version / baseline** — 1.2 — 05 November 2026
-- **Status** — Technical content reviewed against the personal implementation mirror; bank architecture/operations/security approval and final Confluence publishing outstanding
+- **Status** — Technical content reviewed against the reviewed implementation code; bank architecture/operations/security approval and final Confluence publishing outstanding
 - **Environment** — DEV / POC, AWS Europe (Ireland), `eu-west-1`
-- **Implementation source** — [GoldenGate implementation repository](https://github.com/nvkasun/implementation)
-- **Reviewed implementation reference** — `main`, commit `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4` (personal mirror; checked 05 November 2026)
+- **Implementation source** — [GoldenGate implementation repository](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app)
+- **Reviewed implementation reference** — corporate `main`; deployed revision to confirm (reviewed source baseline; checked 05 November 2026)
 - **Corporate deployment evidence** — GitHub Actions MAIN environment-wide Deploy, run **#92**, successful on 05 November 2026 (per supplied screenshot)
 - **Document owner / approver** — **[TO CONFIRM — team, technical owner, architecture/security reviewers]**
 - **Information classification** — **[TO CONFIRM — follow ADCB internal classification and Confluence access policies]**
@@ -428,7 +428,7 @@ Current `envs/dev/cloudwatch_logs.tf` creates separate runtime/monitor log group
 | GoldenGate monitoring and process discovery | **Validated (partial)** | Add receiver discovery and resolve zero-lag/alert semantics |
 | CloudWatch metrics/dashboards | **Implemented / pending full evidence** | Confirm publishing gates, metrics/query fidelity and actual delivery |
 | Alert notifications, email/SNS and escalation | **Not demonstrated** | Implement/activate and capture delivery/failure tests under approvals |
-| Terraform break-glass governance default | **Review priority** | Personal mirror defaults override to `true`; reconcile corporate workflow and require non-override normal default |
+| Terraform break-glass governance default | **Review priority** | reviewed source baseline defaults override to `true`; reconcile corporate workflow and require non-override normal default |
 | Strict PostgreSQL DB certificate validation | **Pending alias evidence** | Verify actual GoldenGate credential aliases use hostname-verifying `sslmode=verify-full` with the approved RDS CA bundle |
 | CloudWatch log encryption/retention compliance | **Review priority** | Confirm 30-day retention and absence of CMK on log groups satisfy bank requirements |
 | Backup / restore / rollback and disaster recovery | **Pending** | Approved stateful recovery rehearsal with recovery point/time measures |
@@ -511,7 +511,7 @@ All diagrams should be authored as separate controlled artifacts, clearly versio
 
 ## 13. Document lifecycle and change history
 
-- **Source of truth:** current corporate-approved implementation and live evidence; the personal implementation repository is a reviewable code mirror, not proof of what corporate `main` currently contains.
+- **Source of truth:** current corporate-approved implementation and live evidence; the implementation reference repository is a reviewable code mirror, not proof of what corporate `main` currently contains.
 - **Revision trigger:** architecture changes, new POC runtime, new CDC engine-pair result, monitoring change, security decision, recovery test or formal production-readiness acceptance.
 - **Review workflow:** update page source → verify code and evidence → technical/DBA/security review as applicable → publish updated Confluence page → record version/commit/date.
 - **No silent status upgrades:** “Implemented” must not become “Validated” without reproducible live evidence and acceptance ownership.
