@@ -14,7 +14,6 @@
 - **Documentation home** — [`00-overview.md`](00-overview.md)
 - **Manager reference** — `GoldenGate_EKS_POC_Extracted_Document.docx`; three supplied architecture diagrams; screenshot-reconstructed reference ZIP (context only)
 - **Corporate evidence baseline** — Successful six-phase environment-wide MAIN Deploy run **#92**, 05-Nov-2026, as observed in user-supplied screenshot
-- **Classification / owner / approver** — **[TO CONFIRM — ADCB-approved Confluence classification, owners and reviewers]**
 
 
 > **Architectural integrity rule.** This page documents the POC **as implemented in the reviewed code** and the capabilities **demonstrated by supplied evidence**, not an aspirational platform. The manager's proposal, reconstructed example repository and current PROD/DR diagram are reference material. A configured component is **not automatically a tested capability**. The reviewed implementation code does **not** independently prove the commit deployed by the corporate workflow.
@@ -91,7 +90,6 @@ The manager-supplied current-state drawing describes an on-premises GoldenGate 1
 
 *Figure 1 — Simplified existing-state reference, derived from the manager's PROD/DR diagram. Verify the precise site roles, storage paths and DR topology against the original approved drawing before external publication.*
 
-**[OPTIONAL APPROVED IMAGE PLACEHOLDER — Replace Figure 1 with the manager's original approved PROD/DR diagram, including attribution, if classification permits.]**
 
 ### 2.2 Problem statement
 
@@ -209,7 +207,6 @@ Argo CD is configured for a **DEV non-HA, single-replica** deployment. Its own `
 
 GoldenGate runtime descriptors use Kubernetes Service type `ClusterIP`, management HTTPS port `8443`, source Distribution port `9013` where configured, target Receiver port `9014` where configured, and Performance Metrics `9015`. These are **chart service contracts**, not evidence that each port is directly exposed externally. The standard administration access path remains the approved internal HTTPS ingress.
 
-**[EVIDENCE PLACEHOLDER — Internal ALB, Argo CD/runtimes ingress, approved DNS and connectivity validation screenshots. Redact internal hosts/routes under bank policy.]**
 
 ---
 
@@ -290,7 +287,6 @@ The architecture is designed to preserve state, but the following evidence is st
 
 The image provisioning mechanism imports approved GoldenGate vendor image variants from Oracle Container Registry through a controlled operation (`.github/workflows/91-ops-ecr-image-sync.yaml`) into the private Engineering ECR. Helm charts are packaged and published as OCI artifacts to the appropriate registry path. The EKS workload account consumes approved images through cross-account permissions and image-pull controls; it is **not necessary to rebuild GoldenGate software on every MAIN Deploy**.
 
-**[EVIDENCE PLACEHOLDER — Private ECR repository inventory, image digest and approved vulnerability scan/licensing/provenance report. No tokens or registry credentials.]**
 
 ### 8.2 Deployment orchestration and GitOps
 
@@ -321,7 +317,6 @@ ApplicationSet/Helm-driven reconciliation manages permitted application resource
 
 *Figure 5 — Oracle image import, Engineering ECR, GitHub MAIN, Helm OCI publication, Argo CD reconciliation and stateful EKS runtime; functional image/OCI contracts, not individual package-transfer packet capture.*
 
-**[EVIDENCE PLACEHOLDER — Sanitized corporate MAIN run #92, Phase 3 Argo CD application health, Phase 5 Helm/image artifact version verification, OCI token refresh evidence.]**
 
 ---
 
@@ -377,7 +372,6 @@ However, the original functional CDC proof used a PostgreSQL alias with encrypti
 | CloudWatch Logs | Terraform log groups, default 30-day retention | Source code currently sets **no log-group customer-managed KMS key**; confirm compliance / remediation |
 | Image trust | Private ECR with approved import path | Actual digest pins, vulnerability scans, Oracle license and release approval documentation |
 
-**[EVIDENCE PLACEHOLDER — Four GoldenGate CA Management screenshots; IRSA service-account-to-role mapping; TLS/DB certificate verification; vulnerability scan and approved log-encryption decision.]**
 
 ---
 
@@ -414,13 +408,12 @@ The first Extract start failed with `OGG-30582` because the PostgreSQL `pgoutput
 
 The Extract and Replicat statistic pages independently reported **1/1/1** for INSERT/UPDATE/DELETE. The source Distribution Path and SQL Server Receiver supplied additional transfer evidence. These are **functional acceptance observations**, not formal transaction-latency, consistency-at-scale or disaster-recovery benchmarks.
 
-**[EVIDENCE PLACEHOLDER — Existing CDC screenshot series 20–28: source DML, both database query results, Extract/Distribution/Receiver/Replicat statistics, passive monitor.]**
 
 ### 10.4 Engine-pair expansion
 
 The Oracle→PostgreSQL descriptors are deployed and their CA trustpoints were confirmed, but their Extract/Replicat and end-to-end Oracle→PostgreSQL CDC outcome are not yet proven. Every future engine pair requires separate database prerequisites, process configuration, test cases and evidence; a green EKS runtime deployment is insufficient.
 
-See [08 — PostgreSQL to SQL Server Replication Validation](08-pg-to-mssql-replication.md) when published.
+See [08 — PostgreSQL to SQL Server Replication Validation](08-pg-to-mssql-replication.md) .
 
 ---
 
@@ -461,7 +454,6 @@ The reviewed `envs/dev/cloudwatch_dashboard.tf` contains notes that no process r
 
 DynamoDB lease leadership protects shared monitor writes; the monitor remains passive and should fail safe if AWS API access, GoldenGate endpoints or credentials are unavailable. Monitoring availability and GoldenGate runtime availability are distinct failure domains. A failed monitor is an operational visibility incident, not automatic proof that GoldenGate has stopped replicating; conversely, a healthy monitor pod does not prove all sources are up.
 
-**[EVIDENCE PLACEHOLDER — Monitor portal, Fluent Bit DaemonSet status, CloudWatch log samples with sanitized content, real custom metric datapoints, alarm notification delivery once implemented.]**
 
 ---
 
@@ -509,7 +501,6 @@ No measured, approved RPO/RTO, throughput, replication latency percentile, failo
 | ADR-11: Operator-owned CDC processes | GoldenGate state not safely reconstructible solely from Git | Automatic creation or position reset disallowed | CDC manually configured and verified |
 | ADR-12: Explicit acceptance states | Distinguish deployed services, real CDC, metrics and recovery evidence | “All green” inferred from one screenshot rejected | This documentation matrix |
 
-**[PLACEHOLDER — Formal ADR ownership, decision dates and links to approved architecture decision records.]**
 
 ---
 
@@ -528,11 +519,10 @@ The manager's `GoldenGate_EKS_POC_Extracted_Document.docx` provides goals, scope
 | Centralized logs, dashboards and alerts | Fluent Bit, CloudWatch Observability and custom monitor | **Monitor validated; log/metrics delivery and alert activation incomplete** |
 | Backup, restoration, rollback and recovery | EFS retention/state controls, non-destructive strategy | **Pending** |
 | Representative performance, lag and sizing evidence | No approved load benchmark at baseline | **Pending** |
-| Operational runbooks, risks, architecture and handover | This page, master overview and planned operations/readiness children | **Documentation in progress** |
+| Operational runbooks, risks, architecture and handover | This page, master overview and operations and readiness chapters | **Documentation in progress** |
 | Production recommendation and acceptance | Consolidated gap matrix, approvals and go/no-go criteria | **Pending formal sign-off** |
 | Only synthetic data in POC | Synthetic CDC record `id=1001` used for DML tests | **Observed in functional test** |
 
-**[PLACEHOLDER — Controlled requirement ID, named acceptance owner, planned date, approval status and evidence artifact link for each item in `tracking/REQUIREMENTS_TRACEABILITY.md`.]**
 
 ---
 
@@ -585,7 +575,7 @@ A production recommendation requires more than a successful POC workflow. At min
 | 7 — Verified CDC | [`diagram-c-postgresql-mssql-cdc.svg`](assets/diagrams/diagram-c-postgresql-mssql-cdc.svg) | Real source/target process and DML screenshots |
 | 8 — Passive observability | [`diagram-e-security-observability.svg`](assets/diagrams/diagram-e-security-observability.svg) | Collector/Fluent Bit/CloudWatch code, with limitation notes |
 
-**No secrets or live network diagrams were embedded.** Replace with approved final diagrams only after checking architecture consistency.
+The diagrams describe the application architecture without embedding live credentials or a full corporate network inventory.
 
 ### 16.3 Key implementation references
 
@@ -602,16 +592,11 @@ A production recommendation requires more than a successful POC workflow. At min
 | Acceptance | `automation/phases/phase6/`, `envs/dev/cloudwatch_dashboard.tf` |
 | Approved image sync | `.github/workflows/91-ops-ecr-image-sync.yaml` |
 
-### 16.4 Required evidence to insert in Confluence
+### 16.4 Validation evidence
 
-**[PLACEHOLDER — S1]** Corporate MAIN run #92 showing complete phases, workflow inputs and governance exception audit link.  
-**[PLACEHOLDER — S2]** Four runtime UIs showing `ADCB_ROOTCA` and `ADCB_SUBCA01`.  
-**[PLACEHOLDER — S3]** EKS/Argo healthy runtime inventory, per-runtime EFS/PVC mapping (sensitive identifiers redacted).  
-**[PLACEHOLDER — S4]** GoldenGate Extract, Distribution, Receiver, Replicat screenshots proving 1 INSERT / 1 UPDATE / 1 DELETE; link to screenshot set 20–28.  
-**[PLACEHOLDER — S5]** Passive monitor UI, process discovery and freshness.  
-**[PLACEHOLDER — S6]** Network, IAM, security, actual CloudWatch delivery and recovery evidence when validated.
+The deployment record and architecture screenshots are maintained as a separate evidence set. The functional PostgreSQL-to-SQL Server validation includes genuine Extract, Distribution, Receiver, Replicat and monitoring captures; see [Chapter 08](08-pg-to-mssql-replication.md) and the [evidence register](EVIDENCE_REGISTER.md). The diagrams in this chapter are technical illustrations and do not substitute for approved operational screenshots.
 
-**[PLACEHOLDER — Final Confluence internal links]** The links to child pages below resolve after those Markdown files are created and approved for publication.
+Corporate approvals, complete CloudWatch notification delivery and controlled recovery results remain outside the currently demonstrated POC scope.
 
 ### 16.5 Related documentation
 
@@ -639,4 +624,3 @@ A production recommendation requires more than a successful POC workflow. At min
 *This page supplements the concise parent overview and is intended to remain a living architecture record. Update the reviewed code commit, diagrams, acceptance state and risk ledger whenever the underlying implementation changes.*
 
 
-*Publication QA (06-Nov-2026): Improved reader navigation and replaced selected reference tables with concise explanatory lists. Technical runtime acceptance and bank approvals remain governed by the cited source and evidence records.*
