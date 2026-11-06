@@ -2,7 +2,7 @@
 
 **Review baseline:** 06-Nov-2026  
 **Repository:** [GoldenGate Confluence Documentation](../README.md)  
-**Source reference:** [nvkasun/implementation](https://github.com/nvkasun/implementation), reviewed `main` tree `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`  
+**Source reference:** [AbuDhabiCommercialBank/goldengate-eks-app](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm  
 **Status:** **Engineering documentation QA complete; human diagram review, evidence approval and Confluence publication pending.**
 
 ## 1. Executive review outcome
