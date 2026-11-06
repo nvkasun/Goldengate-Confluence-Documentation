@@ -13,7 +13,6 @@
 - **Implementation reviewed** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
 - **Corporate run evidence** — 05-Nov-2026, MAIN Deploy run **#92** succeeded (screenshot supplied; corporate SHA/individual preflight detail to attach)
 - **Requirements baseline** — Manager's `GoldenGate_EKS_POC_Extracted_Document.docx` and supplied architecture diagrams
-- **Owner, classification and approvals** — **[TO CONFIRM — ADCB technical owner, classification, DBA/security/operations reviewers]**
 
 
 > **What this page establishes:** Phase 1 defines what a GoldenGate runtime **is**, whether a workflow may proceed, which environments and runtimes are selected, and which persistent-state changes must be blocked. It does **not** deploy GoldenGate or configure database connections, Extract, Replicat, trails, checkpoints, publication, or Distribution/Receiver Paths.
@@ -60,7 +59,6 @@ It is implemented in the `validate_model` GitHub Actions job of `.github/workflo
 
 *Figure 1 — Phase 1 combines repository validation, action selection, EFS guards, optional live AWS/EKS preflight and structured outputs. Only an approved Deploy continues to Terraform and the subsequent platform/runtimes phases.*
 
-**[SCREENSHOT PLACEHOLDER — Phase 1 job green in corporate MAIN run #92, with its Phase 1 summary and outputs expanded; redact identities.]**
 
 ---
 
@@ -473,23 +471,14 @@ For a full Phase 1 CI validation, use the MAIN `workflow_dispatch` interface and
 | Missing/malformed/foreign EFS ownership | Fails closed | **Guard implemented; controlled negative-test evidence pending** |
 | Phase 1 outputs accepted by downstream jobs | Correct booleans/JSON matrices and job dependencies | **Successful corporate environment-wide MAIN run #92; detailed artifact pending** |
 
-### 9.4 Evidence collection checklist
+### 9.4 Phase 1 verification evidence
 
-**[EVIDENCE PLACEHOLDER — P1-01]** Screenshot of MAIN manual inputs showing selected `environment`, `action`, blank/specific `deployment_id`, explicit governance override and redacted reason.
+The successful environment-wide deployment establishes that the Phase 1 orchestration completed in the recorded POC workflow, but the complete corporate job transcript and approval trail are not included in this documentation.
 
-**[EVIDENCE PLACEHOLDER — P1-02]** Phase 1 `validate_model` job steps and final GitHub job summary.
+The Phase 1 operator validates the canonical runtime inventory, environment identity, OIDC/EKS access, managed EFS ownership and governance decision before any dependent Terraform step. Negative tests for malformed descriptors, foreign EFS or unauthorized lifecycle transitions are safeguards implemented in code; their separate execution records are not asserted as completed.
 
-**[EVIDENCE PLACEHOLDER — P1-03]** Sanitized active runtime matrix (two pipelines/four runtime IDs) and generated deployment/deletion matrices.
+Refer to the [evidence register](EVIDENCE_REGISTER.md) and the [final POC assessment](10-poc-results-production-readiness.md) for the evidence boundary and outstanding approvals.
 
-**[EVIDENCE PLACEHOLDER — P1-04]** EKS preflight summary verifying correct workload account, cluster ACTIVE, OIDC issuer match and Kubernetes namespace read.
-
-**[EVIDENCE PLACEHOLDER — P1-05]** Sanitized expected/actual managed EFS inventory check and pass/fail summary; no file system IDs needed for an architecture overview.
-
-**[EVIDENCE PLACEHOLDER — P1-06]** Corporate governance approval/attestation and explanation for run #92 `governance-override=true`.
-
-**[EVIDENCE PLACEHOLDER — P1-07]** Unit/negative-test logs for malformed descriptor, IAM drift, physical EFS descriptor deletion, unauthorized storage transition and collision/orphan cases, once captured.
-
-If screenshots expose internal account IDs, user identifiers, access tokens, CA private keys or secrets, attach only an approved redacted copy to the bank-controlled Confluence space.
 
 ---
 
@@ -597,7 +586,7 @@ All diagrams follow the common white/navy/teal professional documentation theme.
 
 - [00 — Oracle GoldenGate EKS Architecture & Implementation](00-overview.md)
 - [01 — Executive & Detailed Solution Architecture](01-executive-architecture.md)
-- [03 — Phase 2 AWS Infrastructure & Prerequisites](03-phase2-aws-prerequisites.md) *(next, planned)*
+- [03 — Phase 2 AWS Infrastructure & Prerequisites](03-phase2-aws-prerequisites.md)
 - [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md) 
 - [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md) 
 - [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) 
@@ -606,7 +595,6 @@ All diagrams follow the common white/navy/teal professional documentation theme.
 - [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
 - [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
-**[CONFLUENCE LINK PLACEHOLDER]** Replace uncreated child Markdown links with approved Confluence page links when published.
 
 ### 13.4 Revision history
 
@@ -619,4 +607,3 @@ All diagrams follow the common white/navy/teal professional documentation theme.
 *This page is source-controlled documentation. As the workflow evolves, update the implementation SHA, the exact approved corporate inputs, the storage governance contract and the evidence matrix rather than silently repurposing a previously signed-off diagram.*
 
 
-*Publication QA (06-Nov-2026): Improved reader navigation and replaced selected reference tables with concise explanatory lists. Technical runtime acceptance and bank approvals remain governed by the cited source and evidence records.*
