@@ -56,7 +56,7 @@ It is implemented in the `validate_model` GitHub Actions job of `.github/workflo
 
 ### 1.3 How it fits the six-phase architecture
 
-![Phase 1 execution in the MAIN lifecycle](assets/diagrams/diagram-j-phase1-validation-flow.svg)
+![Phase 1 execution in the MAIN lifecycle](https://drive.google.com/thumbnail?id=1i5JDPppdwHZU-NiUuQvRIwEYTX_sdANq&sz=w1700)
 
 *Figure 1 — Phase 1 combines repository validation, action selection, EFS guards, optional live AWS/EKS preflight and structured outputs. Only an approved Deploy continues to Terraform and the subsequent platform/runtimes phases.*
 
@@ -147,7 +147,7 @@ The folder-driven registry is the authoritative runtime set. **Current baseline:
 
 ### 4.1 Model diagram
 
-![Canonical GoldenGate deployment discovery and matrices](assets/diagrams/diagram-k-runtime-discovery.svg)
+![Canonical GoldenGate deployment discovery and matrices](https://drive.google.com/thumbnail?id=10paRAl5281xCdnYuLg5_CoVX9fHU646R&sz=w1700)
 
 *Figure 2 — `environment.yaml` establishes shared AWS/EKS identity; descriptor directories establish individual runtime identities; strict parsers produce selection/output matrices and prevent stale duplicated configuration.*
 
@@ -291,7 +291,7 @@ Nothing in this job creates database credential aliases, creates `EPG001` or `RM
 
 ### 6.1 Architecture diagram
 
-![Phase 1 managed EFS safety classification](assets/diagrams/diagram-l-phase1-efs-safety.svg)
+![Phase 1 managed EFS safety classification](https://drive.google.com/thumbnail?id=1rs2tIJKH0BmblqftcZNbSDC9t5mOyXp-&sz=w1700)
 
 *Figure 3 — Git expected storage identities compared with live AWS-managed EFS tags, creation tokens and state, before Terraform changes. Current managed EFS is durable GoldenGate application state, not a disposable deployment artifact.*
 
