@@ -10,13 +10,13 @@
 - **Status** — **Engineering draft; AWS/platform, DBA, security and architecture sign-off pending**
 - **Environment** — DEV POC, `eu-west-1`, private EKS `gg-poc-dev`
 - **Parent documents** — [00 — Solution Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1 Deployment Model](02-phase1-deployment-model.md)
-- **Implementation source** — [`nvkasun/implementation`](https://github.com/nvkasun/implementation), reviewed `main` tree `ca6e0b5849ec7c6d51eb3391659daa7db84ed1d4`
+- **Implementation source** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm
 - **POC reference** — Manager's GoldenGate EKS POC document, current-state/target architecture diagrams and reconstructed reference ZIP
 - **Corporate acceptance reference** — Successful six-phase MAIN workflow run #92, 05-Nov-2026 — individual Terraform apply plan/resources and approval evidence to attach
 - **Owner / classification** — **[TO CONFIRM — ADCB authorized technical owner, reviewers, classification and retention policy]**
 
 
-**Cloud Factory source qualification:** The `Infra-repo/` folder in the reviewed implementation mirror is a **reconstruction/reference**, not the approved corporate infrastructure repository. Its `Infra-repo/envs/dev/eks.tf` explicitly documents a missing ACM certificate input; do not present reconstructed node groups, RDS instances or networking as the exact live corporate Terraform or as an independently validated plan/apply. Verify against the authorized Cloud Factory repository and AWS state.
+**Cloud Factory source qualification:** The `Infra-repo/` folder in the reviewed implementation source repository is a **reconstruction/reference**, not the approved corporate infrastructure repository. Its `Infra-repo/envs/dev/eks.tf` explicitly documents a missing ACM certificate input; do not present reconstructed node groups, RDS instances or networking as the exact live corporate Terraform or as an independently validated plan/apply. Verify against the authorized Cloud Factory repository and AWS state.
 
 **As-built versus proposal.** The manager's POC calls for an EKS platform with networking, container registry, IAM, persistent storage, secrets, logging and repeatable IaC. **The current application Terraform does not itself create EKS, VPC, subnets, Transit Gateway, Direct Connect, OIDC provider or the internal ALB.** It consumes and verifies the relevant landing-zone infrastructure and provisions the application-owned AWS prerequisites. The manager's third diagram is a proposed multi-account topology, not proof that every pictured integration or alerting function is deployed and tested.
 
@@ -82,7 +82,7 @@ Phase 2 prepares the AWS **application prerequisites** for subsequent Argo CD, G
 
 | Level | Meaning | Current evidence |
 | --- | --- | --- |
-| Code implemented | Resource declaration exists in `envs/dev` Terraform or a workflow references it | Verified from implementation mirror |
+| Code implemented | Resource declaration exists in `envs/dev` Terraform or a workflow references it | Verified from implementation source repository |
 | Terraform apply successful | Corporate Terraform workflow completed for selected environment | MAIN run #92 succeeded; resource-by-resource plan/apply logs still to attach |
 | Live resource verified | Resource exists in correct workload account with expected ownership/encryption/access | Requires approved AWS console/API evidence for each critical resource |
 | End-to-end capability validated | Consumer reads/writes the resource and acceptance criteria pass | Some functionality proven through active runtimes and monitor; alarm delivery, backup/restore and full metrics verification still pending |
