@@ -13,7 +13,7 @@
 - **Implementation source** — [GoldenGate implementation repository](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app)
 - **Reviewed implementation reference** — corporate `main`; use the approved workflow run to identify the exact deployed revision (reviewed source baseline; checked 05 November 2026)
 - **Corporate deployment evidence** — GitHub Actions MAIN environment-wide Deploy, run **#92**, successful on 05 November 2026 (per supplied screenshot)
-- **Evidence register** — [Evidence attachment register](EVIDENCE_REGISTER.md) — originals and approvals pending
+- **Evidence register** — Evidence attachment register — originals and approvals pending
 - **POC functional baseline** — PostgreSQL → SQL Server CDC demonstration and four-runtime CA registration, 05 November 2026
 - **Deployment governance status** — POC break-glass override default requires review; see §5.1 and §10.1
 
@@ -22,7 +22,7 @@
 
 ### Quick navigation
 
-[Executive summary](#1-executive-summary) · [Current state](#2-background-and-scope) · [As-built architecture](#3-as-built-architecture-and-system-boundaries) · [Solution flows](#4-how-the-complete-solution-operates) · [Six phases](#5-automated-six-phase-deployment-lifecycle) · [Runtime inventory](#6-deployed-runtime-inventory) · [CDC proof](#7-demonstrated-replication-functionality-and-results) · [Security](#8-security-and-operational-governance) · [Monitoring](#9-observability-monitoring-and-alerting-design) · [Readiness](#10-poc-acceptance-snapshot-and-production-readiness) · [Child pages](#11-navigation-and-implementation-ownership) · [Evidence register](#12-architecture-figures-and-evidence)
+Executive summary · Current state · As-built architecture · Solution flows · Six phases · Runtime inventory · CDC proof · Security · Monitoring · Readiness · Child pages · Evidence register
 
 **Evidence status terminology used throughout**
 
@@ -33,7 +33,7 @@
 
 ---
 
-**Reading guide:** [Start here](../README.md) · [Evidence and original screenshots](EVIDENCE_REGISTER.md) · [Publication standard](PUBLICATION_GUIDE.md). Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
+**Reading guide:** Start here · Evidence and original screenshots · Publication standard. Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
 
 **CDC transport evidence clarification (06-Nov-2026):** The genuine receiver screenshot `image(20261105-171713).png` labels **Transfer Protocol: WS** and shows a port-443 endpoint. It supports WebSocket traffic and target trail writes; it does **not by itself establish WSS/TLS end-to-end or certificate validation**. Verify GoldenGate Distribution path security, ALB termination and the receiver endpoint separately before making a TLS compliance claim.
 
@@ -236,12 +236,12 @@ The corporate MAIN run supports **Validate** and explicitly authorized **Deploy*
 
 | Phase | What it does | Important safeguards and outputs | Detailed page |
 | --- | --- | --- | --- |
-| **1 — Folder-Driven Deployment Model & Validation** | Resolve canonical environment, discover enabled descriptors, compute selection/action, validate IAM model and prerequisites | Fail-closed model/ownership/storage checks; EFS guards; Validate does not mutate GoldenGate | [Phase 1](02-phase1-deployment-model.md) |
-| **2 — AWS Application Prerequisites** | Apply/verify environment-owned Terraform prerequisites and cross-service access | Governed AWS role/resource creation; account/environment scopes; distinguish infra repo ownership | [Phase 2](03-phase2-aws-prerequisites.md) |
-| **3 — Argo CD** | Validate ownership and install/reconcile Argo CD with approved private chart/images | Ownership-safe bootstrap; ECR OCI chart authentication and token refresh | [Phase 3](04-phase3-argocd-gitops.md) |
-| **4 — Platform, Observability & Shared Secrets** | Reconcile service accounts, supporting charts, namespace policies, secrets and telemetry layers | CSI/IRSA, Fluent Bit, CloudWatch Observability, shared prerequisites; no runtime sidecars | [Phase 4](05-phase4-platform-observability.md) |
-| **5 — GoldenGate Runtimes** | Render/publish runtime charts, reconcile enabled StatefulSets and verify readiness; automated CA registration | Dynamic runtime matrix; EFS state retention; registered-name resolution; trustpoint idempotence | [Phase 5](06-phase5-runtime-deployment.md) |
-| **6 — GoldenGate Monitor & Final Acceptance** | Reconcile passive monitor, validate inventory/freshness/critical services and final deployment contract | No exact desired replication-process enforcement; no automated CDC configuration; bounded health acceptance | [Phase 6](07-phase6-monitor-acceptance.md) |
+| **1 — Folder-Driven Deployment Model & Validation** | Resolve canonical environment, discover enabled descriptors, compute selection/action, validate IAM model and prerequisites | Fail-closed model/ownership/storage checks; EFS guards; Validate does not mutate GoldenGate | Phase 1 |
+| **2 — AWS Application Prerequisites** | Apply/verify environment-owned Terraform prerequisites and cross-service access | Governed AWS role/resource creation; account/environment scopes; distinguish infra repo ownership | Phase 2 |
+| **3 — Argo CD** | Validate ownership and install/reconcile Argo CD with approved private chart/images | Ownership-safe bootstrap; ECR OCI chart authentication and token refresh | Phase 3 |
+| **4 — Platform, Observability & Shared Secrets** | Reconcile service accounts, supporting charts, namespace policies, secrets and telemetry layers | CSI/IRSA, Fluent Bit, CloudWatch Observability, shared prerequisites; no runtime sidecars | Phase 4 |
+| **5 — GoldenGate Runtimes** | Render/publish runtime charts, reconcile enabled StatefulSets and verify readiness; automated CA registration | Dynamic runtime matrix; EFS state retention; registered-name resolution; trustpoint idempotence | Phase 5 |
+| **6 — GoldenGate Monitor & Final Acceptance** | Reconcile passive monitor, validate inventory/freshness/critical services and final deployment contract | No exact desired replication-process enforcement; no automated CDC configuration; bounded health acceptance | Phase 6 |
 
 ### 5.1 Deployment actions, explicit selection and governance controls
 
@@ -296,7 +296,7 @@ The data-plane results were corroborated by **GoldenGate-native process statisti
 | Custom monitor | Source Extract + Distribution and target Replicat shown RUNNING; deployments UP/Fresh | Monitor fleet screenshot |
 
 
-A complete sequence, SQL scripts, publication/slot prerequisites, parameter files, checkpoints, timestamps and troubleshooting are maintained in [PostgreSQL → SQL Server replication test](08-pg-to-mssql-replication.md).
+A complete sequence, SQL scripts, publication/slot prerequisites, parameter files, checkpoints, timestamps and troubleshooting are maintained in PostgreSQL → SQL Server replication test.
 
 ### 7.2 Other pipeline
 
@@ -416,16 +416,16 @@ This is the **parent page**. Technical page owners should maintain the following
 
 | Page | Contents | Source document |
 | --- | --- | --- |
-| **01 — Executive Overview & Architecture** | Existing 19c state, POC boundaries, detailed as-built diagrams and architecture decisions | [01-executive-architecture.md](01-executive-architecture.md) |
-| **02 — Phase 1: Deployment Model & Validation** | Canonical environment, dynamic folders, workflow inputs and storage/approval guards | [02-phase1-deployment-model.md](02-phase1-deployment-model.md) |
-| **03 — Phase 2: AWS Infrastructure & Prerequisites** | EKS, Terraform, IAM/IRSA, networking, ECR, EFS, DynamoDB and secrets | [03-phase2-aws-prerequisites.md](03-phase2-aws-prerequisites.md) |
-| **04 — Phase 3: Argo CD & GitOps** | Installation, OCI charts, token refresh, ApplicationSet ownership and reconciliation | [04-phase3-argocd-gitops.md](04-phase3-argocd-gitops.md) |
-| **05 — Phase 4: Platform, Security & Observability** | CSI, TLS, service accounts, Fluent Bit, CloudWatch observability layers | [05-phase4-platform-observability.md](05-phase4-platform-observability.md) |
-| **06 — Phase 5: GoldenGate Runtime Deployment** | Images, StatefulSets, EFS, identity routing, cert registration, acceptance | [06-phase5-runtime-deployment.md](06-phase5-runtime-deployment.md) |
-| **07 — Phase 6: Monitoring & Final Acceptance** | Monitor architecture, DynamoDB, REST discovery, health and metric gates | [07-phase6-monitor-acceptance.md](07-phase6-monitor-acceptance.md) |
-| **08 — PostgreSQL → SQL Server CDC Validation** | Exact configuration, publication fix, DML procedure, evidence and metrics | [08-pg-to-mssql-replication.md](08-pg-to-mssql-replication.md) |
-| **09 — Operations, Troubleshooting & Recovery** | Support runbooks, fault handling, EFS/slot/checkpoint safety, recovery and rollback | [09-operations-troubleshooting-recovery.md](09-operations-troubleshooting-recovery.md) |
-| **10 — POC Results & Production Readiness** | Manager requirement traceability, tests, risk register, remediation and go/no-go | [10-poc-results-production-readiness.md](10-poc-results-production-readiness.md) |
+| **01 — Executive Overview & Architecture** | Existing 19c state, POC boundaries, detailed as-built diagrams and architecture decisions | 01-executive-architecture.md |
+| **02 — Phase 1: Deployment Model & Validation** | Canonical environment, dynamic folders, workflow inputs and storage/approval guards | 02-phase1-deployment-model.md |
+| **03 — Phase 2: AWS Infrastructure & Prerequisites** | EKS, Terraform, IAM/IRSA, networking, ECR, EFS, DynamoDB and secrets | 03-phase2-aws-prerequisites.md |
+| **04 — Phase 3: Argo CD & GitOps** | Installation, OCI charts, token refresh, ApplicationSet ownership and reconciliation | 04-phase3-argocd-gitops.md |
+| **05 — Phase 4: Platform, Security & Observability** | CSI, TLS, service accounts, Fluent Bit, CloudWatch observability layers | 05-phase4-platform-observability.md |
+| **06 — Phase 5: GoldenGate Runtime Deployment** | Images, StatefulSets, EFS, identity routing, cert registration, acceptance | 06-phase5-runtime-deployment.md |
+| **07 — Phase 6: Monitoring & Final Acceptance** | Monitor architecture, DynamoDB, REST discovery, health and metric gates | 07-phase6-monitor-acceptance.md |
+| **08 — PostgreSQL → SQL Server CDC Validation** | Exact configuration, publication fix, DML procedure, evidence and metrics | 08-pg-to-mssql-replication.md |
+| **09 — Operations, Troubleshooting & Recovery** | Support runbooks, fault handling, EFS/slot/checkpoint safety, recovery and rollback | 09-operations-troubleshooting-recovery.md |
+| **10 — POC Results & Production Readiness** | Manager requirement traceability, tests, risk register, remediation and go/no-go | 10-poc-results-production-readiness.md |
 
 ### Code reference index (technical starting points)
 
@@ -449,7 +449,7 @@ This is the **parent page**. Technical page owners should maintain the following
 
 The embedded architecture figures explain the current-state estate, EKS architecture, delivery lifecycle, GoldenGate CDC process and monitoring design. The diagrams are explanatory design assets rather than original test screenshots.
 
-The corporate deployment and CDC verification results are described in [Chapter 08 — CDC Validation](08-pg-to-mssql-replication.md) and [Chapter 10 — POC Results and Production Readiness](10-poc-results-production-readiness.md). The [evidence register](EVIDENCE_REGISTER.md) records the original captured images and any outstanding verification. No recovery, alert-delivery or performance evidence is implied by these figures.
+The corporate deployment and CDC verification results are described in Chapter 08 — CDC Validation and Chapter 10 — POC Results and Production Readiness. The evidence register records the original captured images and any outstanding verification. No recovery, alert-delivery or performance evidence is implied by these figures.
 
 ---
 

@@ -9,7 +9,7 @@
 - **Version / baseline** — 1.1 — 05 November 2026
 - **Status** — **Engineering draft; AWS/platform, DBA, security and architecture sign-off pending**
 - **Environment** — DEV POC, `eu-west-1`, private EKS `gg-poc-dev`
-- **Parent documents** — [00 — Solution Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1 Deployment Model](02-phase1-deployment-model.md)
+- **Parent documents** — 00 — Solution Overview · 01 — Detailed Architecture · 02 — Phase 1 Deployment Model
 - **Implementation source** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; use the approved workflow run to identify the exact deployed revision
 - **POC reference** — Manager's GoldenGate EKS POC document, current-state/target architecture diagrams and reconstructed reference ZIP
 - **Corporate acceptance reference** — Successful six-phase MAIN workflow run #92, 05-Nov-2026 — individual Terraform apply plan/resources and approval evidence to attach
@@ -21,7 +21,7 @@
 
 **Classification:** Source-backed = present in reviewed implementation; validated = supported by supplied corporate workflow/runtime/database evidence; pending = not yet independently evidenced; proposed = manager design or future option. This page does not reproduce credential contents or unrestricted infrastructure identifiers.
 
-**Reading guide:** [Start here](../README.md) · [Evidence and original screenshots](EVIDENCE_REGISTER.md) · [Publication standard](PUBLICATION_GUIDE.md). Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
+**Reading guide:** Start here · Evidence and original screenshots · Publication standard. Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
 
 ## Terminology — What does “canonical” mean?
 
@@ -44,22 +44,22 @@ Likewise, **the folder `envs/dev/pipelines/<pipeline>/<runtime>/values.yaml` is 
 
 ## Contents
 
-1. [Purpose and Phase 2 acceptance boundary](#1-purpose-and-phase-2-acceptance-boundary)
-2. [Account and resource ownership model](#2-account-and-resource-ownership-model)
-3. [Deployment workflow and Terraform execution](#3-deployment-workflow-and-terraform-execution)
-4. [Canonical configuration and Terraform state](#4-canonical-configuration-and-terraform-state)
-5. [Network and EKS dependencies](#5-network-and-eks-dependencies)
-6. [IAM, OIDC and IRSA](#6-iam-oidc-and-irsa)
-7. [ECR and image/Helm artifact prerequisites](#7-ecr-and-imagehelm-artifact-prerequisites)
-8. [Persistent Amazon EFS](#8-persistent-amazon-efs)
-9. [AWS Secrets Manager and PKI](#9-aws-secrets-manager-and-pki)
-10. [DynamoDB monitoring-state tables](#10-dynamodb-monitoring-state-tables)
-11. [CloudWatch resource foundations](#11-cloudwatch-resource-foundations)
-12. [Security, governance and deployment safety](#12-security-governance-and-deployment-safety)
-13. [Operational validation and evidence](#13-operational-validation-and-evidence)
-14. [Troubleshooting and safe rollback boundaries](#14-troubleshooting-and-safe-rollback-boundaries)
-15. [Manager requirements traceability](#15-manager-requirements-traceability)
-16. [Open risks, diagrams and source references](#16-open-risks-diagrams-and-source-references)
+1. Purpose and Phase 2 acceptance boundary
+2. Account and resource ownership model
+3. Deployment workflow and Terraform execution
+4. Canonical configuration and Terraform state
+5. Network and EKS dependencies
+6. IAM, OIDC and IRSA
+7. ECR and image/Helm artifact prerequisites
+8. Persistent Amazon EFS
+9. AWS Secrets Manager and PKI
+10. DynamoDB monitoring-state tables
+11. CloudWatch resource foundations
+12. Security, governance and deployment safety
+13. Operational validation and evidence
+14. Troubleshooting and safe rollback boundaries
+15. Manager requirements traceability
+16. Open risks, diagrams and source references
 
 ---
 
@@ -577,9 +577,9 @@ The manager's network diagram is a **design context**: central network, Engineer
 
 | Diagram | Repository image | Description |
 | --- | --- | --- |
-| Figure 1 | [`diagram-m-phase2-resource-ownership.svg`](assets/diagrams/diagram-m-phase2-resource-ownership.svg) | Inherited AWS landing-zone versus application-owned Terraform resources |
-| Figure 2 | [`diagram-n-phase2-terraform-control.svg`](assets/diagrams/diagram-n-phase2-terraform-control.svg) | MAIN/standalone entry, two Phase 2A validations, corporate Terraform apply |
-| Figure 3 | [`diagram-o-phase2-iam-data.svg`](assets/diagrams/diagram-o-phase2-iam-data.svg) | Six IAM/IRSA roles and AWS service dependencies |
+| Figure 1 | `diagram-m-phase2-resource-ownership.svg` | Inherited AWS landing-zone versus application-owned Terraform resources |
+| Figure 2 | `diagram-n-phase2-terraform-control.svg` | MAIN/standalone entry, two Phase 2A validations, corporate Terraform apply |
+| Figure 3 | `diagram-o-phase2-iam-data.svg` | Six IAM/IRSA roles and AWS service dependencies |
 
 All diagrams are repository-hosted SVG images displayed inline in Markdown. They use the established professional white, dark navy and muted teal theme, and can be exported to Confluence-safe PNG after architecture review.
 
@@ -604,16 +604,16 @@ All diagrams are repository-hosted SVG images displayed inline in Markdown. They
 
 ### 16.4 Related pages
 
-- [00 — Oracle GoldenGate on EKS Main Overview](00-overview.md)
-- [01 — Detailed Solution Architecture](01-executive-architecture.md)
-- [02 — Phase 1 Deployment Model & Validation](02-phase1-deployment-model.md)
-- [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md) 
-- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md) 
-- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) 
-- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) 
-- [08 — PostgreSQL to SQL Server CDC Validation](08-pg-to-mssql-replication.md) 
-- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
-- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
+- 00 — Oracle GoldenGate on EKS Main Overview
+- 01 — Detailed Solution Architecture
+- 02 — Phase 1 Deployment Model & Validation
+- 04 — Phase 3 Argo CD & GitOps 
+- 05 — Phase 4 Platform, Security & Observability 
+- 06 — Phase 5 GoldenGate Runtime Deployment 
+- 07 — Phase 6 Monitoring & Final Acceptance 
+- 08 — PostgreSQL to SQL Server CDC Validation 
+- 09 — Operations, Troubleshooting & Recovery 
+- 10 — POC Results & Production Readiness 
 
 
 ### 16.5 Change log and review requirements

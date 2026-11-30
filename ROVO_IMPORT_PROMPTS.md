@@ -14,11 +14,19 @@
 - Migration contract: `ROVO_CONFLUENCE_MIGRATION.md`
 - Diagram attachment manifest: `CONFLUENCE_DIAGRAM_ATTACHMENTS.md`
 
+
+
+## Link restoration register — mandatory
+
+All **471** relative/anchor links in the 16 original Markdown documents have been changed to **non-clickable text labels** in the GitHub staging source, so hovering over cross-page labels no longer resolves them back to the personal GitHub account. Their exact original targets, labels, originating files, and original line numbers are preserved in [ROVO_LINK_TARGET_REGISTER.md](ROVO_LINK_TARGET_REGISTER.md). **Rovo must use this register to reconstruct native internal Confluence links** after destination pages exist. Simply importing text labels without rebuilding links is not a complete migration. The register itself is an internal migration aid and is not one of the technical chapters.
+
+**GitHub preview limitation:** These former navigation labels are intentionally non-clickable *in this repository*. The 14 corporate implementation source URLs stay clickable, and hosted images still render in GitHub for staging only; in corporate Confluence, replace approved images with native attachments. A GitHub source location (browser address bar) will still show the personal repository; only the *content links* have been neutralized.
+
 ## Prompt — first turn: inventory and access test
 
 > Act as an enterprise Confluence documentation migration assistant. The corporate parent page **Oracle GoldenGate on AWS EKS - Architecture, Automation and Implementation** already exists under **ADCB Technology Services → Exploration 3.0.0**. I will provide its actual URL in this Confluence session. **Do not create another parent page.**
 >
-> I am supplying a GitHub documentation source and the migration contract `ROVO_CONFLUENCE_MIGRATION.md`. Verify you can read the **full raw Markdown** for every numbered chapter and that you have the permissions necessary to read the parent and create child pages. If not, ask for the individual approved Markdown files or raw contents. A repository listing alone is not successful content access.
+> I am supplying a GitHub documentation source and the migration contract `ROVO_CONFLUENCE_MIGRATION.md` and original-link register `ROVO_LINK_TARGET_REGISTER.md`. Verify you can read the **full raw Markdown** for every numbered chapter and that you have the permissions necessary to read the parent and create child pages. If not, ask for the individual approved Markdown files or raw contents. A repository listing alone is not successful content access.
 >
 > Inventory the existing parent and its child pages. Report missing pages, likely duplicates, evidence/diagram dependencies and any unsupported formatting. Do not publish or alter existing content during inventory.
 
@@ -36,7 +44,7 @@ Repeat with chapters 02–10; use the matching source filename for each. Review 
 
 ## Final turn: link rewrite and QA
 
-> Now that child pages exist, obtain their **real corporate Confluence page IDs** and link every cross-chapter, parent and support-page reference to the correct internal Confluence page. Fix local heading links. Do not leave personal GitHub URLs or `.md` relative links in the Confluence content. Check each diagram attachment against the 40-item manifest and each evidence request against the evidence register. Preserve the no-production-approval / production NO-GO conclusion and any pending security and recovery validation. Return a per-page QA checklist and unresolved issues; do not claim approval without the named corporate reviewer.
+> Now that child pages exist, read **ROVO_LINK_TARGET_REGISTER.md** to restore every original cross-page link and heading anchor from its source file, link label and target. Obtain the **real corporate Confluence page IDs** and link every cross-chapter, parent and support-page reference to the correct internal Confluence page. Fix local heading links. Do not leave personal GitHub URLs or `.md` relative links in the Confluence content. Check each diagram attachment against the 40-item manifest and each evidence request against the evidence register. Preserve the no-production-approval / production NO-GO conclusion and any pending security and recovery validation. Return a per-page QA checklist and unresolved issues; do not claim approval without the named corporate reviewer.
 
 ## Expected page hierarchy
 

@@ -16,12 +16,12 @@ Use the real screenshot and recorded context. **No screenshot should be generate
 
 ### 1. GitHub Actions and AWS deployment evidence
 
-- **E01 — MAIN run #92:** Approved workflow URL, exact source SHA, environment/input selection, protected approval, six phase statuses. Attach to [Chapter 00](00-overview.md), [Chapter 02](02-phase1-deployment-model.md) and [Chapter 10](10-poc-results-production-readiness.md). **Status: pending original attachment.**
-- **E02 — Phase 2 corporate Terraform:** Plan/apply result, AWS account and backend reference redacted, IAM/EFS/Secrets Manager/DynamoDB/log resources, documented governance override. Attach to [Chapter 03](03-phase2-aws-prerequisites.md). **Status: pending.**
-- **E03 — Argo CD control plane:** Approved Argo CD Application, token refresh CronJob, ECR OCI authentication and internal ingress health. Attach to [Chapter 04](04-phase3-argocd-gitops.md). **Status: pending.**
-- **E04 — Shared platform/logging/metrics:** Platform/Observability Apps, Fluent Bit DaemonSet, **real CloudWatch runtime and monitor log events after the filter fix**, OTel metrics. Attach to [Chapter 05](05-phase4-platform-observability.md). **Status: pending.**
-- **E05 — Runtime footprint and certificates:** All four GoldenGate StatefulSets, parent ApplicationSets/child Applications, original PVC/PV/CSI/EFS mappings, `ADCB_ROOTCA`/`ADCB_SUBCA01` trustpoint fingerprints. Attach to [Chapter 06](06-phase5-runtime-deployment.md). **Status: original approved images/metadata pending.**
-- **E06 — Passive monitor and gates:** Current `/readyz`, lease and runtime STATE freshness, portal and process-discovery view, actual `GoldenGate/Pipelines` metrics if published. Attach to [Chapter 07](07-phase6-monitor-acceptance.md). **Status: selected earlier screen observations exist; accepted attachments pending.**
+- **E01 — MAIN run #92:** Approved workflow URL, exact source SHA, environment/input selection, protected approval, six phase statuses. Attach to Chapter 00, Chapter 02 and Chapter 10. **Status: pending original attachment.**
+- **E02 — Phase 2 corporate Terraform:** Plan/apply result, AWS account and backend reference redacted, IAM/EFS/Secrets Manager/DynamoDB/log resources, documented governance override. Attach to Chapter 03. **Status: pending.**
+- **E03 — Argo CD control plane:** Approved Argo CD Application, token refresh CronJob, ECR OCI authentication and internal ingress health. Attach to Chapter 04. **Status: pending.**
+- **E04 — Shared platform/logging/metrics:** Platform/Observability Apps, Fluent Bit DaemonSet, **real CloudWatch runtime and monitor log events after the filter fix**, OTel metrics. Attach to Chapter 05. **Status: pending.**
+- **E05 — Runtime footprint and certificates:** All four GoldenGate StatefulSets, parent ApplicationSets/child Applications, original PVC/PV/CSI/EFS mappings, `ADCB_ROOTCA`/`ADCB_SUBCA01` trustpoint fingerprints. Attach to Chapter 06. **Status: original approved images/metadata pending.**
+- **E06 — Passive monitor and gates:** Current `/readyz`, lease and runtime STATE freshness, portal and process-discovery view, actual `GoldenGate/Pipelines` metrics if published. Attach to Chapter 07. **Status: selected earlier screen observations exist; accepted attachments pending.**
 
 ### 2. SQL and GoldenGate CDC test image set
 
@@ -37,7 +37,7 @@ The original **20–28** screenshot group was described in earlier testing. Exac
 - **CDC-27 — Replicat:** `RMS001` Running, **1 INSERT / 1 UPDATE / 1 DELETE**, zero reported discards/conflicts.
 - **CDC-28 — monitor:** Actual runtime/process status and timestamps; do **not** label it proof of Receiver Path inventory when that is not implemented.
 
-Primary publication location: [Chapter 08 — CDC Validation](08-pg-to-mssql-replication.md). Selected excerpts can be cross-linked from Chapters 00, 07 and 10. **Status: originals not presently verified in this documentation GitHub repository; bank-approved attachment required.**
+Primary publication location: Chapter 08 — CDC Validation. Selected excerpts can be cross-linked from Chapters 00, 07 and 10. **Status: originals not presently verified in this documentation GitHub repository; bank-approved attachment required.**
 
 ### 3. Negative tests and recovery/security evidence
 
@@ -67,7 +67,7 @@ For every attached image, report or approval record, capture:
 
 The document editor can prepare explanations and cite sources, but **cannot approve missing technical evidence**. Platform/network owners validate the EKS/AWS topology. GoldenGate/DBAs validate process parameters, checkpoints, replication integrity and recovery. InfoSec/PKI validates sensitive security material and trust. Observability operations validate actual log/metric/alarm delivery. The corporate change owner signs off any production decision.
 
-For writing and formatting rules, use the [Publication guide](PUBLICATION_GUIDE.md).
+For writing and formatting rules, use the Publication guide.
 
 ---
 
