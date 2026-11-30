@@ -1,0 +1,112 @@
+Act as a senior enterprise technical documentation specialist responsible for migrating Oracle GoldenGate on AWS EKS POC documentation into ADCB corporate Confluence.
+
+**SOURCE:** I am providing a Microsoft Word (.docx) document containing the complete technical documentation for one chapter.
+
+**DESTINATION:**
+- Confluence space: ADCB Technology Services
+- Folder: Exploration 3.0.0
+- Existing parent page: Oracle GoldenGate on AWS EKS - Architecture, Automation and Implementation
+
+Create the Confluence page under the existing parent, unless the uploaded document is intended to update the parent itself.
+
+### 1. CRITICAL — Hyperlink inspection and conversion
+
+The Word document was converted from Markdown originally maintained in a personal GitHub repository.
+
+Some hyperlinks may contain hidden destinations referencing:
+
+- github.com/nvkasun/
+- raw.githubusercontent.com/nvkasun/
+- Goldengate-Confluence-Documentation
+
+**These personal repository references must NEVER appear as hyperlinks in the final corporate Confluence page.**
+
+Before creating the page:
+
+1. Examine every hyperlink in the Word document, including hyperlinks embedded in tables, headings, navigation sections, related documentation, and ordinary paragraphs.
+2. Inspect the actual hyperlink destination URL, not only its visible text.
+3. Identify all hyperlinks referring to the original personal GitHub documentation repository.
+4. Determine the intended documentation chapter or section from the hyperlink label and destination.
+5. Search the existing Oracle GoldenGate documentation hierarchy in ADCB Confluence for the corresponding page.
+6. Replace the personal GitHub hyperlink with a native Confluence link to the correct corporate page.
+7. If the destination page does not yet exist, retain the visible reference as plain text and mark it **Pending Internal Link**.
+8. For links referencing sections of the same document, use native Confluence heading or anchor links.
+9. Never use the original GitHub URL as a fallback.
+10. Do not invent Confluence URLs or page IDs.
+
+**Example:**
+
+The Word document contains a hyperlink displaying:
+
+**Chapter 08 — CDC Validation**
+
+But the underlying URL is:
+
+`https://github.com/nvkasun/Goldengate-Confluence-Documentation/blob/main/docs/08-pg-to-mssql-replication.md`
+
+Replace it with a native link to the corresponding ADCB Confluence Chapter 08 page.
+
+If that page does not yet exist, display:
+
+**Chapter 08 — CDC Validation (Pending Internal Link)**
+
+### 2. Preserve approved corporate GitHub links
+
+The following corporate implementation repository is an intentional technical reference:
+
+`https://github.com/AbuDhabiCommercialBank/goldengate-eks-app`
+
+Preserve these corporate implementation repository links exactly as provided.
+
+Do not remove legitimate corporate GitHub source references.
+
+### 3. Preserve the complete technical documentation
+
+This is a document migration, not a content rewriting or summarization exercise.
+
+Preserve all existing:
+
+- Technical explanations and architecture decisions
+- Terraform configurations and Kubernetes manifests
+- GitHub Actions workflows and deployment procedures
+- Commands, scripts and code blocks
+- Tables, headings and document structure
+- Security requirements and operational warnings
+- Test evidence, validation results and limitations
+- Production-readiness conclusions
+
+Do not remove, shorten, paraphrase or invent technical content.
+
+### 4. Architecture diagrams and images
+
+Preserve every diagram, figure and caption from the supplied Word document.
+
+If an approved image is embedded in the Word document, retain its original appearance and placement where supported.
+
+Prefer approved native Confluence attachments over externally hosted image links.
+
+Do not generate replacement diagrams or simulated evidence screenshots.
+
+Flag images that cannot be imported rather than silently removing them.
+
+### 5. Final validation — mandatory
+
+Before presenting the completed Confluence draft:
+
+1. Verify that no hyperlink points to `github.com/nvkasun`, `raw.githubusercontent.com/nvkasun`, or the personal GoldenGate documentation repository.
+2. Verify hyperlink destinations, including those hidden behind text and inside tables.
+3. Confirm all existing corporate Confluence page references resolve correctly.
+4. Identify pending internal links that must be resolved after other chapters are created.
+5. Confirm that no technical sections, tables, commands, diagrams or warnings were omitted.
+6. Preserve the original engineering evidence status and production-readiness conclusions.
+
+Provide a short validation report identifying:
+- Personal GitHub links detected and replaced
+- Working corporate Confluence links created
+- Pending internal links
+- Image import issues
+- Any content that could not be migrated faithfully
+
+**FINAL REQUIREMENT:** The Confluence page must preserve the complete Word document content while using corporate Confluence navigation exclusively for cross-document references.
+
+Prepare the page for my review. Do not publish without my approval.
