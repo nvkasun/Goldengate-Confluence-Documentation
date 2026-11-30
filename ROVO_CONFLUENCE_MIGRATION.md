@@ -9,8 +9,8 @@ Use the already-created Confluence overview page as the **existing parent**; rec
 ### Link audit (2026-11-30, `main`)
 
 - **16 Markdown files** inspected: `README.md`, 11 numbered chapters, four publication/evidence support files.
-- **0 explicit personal GitHub URLs** containing `github.com/nvkasun` in the Markdown source. **339 relative Markdown links** were originally present and resolved to the personal repository on GitHub. They are now **non-clickable labels** in the staging source, with complete original targets retained in `ROVO_LINK_TARGET_REGISTER.md`.
-- **132 original local in-page Markdown links** (`#...`) are now non-clickable labels; restore them from `ROVO_LINK_TARGET_REGISTER.md` when importing into Confluence.
+- **0 explicit personal GitHub URLs** containing `github.com/nvkasun` in the Markdown source. **339 relative Markdown links** remain intact in the GitHub Markdown source. During Confluence migration, map them to actual corporate Confluence pages; they should not remain as personal GitHub URL targets in published Confluence pages.
+- **132 original local in-page Markdown links** (`#...`) remain intact in GitHub; convert them to actual Confluence heading anchors during import.
 - **14 references** to the verified *corporate implementation* GitHub URL `https://github.com/AbuDhabiCommercialBank/goldengate-eks-app`: **retain these**, subject to normal corporate access policy. They are not the personal documentation-repository URL.
 - **128 Google Drive URL occurrences** (thumbnail / diagram-source / folder references); they are external hosting dependencies and should be replaced by approved **Confluence page attachments**, keeping the original diagram captions and corresponding provenance records.
 - **Localhost URLs** (for example `127.0.0.1:8080/healthz`) are command examples, not personal links: **retain verbatim**.
@@ -57,9 +57,7 @@ Before migrating, obtain directly within corporate Confluence:
 
 ## Link restoration register — mandatory
 
-All **471** relative/anchor links in the 16 original Markdown documents have been changed to **non-clickable text labels** in the GitHub staging source, so hovering over cross-page labels no longer resolves them back to the personal GitHub account. Their exact original targets, labels, originating files, and original line numbers are preserved in [ROVO_LINK_TARGET_REGISTER.md](ROVO_LINK_TARGET_REGISTER.md). **Rovo must use this register to reconstruct native internal Confluence links** after destination pages exist. Simply importing text labels without rebuilding links is not a complete migration. The register itself is an internal migration aid and is not one of the technical chapters.
-
-**GitHub preview limitation:** These former navigation labels are intentionally non-clickable *in this repository*. The 14 corporate implementation source URLs stay clickable, and hosted images still render in GitHub for staging only; in corporate Confluence, replace approved images with native attachments. A GitHub source location (browser address bar) will still show the personal repository; only the *content links* have been neutralized.
+The original **471** relative/cross-page/anchor Markdown links are **retained and clickable** in the GitHub source. This is necessary to keep the source documentation usable. GitHub automatically resolves these links to the personal repository when viewed there; that behavior is expected and cannot be changed without losing GitHub navigation. **During Confluence import only**, convert chapter links into native Confluence page links after the child pages have their real IDs, convert heading anchors to Confluence anchors, and replace approved diagram files with native Confluence attachments. The optional [original link inventory](ROVO_LINK_TARGET_REGISTER.md) can be used as an audit checklist. Never publish source GitHub navigation URLs in the final Confluence content. Keep the corporate implementation-repository links intact.
 
 ## Link-conversion rules
 
