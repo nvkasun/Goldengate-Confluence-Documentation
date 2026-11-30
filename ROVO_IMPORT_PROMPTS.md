@@ -18,9 +18,7 @@
 
 ## Link restoration register — mandatory
 
-All **471** relative/anchor links in the 16 original Markdown documents have been changed to **non-clickable text labels** in the GitHub staging source, so hovering over cross-page labels no longer resolves them back to the personal GitHub account. Their exact original targets, labels, originating files, and original line numbers are preserved in [ROVO_LINK_TARGET_REGISTER.md](ROVO_LINK_TARGET_REGISTER.md). **Rovo must use this register to reconstruct native internal Confluence links** after destination pages exist. Simply importing text labels without rebuilding links is not a complete migration. The register itself is an internal migration aid and is not one of the technical chapters.
-
-**GitHub preview limitation:** These former navigation labels are intentionally non-clickable *in this repository*. The 14 corporate implementation source URLs stay clickable, and hosted images still render in GitHub for staging only; in corporate Confluence, replace approved images with native attachments. A GitHub source location (browser address bar) will still show the personal repository; only the *content links* have been neutralized.
+The original **471** relative/cross-page/anchor Markdown links are **retained and clickable** in the GitHub source. This is necessary to keep the source documentation usable. GitHub automatically resolves these links to the personal repository when viewed there; that behavior is expected and cannot be changed without losing GitHub navigation. **During Confluence import only**, convert chapter links into native Confluence page links after the child pages have their real IDs, convert heading anchors to Confluence anchors, and replace approved diagram files with native Confluence attachments. The optional [original link inventory](ROVO_LINK_TARGET_REGISTER.md) can be used as an audit checklist. Never publish source GitHub navigation URLs in the final Confluence content. Keep the corporate implementation-repository links intact.
 
 ## Prompt — first turn: inventory and access test
 
