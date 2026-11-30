@@ -13,31 +13,31 @@
 - **Environment** — AWS `eu-west-1`, EKS `gg-poc-dev`, GoldenGate `23.26.3.0.6`
 - **Implementation reference** — [AbuDhabiCommercialBank/goldengate-eks-app](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main` (the deployed revision is recorded by its workflow run)
 - **Manager reference** — Supplied GoldenGate EKS POC document; existing 19c reference diagram; proposed GoldenGate pod/AWS account architecture
-- **Related pages** — Overview · Phase 5 runtime · Phase 6 monitoring
+- **Related pages** — [Overview](00-overview.md) · [Phase 5 runtime](06-phase5-runtime-deployment.md) · [Phase 6 monitoring](07-phase6-monitor-acceptance.md)
 
 
 **Evidence integrity.** This page documents the previously performed and reviewed POC test, **not a new live database execution performed while writing documentation**. The manager's supplied conceptual pod diagram shows **Oracle → PostgreSQL** with proposed sidecars; it is **not the actual PostgreSQL → SQL Server test topology**. The original CDC test screenshots numbered 20–28 were discussed during testing but are not currently stored as images in this GitHub documentation repository. Their locations are specified below without inventing image links or substituting generated pictures for evidence.
 
-**Reading guide:** Start here · Publication requirements · Evidence register and original screenshot checklist. Use actual approved environment screenshots where they establish live behavior, not generated illustrations.
+**Reading guide:** [Start here](../README.md) · [Publication requirements](PUBLICATION_GUIDE.md) · [Evidence register and original screenshot checklist](EVIDENCE_REGISTER.md). Use actual approved environment screenshots where they establish live behavior, not generated illustrations.
 
 **Evidence correction (06-Nov-2026):** The actual GoldenGate Receiver statistics image `image(20261105-171713).png` reports **Transfer Protocol: WS**, while source Distribution statistics are separately shown in `image(20261105-171443).png`. Port 443 alone does not prove WSS/TLS end-to-end. Treat the observed transport as **WebSocket (WS in the Receiver UI)** and require network/PKI verification of TLS termination and certificate validation. Original screenshots are held in the current project files, but **not yet committed or approved for GitHub/Confluence publication**.
 
 ## Contents
 
-1. Objective and acceptance
-2. Terminology
-3. As-tested architecture
-4. Runtime and database prerequisites
-5. Source and target test schema
-6. GoldenGate process configuration
-7. Controlled CDC test procedure
-8. Recorded results and process statistics
-9. Screenshot and evidence register
-10. Layered acceptance
-11. Troubleshooting and recovery safety
-12. Manager requirements crosswalk
-13. Risks and production readiness
-14. Source reference and revision
+1. [Objective and acceptance](#1-objective-and-acceptance)
+2. [Terminology](#2-terminology)
+3. [As-tested architecture](#3-as-tested-architecture)
+4. [Runtime and database prerequisites](#4-runtime-and-database-prerequisites)
+5. [Source and target test schema](#5-source-and-target-test-schema)
+6. [GoldenGate process configuration](#6-goldengate-process-configuration)
+7. [Controlled CDC test procedure](#7-controlled-cdc-test-procedure)
+8. [Recorded results and process statistics](#8-recorded-results-and-process-statistics)
+9. [Screenshot and evidence register](#9-recorded-test-evidence)
+10. [Layered acceptance](#10-layered-acceptance)
+11. [Troubleshooting and recovery safety](#11-troubleshooting-and-recovery-safety)
+12. [Manager requirements crosswalk](#12-manager-requirements-crosswalk)
+13. [Risks and production readiness](#13-risks-and-production-readiness)
+14. [Source reference and revision](#14-source-reference-and-revision)
 
 ---
 
@@ -353,7 +353,7 @@ The PostgreSQL-to-SQL Server proof combines independent SQL observations with Go
 
 The original capture files available for the engineering evidence review include `image(20261105-171148).png` (Extract), `image(20261105-171136).png` (Replicat), `image(20261105-171443).png` (Distribution), `image(20261105-171713).png` (Receiver) and `image(20261105-171954).png` (monitor). They have not been embedded here as public images. The Receiver screenshot labels its transport protocol `WS`; transport encryption must be verified separately.
 
-Detailed original screenshot names, observations and approval requirements are recorded in the evidence register. The documented SQL outcomes and process observations are the evidence basis for the functional result; no screenshot availability or security approval is assumed by this page.
+Detailed original screenshot names, observations and approval requirements are recorded in the [evidence register](EVIDENCE_REGISTER.md). The documented SQL outcomes and process observations are the evidence basis for the functional result; no screenshot availability or security approval is assumed by this page.
 
 ### 9.1 Manager diagram comparison
 
@@ -448,9 +448,9 @@ The manager's document explicitly requires **controlled test data, row/transacti
 
 | Figure | Repo asset | Meaning |
 | --- | --- | --- |
-| 1 | `diagram-ae-pg-mssql-cdc-as-tested.svg` | Actual logical PostgreSQL → SQL Server change path |
-| 2 | `diagram-af-cdc-dml-acceptance-sequence.svg` | INSERT → UPDATE → DELETE and observed target states |
-| 3 | `diagram-ag-cdc-evidence-layering.svg` | Platform versus functional versus production acceptance |
+| 1 | [`diagram-ae-pg-mssql-cdc-as-tested.svg`](assets/diagrams/diagram-ae-pg-mssql-cdc-as-tested.svg) | Actual logical PostgreSQL → SQL Server change path |
+| 2 | [`diagram-af-cdc-dml-acceptance-sequence.svg`](assets/diagrams/diagram-af-cdc-dml-acceptance-sequence.svg) | INSERT → UPDATE → DELETE and observed target states |
+| 3 | [`diagram-ag-cdc-evidence-layering.svg`](assets/diagrams/diagram-ag-cdc-evidence-layering.svg) | Platform versus functional versus production acceptance |
 
 These are actual repository-hosted SVG illustrations, not test-result screenshots. They use the documentation set's white/navy/teal theme and are reviewable for Confluence publication.
 
@@ -471,16 +471,16 @@ These are actual repository-hosted SVG illustrations, not test-result screenshot
 
 ### 14.3 Related pages
 
-- 00 — Overview
-- 01 — Executive & Detailed Architecture
-- 02 — Deployment Model
-- 03 — AWS Prerequisites
-- 04 — Argo CD & GitOps
-- 05 — Platform and Observability
-- 06 — Runtime Deployment
-- 07 — Monitor and Final Acceptance
-- 09 — Operations, Troubleshooting & Recovery 
-- 10 — POC Results & Production Readiness 
+- [00 — Overview](00-overview.md)
+- [01 — Executive & Detailed Architecture](01-executive-architecture.md)
+- [02 — Deployment Model](02-phase1-deployment-model.md)
+- [03 — AWS Prerequisites](03-phase2-aws-prerequisites.md)
+- [04 — Argo CD & GitOps](04-phase3-argocd-gitops.md)
+- [05 — Platform and Observability](05-phase4-platform-observability.md)
+- [06 — Runtime Deployment](06-phase5-runtime-deployment.md)
+- [07 — Monitor and Final Acceptance](07-phase6-monitor-acceptance.md)
+- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 ### 14.4 Revision and approval
 

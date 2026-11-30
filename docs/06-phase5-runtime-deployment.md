@@ -13,18 +13,18 @@
 - **Code baseline** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; use the approved workflow run to identify the exact deployed revision
 - **Corporate deployment reference** — Successful MAIN six-phase run **#92**, 05-Nov-2026, user-provided evidence; exact corporate source SHA and job logs require attachment
 - **Manager references** — `GoldenGate_EKS_POC_Extracted_Document.docx`; existing 19c PROD/DR, conceptual GoldenGate pod and AWS multi-account architecture diagrams
-- **Parent / preceding chapters** — 00 — Solution Overview · 01 — Detailed Architecture · 02 — Phase 1 · 03 — Phase 2 · 04 — Phase 3 · 05 — Phase 4
+- **Parent / preceding chapters** — [00 — Solution Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md) · [05 — Phase 4](05-phase4-platform-observability.md)
 
 
 > **Source-of-truth and scope:** This page documents the **implemented** runtime deployment model, not an imagined GoldenGate installation. The manager's drawing with utility, logging and alerting sidecars was a reference proposal; the current POC uses **one vendor GoldenGate main container per pod plus one preparation init container**, separate platform Fluent Bit, a separate monitor, and **operator-managed** Extract/Replicat processes. Successful runtime deployment is not itself evidence that a database transaction was replicated.
 
-**Reading guide:** Start here · Publication and real screenshot requirements · Original evidence register. Explanatory SVG diagrams are not substitutes for live evidence.
+**Reading guide:** [Start here](../README.md) · [Publication and real screenshot requirements](PUBLICATION_GUIDE.md) · [Original evidence register](EVIDENCE_REGISTER.md). Explanatory SVG diagrams are not substitutes for live evidence.
 
 **CDC transport evidence clarification (06-Nov-2026):** The genuine receiver screenshot `image(20261105-171713).png` labels **Transfer Protocol: WS** and shows a port-443 endpoint. It supports WebSocket traffic and target trail writes; it does **not by itself establish WSS/TLS end-to-end or certificate validation**. Verify GoldenGate Distribution path security, ALB termination and the receiver endpoint separately before making a TLS compliance claim.
 
 ## Quick navigation
 
-Purpose and prerequisites · Terminology · Lifecycle · Inventory · Artifact delivery · StatefulSet anatomy · Storage · Secrets · Registered name · CA trust · ApplicationSet · Strict acceptance · Runbooks · Traceability · Risks · References
+[Purpose and prerequisites](#1-purpose-prerequisites-and-architecture-boundaries) · [Terminology](#2-terminology-for-new-engineers) · [Lifecycle](#3-four-job-phase-5-runtime-lifecycle) · [Inventory](#4-deployed-goldengate-runtime-inventory) · [Artifact delivery](#5-runtime-image-and-helm-oci-delivery) · [StatefulSet anatomy](#6-statefulset-and-service-architecture) · [Storage](#7-efs-pvc-and-goldengate-state-protection) · [Secrets](#8-secrets-store-csi-and-administrative-identity) · [Registered name](#9-persistent-service-manager-registration-and-nginx-routing) · [CA trust](#10-enterprise-ca-trustpoint-registration) · [ApplicationSet](#11-argo-cd-applicationset-and-runtime-presence) · [Strict acceptance](#12-strict-runtime-acceptance-for-phase-5d) · [Runbooks](#13-operational-checks-and-troubleshooting) · [Traceability](#14-manager-poc-requirements-traceability) · [Risks](#15-known-limitations-and-production-readiness) · [References](#16-implementation-references-and-change-history)
 
 ---
 
@@ -518,7 +518,7 @@ These are operator/GoldenGate UI and **Phase 6 passive monitor + separate CDC SQ
 
 For the PostgreSQL→SQL Server pipeline, a controlled synthetic record `id=1001` was inserted, updated and deleted **at the PostgreSQL source only**. SQL Server showed the matching inserted row, updated values and final absence after delete. GoldenGate source Extract and target Replicat each reported **1 INSERT, 1 UPDATE and 1 DELETE**; the Distribution and Receiver statistics showed a functioning WebSocket transport path.
 
-This proves one end-to-end functional CDC pattern at the test baseline—not backup/restore, disaster recovery, a throughput target or Oracle→PostgreSQL CDC. See the 08 — PostgreSQL → SQL Server CDC Validation.
+This proves one end-to-end functional CDC pattern at the test baseline—not backup/restore, disaster recovery, a throughput target or Oracle→PostgreSQL CDC. See the [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md).
 
 ---
 
@@ -655,10 +655,10 @@ Helm/Argo CD chart rollback can reverse desired Kubernetes compute configuration
 
 | Figure | File | Focus |
 | --- | --- | --- |
-| 1 | `diagram-w-phase5-runtime-lifecycle.svg` | Phase 5A–5D selection, removal and global acceptance |
-| 2 | `diagram-x-phase5-statefulset-anatomy.svg` | GoldenGate pod, EFS, Secrets Store CSI, identity and service boundary |
-| 3 | `diagram-y-phase5-efs-preservation.svg` | EFS/StorageClass/PVC lifecycle protection |
-| 4 | `diagram-z-phase5-ca-identity.svg` | Trustpoint verification, actual registered name and DB CA separation |
+| 1 | [`diagram-w-phase5-runtime-lifecycle.svg`](assets/diagrams/diagram-w-phase5-runtime-lifecycle.svg) | Phase 5A–5D selection, removal and global acceptance |
+| 2 | [`diagram-x-phase5-statefulset-anatomy.svg`](assets/diagrams/diagram-x-phase5-statefulset-anatomy.svg) | GoldenGate pod, EFS, Secrets Store CSI, identity and service boundary |
+| 3 | [`diagram-y-phase5-efs-preservation.svg`](assets/diagrams/diagram-y-phase5-efs-preservation.svg) | EFS/StorageClass/PVC lifecycle protection |
+| 4 | [`diagram-z-phase5-ca-identity.svg`](assets/diagrams/diagram-z-phase5-ca-identity.svg) | Trustpoint verification, actual registered name and DB CA separation |
 
 All images are stored under `docs/assets/diagrams/` and embedded as SVG directly in this Markdown. They are logical diagrams requiring architecture review, not authorized packet-routing/network plans. Export approved PNGs for Confluence if necessary.
 
@@ -688,16 +688,16 @@ All images are stored under `docs/assets/diagrams/` and embedded as SVG directly
 
 ### 16.3 Related documentation
 
-- 00 — Architecture and Implementation Overview
-- 01 — Detailed Solution Architecture
-- 02 — Phase 1 Deployment Model & Validation
-- 03 — Phase 2 AWS Infrastructure & Prerequisites
-- 04 — Phase 3 Argo CD & GitOps
-- 05 — Phase 4 Platform, Security & Observability
-- 07 — Phase 6 Monitoring & Final Acceptance 
-- 08 — PostgreSQL → SQL Server CDC Validation 
-- 09 — Operations, Troubleshooting & Recovery 
-- 10 — POC Results & Production Readiness 
+- [00 — Architecture and Implementation Overview](00-overview.md)
+- [01 — Detailed Solution Architecture](01-executive-architecture.md)
+- [02 — Phase 1 Deployment Model & Validation](02-phase1-deployment-model.md)
+- [03 — Phase 2 AWS Infrastructure & Prerequisites](03-phase2-aws-prerequisites.md)
+- [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md)
+- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md)
+- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) 
+- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) 
+- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 
 ### 16.4 Change history and sign-off

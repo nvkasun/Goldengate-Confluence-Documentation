@@ -1,7 +1,7 @@
 # Final Documentation Quality and Publication Review
 
 **Review baseline:** 06-Nov-2026  
-**Repository:** GoldenGate Confluence Documentation  
+**Repository:** [GoldenGate Confluence Documentation](../README.md)  
 **Source reference:** [AbuDhabiCommercialBank/goldengate-eks-app](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; deployed revision to confirm  
 **Status:** **Engineering documentation QA complete; human diagram review, evidence approval and Confluence publication pending.**
 
@@ -18,14 +18,14 @@ This review edits documentation; it does **not** execute corporate infrastructur
 - **Implementation repository inventory:** 347 tracked source files, with the six-phase GitHub Actions orchestration and specialist workflows, Terraform environment, IAM policies, EFS/Secrets/DynamoDB/CloudWatch, runtime/monitor Helm charts, Python automation, ownership/acceptance tests and monitor collector checked at the relevant contract level. This is a **repository-wide structural/code-contract review**, not a claim that every vendored chart line or every live AWS resource was independently verified.
 - **Manager's original 13-section POC document:** business rationale, security requirements, proposed EKS architecture, testing and acceptance criteria, rollback, risks and deliverables.
 - **Manager's three reference diagrams and sample code ZIP:** distinguish proposed legacy/target architecture from the actual deployed application. The reconstructed sample's `gg-alerter`, utility/Fluent Bit sidecars and Kafka elements are not asserted deployed.
-- **Real POC screenshots located in the working files:** GoldenGate Extract, Distribution, Receiver, Replicat, SQL DELETE/target count and custom monitoring dashboard. Exact captured names and mapping are in Evidence Register. These files are **not automatically approved for upload**, and the original screenshots are not yet embedded in GitHub docs.
+- **Real POC screenshots located in the working files:** GoldenGate Extract, Distribution, Receiver, Replicat, SQL DELETE/target count and custom monitoring dashboard. Exact captured names and mapping are in [Evidence Register](EVIDENCE_REGISTER.md). These files are **not automatically approved for upload**, and the original screenshots are not yet embedded in GitHub docs.
 - **Critical source-authority correction:** the application mirror's `Infra-repo/` includes reconstructed corporate infrastructure references, with explicit missing-input notes. Only the actual approved corporate Cloud Factory repository, Terraform plan and AWS state can establish its live infrastructure configuration.
 
 ## 3. Publication-quality improvements made
 
 ### Reader journey
 
-A new repository Start Here page was created with concise descriptions, the six-phase and CDC figures, a recommended reading path and plain-English definitions. All 11 chapters now link to it, the evidence register and the publishing standard.
+A new repository [Start Here](../README.md) page was created with concise descriptions, the six-phase and CDC figures, a recommended reading path and plain-English definitions. All 11 chapters now link to it, the evidence register and the publishing standard.
 
 The chapters use a concept → purpose → architecture → prerequisites → how it works → verification → troubleshooting → limitations structure wherever appropriate. Key terms such as *canonical*, *ApplicationSet*, *PVC*, *IRSA*, *lease/fencing* and *deployment versus CDC acceptance* are explained rather than left as unexplained jargon.
 
@@ -72,7 +72,7 @@ An automated audit checked **286 relative Markdown links in the 11 chapter pages
 
 ### Remaining for actual Confluence publication
 
-- [ ] **Attach the original real screenshots** after owner approval, redaction, correct captions and classification. Use the actual source filenames mapped in Evidence Register, not made-up normalized names.
+- [ ] **Attach the original real screenshots** after owner approval, redaction, correct captions and classification. Use the actual source filenames mapped in [Evidence Register](EVIDENCE_REGISTER.md), not made-up normalized names.
 - [ ] **Inspect all diagrams visually** in GitHub and final Confluence width; confirm no line/text overlap and figure attribution.
 - [ ] Attach **corporate MAIN run #92** URL, exact deployed SHA and individual phase/job approval evidence.
 - [ ] Replace reconstructed corporate infrastructure assumptions with **approved corporate Terraform source/state** and network-team sign-off.
@@ -86,7 +86,7 @@ An automated audit checked **286 relative Markdown links in the 11 chapter pages
 
 ## 5. Suggested review order for the team
 
-A new engineer should start with the landing page, read 00 Overview, study 01 Detailed Architecture, then follow Phases 1, 2, 3, 4, 5, and 6. A DBA should then prioritize 08 CDC proof and 09 recovery boundaries. The sponsor/change board should close with 10 Production Readiness.
+A new engineer should start with [the landing page](../README.md), read [00 Overview](00-overview.md), study [01 Detailed Architecture](01-executive-architecture.md), then follow Phases [1](02-phase1-deployment-model.md), [2](03-phase2-aws-prerequisites.md), [3](04-phase3-argocd-gitops.md), [4](05-phase4-platform-observability.md), [5](06-phase5-runtime-deployment.md), and [6](07-phase6-monitor-acceptance.md). A DBA should then prioritize [08 CDC proof](08-pg-to-mssql-replication.md) and [09 recovery boundaries](09-operations-troubleshooting-recovery.md). The sponsor/change board should close with [10 Production Readiness](10-poc-results-production-readiness.md).
 
 For a formal change-control meeting, use Chapter 10's success matrix, risks and evidence-gated decision—not an assumption of 100% production readiness from the POC.
 
@@ -100,7 +100,7 @@ This review intentionally did **not** change the production or POC deployment co
 
 ---
 
-**Editorial QA revision:** 06-Nov-2026. **Approval:** pending. See Publication Guide, Evidence Register and Start Here.
+**Editorial QA revision:** 06-Nov-2026. **Approval:** pending. See [Publication Guide](PUBLICATION_GUIDE.md), [Evidence Register](EVIDENCE_REGISTER.md) and [Start Here](../README.md).
 
 
 ## Addendum — VDR PNG preview migration (06-Nov-2026)
@@ -111,4 +111,4 @@ This review intentionally did **not** change the production or POC deployment co
 - This supports the observed VDR-compatible thumbnail method, but **full visual validation of every new thumbnail URL on VDR remains the user's browser check**.
 - **External-hosting caveat:** the destination folder has `anyone/reader` sharing. Bank approval and restricted Confluence attachments remain essential before final controlled publication. Do not present public Drive as long-term approved hosting.
 
-See the hosted diagram mapping for complete PNG links and original SVG filenames.
+See [the hosted diagram mapping](IMAGE_HOSTING_MAP.md) for complete PNG links and original SVG filenames.
