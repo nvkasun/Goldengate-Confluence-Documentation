@@ -1,10 +1,10 @@
 # Rovo → corporate Confluence migration and link-conversion specification
 
-> **Status:** migration preparation; corporate Confluence destination URLs and approved attachment locations have not yet been supplied. Do not publish by blindly copying GitHub links. This guide is not itself proof of Confluence publication.
+> **Status:** Rovo import preparation for an **existing Confluence overview page**, with approved child-page creation and corporate diagram attachments pending. Do not publish by blindly copying GitHub links.
 
 ## Objective and boundaries
 
-Migrate the content of `README.md` and all 11 numbered `docs/*.md` chapters into a restricted, approved corporate Confluence space using Rovo. Retain complete technical text, commands, tables, figures, explicit evidence status, production **NO-GO** decision, and operational caveats. Also migrate the evidence register and publication support pages as appropriate. **Never** present a conceptual diagram as a test screenshot. Neither the reference Oracle GoldenGate 19c PROD/DR system nor production data were migrated in the DEV POC.
+Use the already-created Confluence overview page as the **existing parent**; reconcile its content against `docs/00-overview.md` rather than creating a duplicate. Create child pages for the remaining ten numbered chapters (`docs/01-*.md` through `docs/10-*.md`). Treat `README.md` as a navigation/context source, not as a second parent page. Retain complete technical text, commands, tables, figures, explicit evidence status, production **NO-GO** decision, and operational caveats. Also migrate the evidence register and publication support pages as appropriate. **Never** present a conceptual diagram as a test screenshot. Neither the reference Oracle GoldenGate 19c PROD/DR system nor production data were migrated in the DEV POC.
 
 ### Link audit (2026-11-30, `main`)
 
@@ -15,28 +15,29 @@ Migrate the content of `README.md` and all 11 numbered `docs/*.md` chapters into
 - **128 Google Drive URL occurrences** (thumbnail / diagram-source / folder references); they are external hosting dependencies and should be replaced by approved **Confluence page attachments**, keeping the original diagram captions and corresponding provenance records.
 - **Localhost URLs** (for example `127.0.0.1:8080/healthz`) are command examples, not personal links: **retain verbatim**.
 
-## Corporate values to obtain before final conversion
+## Confirmed destination and publication decisions
 
-| Input | What is needed | Why |
-| --- | --- | --- |
-| Corporate Confluence space | Exact `https://<corporate-site>/wiki/spaces/<SPACEKEY>` URL or approved site + space key | Defines publication location |
-| Parent page | Canonical corporate Confluence page URL or page ID for **Oracle GoldenGate on AWS EKS — Proof of Concept** | Parent of all chapters |
-| Final per-page URLs | URLs or IDs for the 11 chapters and four support pages; generated **after the pages exist** | Replaces all cross-chapter Markdown links without guessing slugs |
-| Image attachments | Corporate Confluence attachments (or approved internal asset URLs) for every diagram, mapped from `docs/IMAGE_HOSTING_MAP.md` and `docs/assets/diagrams/` | Replaces personal/external Google Drive-hosted images |
-| Evidence attachments | Approved, reviewed, redacted screenshot attachments tied to `docs/EVIDENCE_REGISTER.md` | Preserves actual evidence versus conceptual illustrations |
-| Repository of record for docs (optional) | Approved corporate documentation repository URL, **if one exists** | Use only for intentionally retained **source-code/editable SVG provenance** links; otherwise use Confluence page/attachments |
-| Approval / information classification | Publishing owner and governance requirements | Corporate review, not an inferred approval |
+The user confirmed the destination in corporate Confluence: **ADCB Technology Services** space, **Exploration 3.0.0** folder, and the existing page titled **Oracle GoldenGate on AWS EKS - Architecture, Automation and Implementation**. This **existing page is the sole parent**; do not duplicate it or introduce a new parent page. The exact Confluence site URL, folder and parent page IDs are supplied *directly to Rovo within the corporate environment*, and **must not be committed to this public repository**.
 
-**Do not guess or synthesize corporate URLs.** In particular, a corporate GitHub implementation repository is **not** a substitute for a future corporate Confluence documentation page.
+No corporate documentation GitHub repository exists or is required. The personal repository is an import source only. Final cross-document links must use the actual internal Confluence page URLs/IDs, never the personal GitHub source path.
+
+**Diagrams:** the user selected **approved native Confluence attachments**. See [CONFLUENCE_DIAGRAM_ATTACHMENTS.md](CONFLUENCE_DIAGRAM_ATTACHMENTS.md) for the 40-image mapping and review sequence. Keep the existing external thumbnails in this GitHub staging source to preserve preview visibility; do not carry them into final Confluence publication.
+
+Before migrating, obtain directly within corporate Confluence:
+
+- Edit permission for the existing overview parent page and permission to create its children;
+- Publishing classification, diagram approval, and secure transfer mechanism;
+- Actual child page URLs/IDs returned from Confluence after creation;
+- Approved, redacted screenshots identified in the evidence register.
 
 ## Source-file → Confluence page map
 
-Publish the parent first, then children under it. Use the final page URL returned by Confluence, not a guessed slug.
+**The parent already exists.** Review it first, create only the ten missing technical children (01–10), and optionally create support pages as children. Check for existing pages by title and parent before any creation. Use actual page URLs returned by Confluence, not guessed slugs.
 
 | GitHub Markdown source | Target Confluence page title |
 | --- | --- |
-| `README.md` | Oracle GoldenGate on AWS EKS — Proof of Concept (parent / documentation home) |
-| `docs/00-overview.md` | 00 — Solution Overview |
+| `README.md` | Reference/navigation only: **do not create another parent page** |
+| `docs/00-overview.md` | **Existing parent:** Oracle GoldenGate on AWS EKS - Architecture, Automation and Implementation. Compare the existing content with this source; preserve existing approvals, edit only by authorized review; never create a duplicate. |
 | `docs/01-executive-architecture.md` | 01 — Detailed Architecture |
 | `docs/02-phase1-deployment-model.md` | 02 — Phase 1: Deployment Model and Validation |
 | `docs/03-phase2-aws-prerequisites.md` | 03 — Phase 2: AWS Infrastructure and Prerequisites |
@@ -67,11 +68,17 @@ Publish the parent first, then children under it. Use the final page URL returne
 
 ## Rovo operating instructions (copy/paste)
 
-> You are migrating an existing engineering handover, not generating a summary. Read each exact Markdown source fully and create one native corporate Confluence page per source according to this mapping. First confirm complete read access. Publish only to the specified restricted corporate space, with the agreed parent page. Preserve all original technical content, code, tables, evidence caveats, security warnings, diagrams/captions and production-readiness classification. Do not replace missing source content with invented text. Create pages before creating cross-page links so every `.md` navigation link becomes an internal link to the actual Confluence page URL or ID. Never leave a link pointing to `github.com/nvkasun` or to a relative `.md` path. Keep the approved `AbuDhabiCommercialBank/goldengate-eks-app` implementation reference unchanged. Replace externally hosted diagram images only with approved Confluence attachments; report all missing attachments. For each source, output its resulting page URL, headings/sections checked, diagrams/attachments checked, cross-page links checked, and any migration blockers. Prepare drafts for review and do not claim production approval.
+> You are migrating an existing bank engineering handover into a **pre-existing** corporate Confluence parent page in **ADCB Technology Services / Exploration 3.0.0**. The existing parent is **Oracle GoldenGate on AWS EKS - Architecture, Automation and Implementation**. Do not create or rename it, and do not overwrite its contents without review. Reconcile the parent against `docs/00-overview.md`; use `README.md` only as navigation/context. For each `docs/01-*.md` through `docs/10-*.md`, check whether a matching child already exists; create a child page only if missing. Fully read one chapter at a time. Preserve every technical paragraph, code block, command, table, security warning, diagram caption and evidence status. Never summarize or invent content. Preserve the production **NO-GO**, synthetic CDC scope, and difference between implemented, observed, and pending. When converting relative Markdown links, use **actual destination Confluence page IDs**; never GitHub source links, guessed URLs or literal `.md` file paths. Turn in-page Markdown anchors into working Confluence heading links. Preserve approved corporate implementation-repository references. Use `CONFLUENCE_DIAGRAM_ATTACHMENTS.md` to match approved 40 diagrams and `docs/EVIDENCE_REGISTER.md` for separately reviewed genuine screenshots. Attach approved PNGs natively; if not approved/available, mark image pending without deleting captions. Create drafts for review. Report title, source file, resulting URL, content completeness, link validation and attachment blockers after each draft. Do not claim publication or sign-off before authorization.
+
+### Two-pass publication plan
+
+**Pass 1: Page inventory and content import.** Confirm parent exists and matches `docs/00-overview.md` (record differences, do not replace approved content). Search for existing child titles to prevent duplication. Create/review 01–10 children under the existing parent. Create supporting register/guide pages only if approved. Record actual Confluence page IDs in a **corporate-only** mapping.
+
+**Pass 2: Native links and assets.** After all page IDs exist, revisit every page and translate cross-page relative references into true Confluence links; check local headings, diagrams, attachment access and evidence disclaimers. Do not publish until the validation checklist is complete.
 
 ## Required post-import checks
 
-- Every source file is represented by exactly one Confluence page, with no dropped sections, code blocks, lists, tables, or warnings.
+- The **existing parent** represents `docs/00-overview.md` without duplication; `README.md` is navigation/context only; the ten chapters 01–10 have exactly one child page each; any approved support files have separate pages. No dropped sections, code blocks, lists, tables or warnings.
 - All inter-page navigation points into **corporate Confluence** and each heading-anchor resolves as intended.
 - No Confluence page contains a link back to `github.com/nvkasun` or `raw.githubusercontent.com/nvkasun`, including link targets produced by copy/paste.
 - Corporate application repository source links are intentionally retained and access-tested by authorized reviewers.
