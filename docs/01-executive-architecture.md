@@ -11,7 +11,7 @@
 - **Scope / environment** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`
 - **Document status** — **Engineering draft — technical, security, DBA and architecture sign-off pending**
 - **Implementation reviewed** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; use the approved workflow run to identify the exact deployed revision
-- **Documentation home** — `00-overview.md`
+- **Documentation home** — [`00-overview.md`](00-overview.md)
 - **Manager reference** — `GoldenGate_EKS_POC_Extracted_Document.docx`; three supplied architecture diagrams; screenshot-reconstructed reference ZIP (context only)
 - **Corporate evidence baseline** — Successful six-phase environment-wide MAIN Deploy run **#92**, 05-Nov-2026, as observed in user-supplied screenshot
 
@@ -20,28 +20,28 @@
 
 **Diagram convention:** All images used below are real repository-managed SVG files under `docs/assets/diagrams/`. GitHub embeds them directly; export to approved PNG/SVG attachments as required for Confluence. Illustrations are **logical** and are not substitutes for authorized AWS VPC, firewall or enterprise architecture drawings.
 
-**Reading guide:** Start here · Evidence and original screenshots · Publication standard. Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
+**Reading guide:** [Start here](../README.md) · [Evidence and original screenshots](EVIDENCE_REGISTER.md) · [Publication standard](PUBLICATION_GUIDE.md). Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
 
 **CDC transport evidence clarification (06-Nov-2026):** The genuine receiver screenshot `image(20261105-171713).png` labels **Transfer Protocol: WS** and shows a port-443 endpoint. It supports WebSocket traffic and target trail writes; it does **not by itself establish WSS/TLS end-to-end or certificate validation**. Verify GoldenGate Distribution path security, ALB termination and the receiver endpoint separately before making a TLS compliance claim.
 
 ## Contents
 
-1. Executive architectural position
-2. Existing architecture and the modernization case
-3. Scope, design requirements and non-goals
-4. Architecture at a glance
-5. AWS accounts, networking and trust boundaries
-6. Kubernetes runtime topology and GoldenGate internals
-7. State and storage architecture
-8. Artifact lifecycle and deployment control planes
-9. Security architecture
-10. Data replication and validated flow
-11. Monitoring and telemetry
-12. Availability, failure domains and recovery posture
-13. Architecture decisions and alternatives
-14. Requirements and evidence traceability
-15. Risks, gaps and production-readiness dependencies
-16. Sources, diagrams, reviews and change log
+1. [Executive architectural position](#1-executive-architectural-position)
+2. [Existing architecture and the modernization case](#2-existing-architecture-and-the-modernization-case)
+3. [Scope, design requirements and non-goals](#3-scope-design-requirements-and-non-goals)
+4. [Architecture at a glance](#4-architecture-at-a-glance)
+5. [AWS accounts, networking and trust boundaries](#5-aws-accounts-networking-and-trust-boundaries)
+6. [Kubernetes runtime topology and GoldenGate internals](#6-kubernetes-runtime-topology-and-goldengate-internals)
+7. [State and storage architecture](#7-state-and-storage-architecture)
+8. [Artifact lifecycle and deployment control planes](#8-artifact-lifecycle-and-deployment-control-planes)
+9. [Security architecture](#9-security-architecture)
+10. [Data replication and validated flow](#10-data-replication-and-validated-flow)
+11. [Monitoring and telemetry](#11-monitoring-and-telemetry)
+12. [Availability, failure domains and recovery posture](#12-availability-failure-domains-and-recovery-posture)
+13. [Architecture decisions and alternatives](#13-architecture-decisions-and-alternatives)
+14. [Requirements and evidence traceability](#14-requirements-and-evidence-traceability)
+15. [Risks, gaps and production-readiness dependencies](#15-risks-gaps-and-production-readiness-dependencies)
+16. [Sources, diagrams, reviews and change log](#16-sources-diagrams-reviews-and-change-log)
 
 ---
 
@@ -413,7 +413,7 @@ The Extract and Replicat statistic pages independently reported **1/1/1** for IN
 
 The Oracle→PostgreSQL descriptors are deployed and their CA trustpoints were confirmed, but their Extract/Replicat and end-to-end Oracle→PostgreSQL CDC outcome are not yet proven. Every future engine pair requires separate database prerequisites, process configuration, test cases and evidence; a green EKS runtime deployment is insufficient.
 
-See 08 — PostgreSQL to SQL Server Replication Validation .
+See [08 — PostgreSQL to SQL Server Replication Validation](08-pg-to-mssql-replication.md) .
 
 ---
 
@@ -566,14 +566,14 @@ A production recommendation requires more than a successful POC workflow. At min
 
 | Figure | Repository image | Basis / required review |
 | --- | --- | --- |
-| 1 — Existing 19c state | `diagram-a-current-state.svg` | Manager's reference PROD/DR; confirm approved original |
-| 2 — EKS ecosystem | `diagram-b-aws-eks-as-built.svg` | As-built repo and POC topology; network-detail sign-off |
-| 3 — AWS trust zones | `diagram-g-account-boundaries.svg` | Engineering/workload/central network ownership; enterprise network sign-off |
-| 4 — Runtime + EFS | `diagram-h-runtime-persistence.svg` | Helm/runtime/EFS source; state lifecycle approval |
-| 5 — Delivery lifecycle | `diagram-d-artifact-delivery.svg` | MAIN and image/artifact delivery; CI/CD approval |
-| 6 — Security/control planes | `diagram-i-control-trust-telemetry.svg` | IAM/IRSA/CSI/monitoring source; security review |
-| 7 — Verified CDC | `diagram-c-postgresql-mssql-cdc.svg` | Real source/target process and DML screenshots |
-| 8 — Passive observability | `diagram-e-security-observability.svg` | Collector/Fluent Bit/CloudWatch code, with limitation notes |
+| 1 — Existing 19c state | [`diagram-a-current-state.svg`](assets/diagrams/diagram-a-current-state.svg) | Manager's reference PROD/DR; confirm approved original |
+| 2 — EKS ecosystem | [`diagram-b-aws-eks-as-built.svg`](assets/diagrams/diagram-b-aws-eks-as-built.svg) | As-built repo and POC topology; network-detail sign-off |
+| 3 — AWS trust zones | [`diagram-g-account-boundaries.svg`](assets/diagrams/diagram-g-account-boundaries.svg) | Engineering/workload/central network ownership; enterprise network sign-off |
+| 4 — Runtime + EFS | [`diagram-h-runtime-persistence.svg`](assets/diagrams/diagram-h-runtime-persistence.svg) | Helm/runtime/EFS source; state lifecycle approval |
+| 5 — Delivery lifecycle | [`diagram-d-artifact-delivery.svg`](assets/diagrams/diagram-d-artifact-delivery.svg) | MAIN and image/artifact delivery; CI/CD approval |
+| 6 — Security/control planes | [`diagram-i-control-trust-telemetry.svg`](assets/diagrams/diagram-i-control-trust-telemetry.svg) | IAM/IRSA/CSI/monitoring source; security review |
+| 7 — Verified CDC | [`diagram-c-postgresql-mssql-cdc.svg`](assets/diagrams/diagram-c-postgresql-mssql-cdc.svg) | Real source/target process and DML screenshots |
+| 8 — Passive observability | [`diagram-e-security-observability.svg`](assets/diagrams/diagram-e-security-observability.svg) | Collector/Fluent Bit/CloudWatch code, with limitation notes |
 
 The diagrams describe the application architecture without embedding live credentials or a full corporate network inventory.
 
@@ -594,22 +594,22 @@ The diagrams describe the application architecture without embedding live creden
 
 ### 16.4 Validation evidence
 
-The deployment record and architecture screenshots are maintained as a separate evidence set. The functional PostgreSQL-to-SQL Server validation includes genuine Extract, Distribution, Receiver, Replicat and monitoring captures; see Chapter 08 and the evidence register. The diagrams in this chapter are technical illustrations and do not substitute for approved operational screenshots.
+The deployment record and architecture screenshots are maintained as a separate evidence set. The functional PostgreSQL-to-SQL Server validation includes genuine Extract, Distribution, Receiver, Replicat and monitoring captures; see [Chapter 08](08-pg-to-mssql-replication.md) and the [evidence register](EVIDENCE_REGISTER.md). The diagrams in this chapter are technical illustrations and do not substitute for approved operational screenshots.
 
 Corporate approvals, complete CloudWatch notification delivery and controlled recovery results remain outside the currently demonstrated POC scope.
 
 ### 16.5 Related documentation
 
-- 00 — Architecture and Implementation Overview
-- 02 — Phase 1 Deployment Model & Validation 
-- 03 — Phase 2 AWS Infrastructure & Prerequisites 
-- 04 — Phase 3 Argo CD & GitOps 
-- 05 — Phase 4 Platform, Security & Observability 
-- 06 — Phase 5 GoldenGate Runtime Deployment 
-- 07 — Phase 6 Monitoring & Final Acceptance 
-- 08 — PostgreSQL → SQL Server CDC Validation 
-- 09 — Operations, Troubleshooting & Recovery 
-- 10 — POC Results & Production Readiness 
+- [00 — Architecture and Implementation Overview](00-overview.md)
+- [02 — Phase 1 Deployment Model & Validation](02-phase1-deployment-model.md) 
+- [03 — Phase 2 AWS Infrastructure & Prerequisites](03-phase2-aws-prerequisites.md) 
+- [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md) 
+- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md) 
+- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) 
+- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) 
+- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) 
+- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 ### 16.6 Review and change record
 

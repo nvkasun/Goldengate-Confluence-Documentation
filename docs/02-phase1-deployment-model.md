@@ -9,7 +9,7 @@
 - **Version / baseline** — 1.0 — 05 November 2026
 - **Status** — **As-built engineering draft — technical and security review required**
 - **Platform** — DEV POC, AWS `eu-west-1`, EKS `gg-poc-dev`
-- **Parent documentation** — 00 — Architecture & Implementation Overview · 01 — Detailed Solution Architecture
+- **Parent documentation** — [00 — Architecture & Implementation Overview](00-overview.md) · [01 — Detailed Solution Architecture](01-executive-architecture.md)
 - **Implementation reviewed** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; use the approved workflow run to identify the exact deployed revision
 - **Corporate run evidence** — 05-Nov-2026, MAIN Deploy run **#92** succeeded (screenshot supplied; corporate SHA/individual preflight detail to attach)
 - **Requirements baseline** — Manager's `GoldenGate_EKS_POC_Extracted_Document.docx` and supplied architecture diagrams
@@ -19,11 +19,11 @@
 
 **Source-versus-evidence rule:** A code path tagged *implemented* means it is present in the reviewed implementation source. A successful corporate MAIN run proves top-level workflow success at that point, **not** that every negative-path guard was independently exercised. All production governance claims require the corporate repository, approval record and logs. The manager's architectural reference with runtime sidecars and a separate alerter is **not** the Phase 1 implementation.
 
-**Reading guide:** Start here · Evidence and original screenshots · Publication standard. Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
+**Reading guide:** [Start here](../README.md) · [Evidence and original screenshots](EVIDENCE_REGISTER.md) · [Publication standard](PUBLICATION_GUIDE.md). Architecture diagrams explain the design; only genuine approved screenshots prove an actual test or deployed state.
 
 ## Document navigation
 
-Purpose · System boundaries · Inputs and actions · Canonical model · Implementation sequence · EFS guards · Governance · Outputs · Validation · Troubleshooting · Evidence · Risks · Sources
+[Purpose](#1-purpose-and-architectural-role) · [System boundaries](#2-phase-1-scope-and-interfaces) · [Inputs and actions](#3-workflow-trigger-and-operator-input-contract) · [Canonical model](#4-single-source-of-truth-and-folder-driven-discovery) · [Implementation sequence](#5-exact-phase-1-execution-sequence) · [EFS guards](#6-managed-efs-and-storage-safety-contracts) · [Governance](#7-terraform-governance-approval-and-audit-contract) · [Outputs](#8-phase-1-output-and-downstream-dag-contract) · [Validation](#9-reproducible-validation-and-acceptance) · [Troubleshooting](#10-failure-scenarios-and-safe-response) · [Evidence](#11-evidence-and-manager-requirements-traceability) · [Risks](#12-implementation-limitations-and-next-actions) · [Sources](#13-source-index-and-document-control)
 
 ---
 
@@ -281,7 +281,7 @@ Live EKS/EFS preflight assumes a constrained cross-account role via short-lived 
 
 ### 5.2 No runtime process automation
 
-Nothing in this job creates database credential aliases, creates `EPG001` or `RMS001`, populates a PostgreSQL logical publication, writes trail records or configures GoldenGate Distribution/Receiver paths. The end-to-end CDC results proven later on 05-Nov-2026 are separate application-level acceptance, covered in 08 — PostgreSQL → SQL Server CDC when published.
+Nothing in this job creates database credential aliases, creates `EPG001` or `RMS001`, populates a PostgreSQL logical publication, writes trail records or configures GoldenGate Distribution/Receiver paths. The end-to-end CDC results proven later on 05-Nov-2026 are separate application-level acceptance, covered in [08 — PostgreSQL → SQL Server CDC](08-pg-to-mssql-replication.md) when published.
 
 ---
 
@@ -477,7 +477,7 @@ The successful environment-wide deployment establishes that the Phase 1 orchestr
 
 The Phase 1 operator validates the canonical runtime inventory, environment identity, OIDC/EKS access, managed EFS ownership and governance decision before any dependent Terraform step. Negative tests for malformed descriptors, foreign EFS or unauthorized lifecycle transitions are safeguards implemented in code; their separate execution records are not asserted as completed.
 
-Refer to the evidence register and the final POC assessment for the evidence boundary and outstanding approvals.
+Refer to the [evidence register](EVIDENCE_REGISTER.md) and the [final POC assessment](10-poc-results-production-readiness.md) for the evidence boundary and outstanding approvals.
 
 
 ---
@@ -560,9 +560,9 @@ The manager's AWS architecture proposal provides contextual account/network/obse
 
 | Diagram | Embedded repository image | Purpose |
 | --- | --- | --- |
-| Figure 1 | `diagram-j-phase1-validation-flow.svg` | Repository validation, action routing, output acceptance |
-| Figure 2 | `diagram-k-runtime-discovery.svg` | Canonical environment, runtime descriptors and output matrices |
-| Figure 3 | `diagram-l-phase1-efs-safety.svg` | Storage identity, AWS-side inventory and fail-closed EFS protection |
+| Figure 1 | [`diagram-j-phase1-validation-flow.svg`](assets/diagrams/diagram-j-phase1-validation-flow.svg) | Repository validation, action routing, output acceptance |
+| Figure 2 | [`diagram-k-runtime-discovery.svg`](assets/diagrams/diagram-k-runtime-discovery.svg) | Canonical environment, runtime descriptors and output matrices |
+| Figure 3 | [`diagram-l-phase1-efs-safety.svg`](assets/diagrams/diagram-l-phase1-efs-safety.svg) | Storage identity, AWS-side inventory and fail-closed EFS protection |
 
 All diagrams follow the common white/navy/teal professional documentation theme. Confluence final exports can replace the repo-managed SVGs once independently reviewed.
 
@@ -584,16 +584,16 @@ All diagrams follow the common white/navy/teal professional documentation theme.
 
 ### 13.3 Linkage to the rest of the Confluence set
 
-- 00 — Oracle GoldenGate EKS Architecture & Implementation
-- 01 — Executive & Detailed Solution Architecture
-- 03 — Phase 2 AWS Infrastructure & Prerequisites
-- 04 — Phase 3 Argo CD & GitOps 
-- 05 — Phase 4 Platform, Security & Observability 
-- 06 — Phase 5 GoldenGate Runtime Deployment 
-- 07 — Phase 6 Monitoring & Final Acceptance 
-- 08 — PostgreSQL → SQL Server CDC Validation 
-- 09 — Operations, Troubleshooting & Recovery 
-- 10 — POC Results & Production Readiness 
+- [00 — Oracle GoldenGate EKS Architecture & Implementation](00-overview.md)
+- [01 — Executive & Detailed Solution Architecture](01-executive-architecture.md)
+- [03 — Phase 2 AWS Infrastructure & Prerequisites](03-phase2-aws-prerequisites.md)
+- [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md) 
+- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md) 
+- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) 
+- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) 
+- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) 
+- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 
 ### 13.4 Revision history

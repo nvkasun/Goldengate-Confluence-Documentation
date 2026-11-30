@@ -12,16 +12,16 @@
 - **Code reviewed** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; use the approved workflow run to identify the exact deployed revision
 - **Manager reference** — Supplied `GoldenGate_EKS_POC_Extracted_Document.docx`, current 19c PROD/DR diagram, conceptual pod diagram and multi-account AWS reference
 - **Corporate deployment evidence** — MAIN run #92, 05-Nov-2026: six-phase workflow shown successful; isolated Phase 4 job logs/evidence to attach
-- **Parent pages** — 00 — Overview · 01 — Detailed Architecture · 02 — Phase 1 · 03 — Phase 2 · 04 — Phase 3
+- **Parent pages** — [00 — Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md)
 
 
 **Scope rule:** This page documents the **as-built** Phase 4 platform and observability code and the live POC evidence we have. The manager’s proposed utility sidecar, Fluent Bit sidecar, Kafka/DAA path and separate `gg-alerter` are **reference architecture elements, not deployed Phase 4 features**. GoldenGate Extract/Replicat creation and database CDC belong to operator-led configuration and later evidence pages.
 
-**Reading guide:** Start here · Publication and real screenshot requirements · Original evidence register. Explanatory SVG diagrams are not substitutes for live evidence.
+**Reading guide:** [Start here](../README.md) · [Publication and real screenshot requirements](PUBLICATION_GUIDE.md) · [Original evidence register](EVIDENCE_REGISTER.md). Explanatory SVG diagrams are not substitutes for live evidence.
 
 ## Quick navigation
 
-Purpose · Concepts · Job DAG · Platform · Fluent Bit · CloudWatch · Secrets · Security · Procedures · Troubleshooting · Traceability · Risk register · References
+[Purpose](#1-purpose-and-expected-result) · [Concepts](#2-terminology-for-new-team-members) · [Job DAG](#3-phase-4-seven-job-deployment-lifecycle) · [Platform](#4-shared-goldengate-kubernetes-platform) · [Fluent Bit](#5-fluent-bit-centralized-container-logging) · [CloudWatch](#6-cloudwatch-opentelemetry-container-insights) · [Secrets](#7-shared-secrets-and-identity-validation) · [Security](#8-security-and-governance-controls) · [Procedures](#9-validation-and-expected-results) · [Troubleshooting](#10-troubleshooting-and-recovery) · [Traceability](#11-manager-requirements-and-evidence-matrix) · [Risk register](#12-known-limitations-and-production-readiness) · [References](#13-source-files-diagrams-and-change-log)
 
 ---
 
@@ -565,10 +565,10 @@ The platform and observability Helm/Argo desired state can be restored through a
 
 **Figure details**
 
-- **1** — `diagram-s-phase4-seven-job-dag.svg`; Seven jobs and mode-aware shared-secrets join
-- **2** — `diagram-t-phase4-fluent-bit-logs.svg`; Namespace-restricted container log flow and CloudWatch destinations
-- **3** — `diagram-u-phase4-otel-metrics.svg`; OTel Container Insights metrics-only installation
-- **4** — `diagram-v-phase4-secrets-identity.svg`; Shared runtime and logging identities, read-only secret metadata gate
+- **1** — [`diagram-s-phase4-seven-job-dag.svg`](assets/diagrams/diagram-s-phase4-seven-job-dag.svg); Seven jobs and mode-aware shared-secrets join
+- **2** — [`diagram-t-phase4-fluent-bit-logs.svg`](assets/diagrams/diagram-t-phase4-fluent-bit-logs.svg); Namespace-restricted container log flow and CloudWatch destinations
+- **3** — [`diagram-u-phase4-otel-metrics.svg`](assets/diagrams/diagram-u-phase4-otel-metrics.svg); OTel Container Insights metrics-only installation
+- **4** — [`diagram-v-phase4-secrets-identity.svg`](assets/diagrams/diagram-v-phase4-secrets-identity.svg); Shared runtime and logging identities, read-only secret metadata gate
 
 
 These four SVG files are committed inside `docs/assets/diagrams/` and embedded inline. They use the consistent white/navy/teal documentation theme. Before final Confluence publication, export to approved image formats and secure architecture/network approval.
@@ -597,16 +597,16 @@ These four SVG files are committed inside `docs/assets/diagrams/` and embedded i
 
 ### 13.3 Adjacent Confluence chapters
 
-- 00 — Architecture & Implementation Overview
-- 01 — Detailed Solution Architecture
-- 02 — Phase 1 Deployment Model & Validation
-- 03 — Phase 2 AWS Infrastructure & Prerequisites
-- 04 — Phase 3 Argo CD & GitOps
-- 06 — Phase 5 GoldenGate Runtime Deployment 
-- 07 — Phase 6 Monitoring & Final Acceptance 
-- 08 — PostgreSQL → SQL Server CDC Validation 
-- 09 — Operations, Troubleshooting & Recovery 
-- 10 — POC Results & Production Readiness 
+- [00 — Architecture & Implementation Overview](00-overview.md)
+- [01 — Detailed Solution Architecture](01-executive-architecture.md)
+- [02 — Phase 1 Deployment Model & Validation](02-phase1-deployment-model.md)
+- [03 — Phase 2 AWS Infrastructure & Prerequisites](03-phase2-aws-prerequisites.md)
+- [04 — Phase 3 Argo CD & GitOps](04-phase3-argocd-gitops.md)
+- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) 
+- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) 
+- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) 
+- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
+- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
 
 
 ### 13.4 Change history

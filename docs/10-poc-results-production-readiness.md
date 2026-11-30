@@ -16,10 +16,10 @@
 - **Deployment evidence** — Corporate MAIN workflow **#92** (05-Nov-2026), six top-level phases reported successful; exact corporate run URL/source SHA and granular job logs require attachment
 - **Functional evidence** — PostgreSQL → SQL Server source-only synthetic record `id=1001` INSERT → UPDATE → DELETE; target row parity; GoldenGate process statistics
 - **Scope of recommendation** — **Controlled DEV POC continuation / production-readiness work only; no live customer data or approved production migration**
-- **Related chapters** — 00 Overview · 01 Architecture · 02 Phase 1 · 03 Phase 2 · 04 Phase 3 · 05 Phase 4 · 06 Phase 5 · 07 Phase 6 · 08 CDC Validation · 09 Operations
+- **Related chapters** — [00 Overview](00-overview.md) · [01 Architecture](01-executive-architecture.md) · [02 Phase 1](02-phase1-deployment-model.md) · [03 Phase 2](03-phase2-aws-prerequisites.md) · [04 Phase 3](04-phase3-argocd-gitops.md) · [05 Phase 4](05-phase4-platform-observability.md) · [06 Phase 5](06-phase5-runtime-deployment.md) · [07 Phase 6](07-phase6-monitor-acceptance.md) · [08 CDC Validation](08-pg-to-mssql-replication.md) · [09 Operations](09-operations-troubleshooting-recovery.md)
 
 
-**Reading guide:** Start here · Publication requirements · Evidence register and original screenshot checklist. Use actual approved environment screenshots where they establish live behavior, not generated illustrations.
+**Reading guide:** [Start here](../README.md) · [Publication requirements](PUBLICATION_GUIDE.md) · [Evidence register and original screenshot checklist](EVIDENCE_REGISTER.md). Use actual approved environment screenshots where they establish live behavior, not generated illustrations.
 
 **Evidence correction (06-Nov-2026):** The actual GoldenGate Receiver statistics image `image(20261105-171713).png` reports **Transfer Protocol: WS**, while source Distribution statistics are separately shown in `image(20261105-171443).png`. Port 443 alone does not prove WSS/TLS end-to-end. Treat the observed transport as **WebSocket (WS in the Receiver UI)** and require network/PKI verification of TLS termination and certificate validation. Original screenshots are held in the current project files, but **not yet committed or approved for GitHub/Confluence publication**.
 
@@ -195,14 +195,14 @@ The manager's **Section 13 “Deliverables”** lists nine tangible outputs. A d
 
 | Manager deliverable | Artifact / source | Current completeness |
 | --- | --- | --- |
-| POC architecture and implementation document | 00 Overview, 01 Detailed Architecture, Phases 1–6 | **Draft delivered; architecture sign-off pending** |
+| POC architecture and implementation document | [00 Overview](00-overview.md), [01 Detailed Architecture](01-executive-architecture.md), Phases 1–6 | **Draft delivered; architecture sign-off pending** |
 | EKS infrastructure-as-code or deployment scripts | Terraform prerequisites, validated canonical model, MAIN workflows | **Delivered for application prerequisites; base EKS/VPC externally owned** |
 | GoldenGate container image build process | `91-ops-ecr-image-sync.yaml` / private ECR image delivery | **Reference process implemented; source license/scan approval pending** |
 | Kubernetes manifests/Helm/GitOps repository structure | `helm/goldengate`, `helm/goldengate-platform`, monitor chart and Argo CD Apps/ApplicationSets | **Delivered in source and DEV deployment model** |
 | Configured GoldenGate POC deployment on EKS | Four runtime descriptors; deployed runtime fleet; PG/MSSQL configured processes | **Delivered for DEV; only one CDC pipeline functionally demonstrated** |
 | Monitoring dashboards and alert definitions | Monitor portal, CloudWatch dashboard, process metric contract, alert-table seeds | **Partial; live metric/alert delivery and true notification path pending** |
-| Testing evidence and validation report | 08 CDC Validation, this assessment | **Draft delivered; original screenshots/raw run/DBA sign-off pending** |
-| Rollback and operations runbook | 09 Operations, Troubleshooting & Recovery | **Diagnostic draft delivered; restoration/rollback steps untested** |
+| Testing evidence and validation report | [08 CDC Validation](08-pg-to-mssql-replication.md), this assessment | **Draft delivered; original screenshots/raw run/DBA sign-off pending** |
+| Rollback and operations runbook | [09 Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) | **Diagnostic draft delivered; restoration/rollback steps untested** |
 | Final recommendation and production-readiness gaps | **This Chapter 10** | **Engineering recommendation documented; formal owner approval pending** |
 
 ### 6.1 Documentation set completeness
@@ -211,16 +211,16 @@ The following chapters are present in the documentation repository:
 
 | Chapter | Document | Scope |
 | --- | --- | --- |
-| 00 | Solution Overview | Executive scope and six-phase implementation |
-| 01 | Detailed Architecture | AWS accounts/network, runtime design, security and evidence |
-| 02 | Phase 1 Deployment Model | Canonical descriptors, selection, guards |
-| 03 | Phase 2 AWS Infrastructure | Terraform, IAM/IRSA, EFS, secrets, monitoring prerequisites |
-| 04 | Phase 3 Argo CD | GitOps control plane and private OCI |
-| 05 | Phase 4 Platform | Shared IAM, logging, OTel and shared secrets |
-| 06 | Phase 5 Runtime | GoldenGate StatefulSet/EFS/CSI/CA lifecycle |
-| 07 | Phase 6 Monitor | Passive REST monitor, DynamoDB and final automated gate |
-| 08 | CDC Validation | Recorded source-only DML and target parity |
-| 09 | Operations | Incident triage, state protection and proposed recovery tests |
+| 00 | [Solution Overview](00-overview.md) | Executive scope and six-phase implementation |
+| 01 | [Detailed Architecture](01-executive-architecture.md) | AWS accounts/network, runtime design, security and evidence |
+| 02 | [Phase 1 Deployment Model](02-phase1-deployment-model.md) | Canonical descriptors, selection, guards |
+| 03 | [Phase 2 AWS Infrastructure](03-phase2-aws-prerequisites.md) | Terraform, IAM/IRSA, EFS, secrets, monitoring prerequisites |
+| 04 | [Phase 3 Argo CD](04-phase3-argocd-gitops.md) | GitOps control plane and private OCI |
+| 05 | [Phase 4 Platform](05-phase4-platform-observability.md) | Shared IAM, logging, OTel and shared secrets |
+| 06 | [Phase 5 Runtime](06-phase5-runtime-deployment.md) | GoldenGate StatefulSet/EFS/CSI/CA lifecycle |
+| 07 | [Phase 6 Monitor](07-phase6-monitor-acceptance.md) | Passive REST monitor, DynamoDB and final automated gate |
+| 08 | [CDC Validation](08-pg-to-mssql-replication.md) | Recorded source-only DML and target parity |
+| 09 | [Operations](09-operations-troubleshooting-recovery.md) | Incident triage, state protection and proposed recovery tests |
 | 10 | **This chapter** | Management assessment and evidence-gated production recommendation |
 
 **Documentation written ≠ operational readiness.** Formal RACI, incident/severity SLAs, CRQ approval and tested recovery results must be supplied by the bank's accountable teams.
@@ -423,8 +423,8 @@ At the current DEV POC baseline, those mandatory acceptance records are incomple
 - **EV-03** — Manager's reference-code ZIP; Proposed example only; **not** the as-built implementation
 - **EV-04** — Implementation repo `AbuDhabiCommercialBank/goldengate-eks-app` `main` corporate SHA pending verification; Live source basis for Terraform/Helm/Actions/monitoring
 - **EV-05** — Corporate MAIN workflow #92, 05-Nov-2026; Reported six-phase top-level Deploy success; exact corporate SHA/logs pending
-- **EV-06** — Chapter 08 — CDC Validation; Synthetic PostgreSQL→MSSQL test description and observed results
-- **EV-07** — Chapter 09 — Operations; Source-backed safeguards, diagnostic and recovery gaps
+- **EV-06** — Chapter [08 — CDC Validation](08-pg-to-mssql-replication.md); Synthetic PostgreSQL→MSSQL test description and observed results
+- **EV-07** — Chapter [09 — Operations](09-operations-troubleshooting-recovery.md); Source-backed safeguards, diagnostic and recovery gaps
 - **EV-08** — All remaining chapters 00–07; Architecture, source index, phase implementation/acceptance contracts
 
 
@@ -521,9 +521,9 @@ Do not replace a failed/partial status with PASS based only on a code commit; id
 
 **Figure details**
 
-- **1** — `diagram-e10-poc-evidence-ladder.svg`; Differentiate implementation, successful functional CDC and unproven production requirements
-- **2** — `diagram-f10-readiness-decision.svg`; Production NO-GO and conditional DEV continuation decision
-- **3** — `diagram-g10-remediation-workstreams.svg`; Action owners and acceptance streams for readiness closure
+- **1** — [`diagram-e10-poc-evidence-ladder.svg`](assets/diagrams/diagram-e10-poc-evidence-ladder.svg); Differentiate implementation, successful functional CDC and unproven production requirements
+- **2** — [`diagram-f10-readiness-decision.svg`](assets/diagrams/diagram-f10-readiness-decision.svg); Production NO-GO and conditional DEV continuation decision
+- **3** — [`diagram-g10-remediation-workstreams.svg`](assets/diagrams/diagram-g10-remediation-workstreams.svg); Action owners and acceptance streams for readiness closure
 
 
 These are logical assessment diagrams, not screenshots of GoldenGate UI, AWS monitoring or successful recovery tests. They are embedded directly from `docs/assets/diagrams/`.
