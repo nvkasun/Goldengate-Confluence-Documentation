@@ -1,6 +1,6 @@
-# Original Markdown link target register for Rovo
+# Original Markdown link target register for Rovo — reference only
 
-**Purpose:** These source links have been intentionally converted to *non-clickable visible labels* in the staging Markdown. This prevents GitHub's automatic resolution to the personal `nvkasun` repository when anyone hovers or copies links. The original destination is preserved here so Rovo can restore working **native corporate Confluence page links** after destination pages exist. This file is mapping metadata, not a published technical chapter.
+**Purpose:** Historical inventory of the original relative Markdown link destinations. All original Markdown links were **restored** in the source documentation; this register is optional migration reference, not a list of stripped links.
 
 **Use:** Match by original source path, line number at conversion (subsequent edits may shift line numbers), link label and original destination. For relative `.md` paths, resolve against the originating file's directory; `README.md` and `docs/00-overview.md` both represent the **existing parent overview**, not two new pages. For SVG files, use approved Confluence attachments. For `#anchors`, create same-page heading links once converted in Confluence. Do not insert personal GitHub URLs or placeholder corporate page IDs. The actual corporate page URLs should only be handled inside the approved Confluence environment.
 
