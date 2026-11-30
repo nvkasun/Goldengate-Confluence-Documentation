@@ -77,8 +77,3 @@ Architecture illustrations in this documentation are embedded as externally host
 ---
 
 **Document governance:** The final publishing owner, information classification and architecture/DBA/security approvals are administered through the bank's normal Confluence review and change-control process.
-
-
-## Corporate Confluence import (Rovo)
-
-This public repository is the **temporary Markdown import source**, not the final destination for corporate page navigation. The approved corporate Confluence overview already exists; **do not create another parent page**. Review [the migration specification](ROVO_CONFLUENCE_MIGRATION.md), [copy/paste Rovo import prompts](ROVO_IMPORT_PROMPTS.md), and [the approved-attachment checklist](CONFLUENCE_DIAGRAM_ATTACHMENTS.md) before creating child pages. In Confluence, replace relative Markdown links with **native internal page links**, attach approved diagrams directly, and never keep personal GitHub or personal Google Drive links as corporate documentation dependencies. Keep corporate Confluence URLs and mapping of private page IDs out of this public repository.
