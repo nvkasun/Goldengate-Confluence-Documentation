@@ -13,16 +13,16 @@
 - **Code reviewed** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; use the approved workflow run to identify the exact deployed revision
 - **Reference baseline** — Manager's GoldenGate EKS POC document and proposed architecture diagrams, compared with the actual monitor/workflow/Helm/DynamoDB source
 - **Known integration proof** — Corporate MAIN workflow **#92** on 05-Nov-2026 completed its six top-level phases; precise Phase 6A–6F logs and live monitoring screenshots to attach
-- **Related pages** — [00 — Overview](00-overview.md) · [01 — Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md) · [04 — Phase 3](04-phase3-argocd-gitops.md) · [05 — Phase 4](05-phase4-platform-observability.md) · [06 — Phase 5](06-phase5-runtime-deployment.md)
+- **Related pages** — 00 — Overview · 01 — Architecture · 02 — Phase 1 · 03 — Phase 2 · 04 — Phase 3 · 05 — Phase 4 · 06 — Phase 5
 
 
 **Read first:** A successful **Phase 6 deployment acceptance** means that the configured platform and shared monitor can observe all enabled runtime deployments, that those deployments are current and healthy, and that any *discovered* GoldenGate processes pass generic safety checks. **It does not require the DBA to have configured an Extract or Replicat yet** and is **not** a substitute for synthetic INSERT/UPDATE/DELETE proof. The manager's proposed active alerter, automatic process recovery, and Kafka/DAA path are not assumed implemented just because a monitor dashboard exists.
 
-**Reading guide:** [Start here](../README.md) · [Publication and real screenshot requirements](PUBLICATION_GUIDE.md) · [Original evidence register](EVIDENCE_REGISTER.md). Explanatory SVG diagrams are not substitutes for live evidence.
+**Reading guide:** Start here · Publication and real screenshot requirements · Original evidence register. Explanatory SVG diagrams are not substitutes for live evidence.
 
 ## Quick navigation
 
-[Overview](#1-why-phase-6-exists) · [Concepts](#2-terminology-and-operating-model) · [Workflow](#3-six-job-monitor-and-final-acceptance-workflow) · [Architecture](#4-shared-monitor-runtime-and-architecture) · [DynamoDB](#5-dynamodb-state-lease-and-fencing) · [GoldenGate APIs](#6-goldengate-rest-discovery-critical-services-and-pms) · [Dashboard](#7-operator-portal-health-status-and-process-views) · [CloudWatch](#8-cloudwatch-metric-contract-and-two-switch-publication) · [Acceptance](#9-phase-6d6e-health-and-process-acceptance) · [Final gate](#10-phase-6f-mode-aware-final-validation) · [Procedures](#11-read-only-operational-verification) · [Troubleshooting](#12-troubleshooting-and-safe-recovery) · [Evidence](#13-poc-evidence-and-acceptance-register) · [Requirements](#14-manager-requirements-crosswalk) · [Risks](#15-limitations-production-readiness-and-follow-up) · [References](#16-source-index-diagram-register-and-revision-history)
+Overview · Concepts · Workflow · Architecture · DynamoDB · GoldenGate APIs · Dashboard · CloudWatch · Acceptance · Final gate · Procedures · Troubleshooting · Evidence · Requirements · Risks · References
 
 ---
 
@@ -589,10 +589,10 @@ An approved monitor chart/image rollback and global publication switch disableme
 
 **Figure details**
 
-- **1** — [`diagram-aa-phase6-six-job-acceptance.svg`](assets/diagrams/diagram-aa-phase6-six-job-acceptance.svg); Six-job lifecycle and mode-aware final gate
-- **2** — [`diagram-ab-phase6-monitor-collector.svg`](assets/diagrams/diagram-ab-phase6-monitor-collector.svg); Passive collector, registry, lease/fencing and portal
-- **3** — [`diagram-ad-phase6-cloudwatch-gates.svg`](assets/diagrams/diagram-ad-phase6-cloudwatch-gates.svg); Global and per-runtime CloudWatch publication gates
-- **4** — [`diagram-ac-phase6-health-classifier.svg`](assets/diagrams/diagram-ac-phase6-health-classifier.svg); Generic process-discovery safety acceptance
+- **1** — `diagram-aa-phase6-six-job-acceptance.svg`; Six-job lifecycle and mode-aware final gate
+- **2** — `diagram-ab-phase6-monitor-collector.svg`; Passive collector, registry, lease/fencing and portal
+- **3** — `diagram-ad-phase6-cloudwatch-gates.svg`; Global and per-runtime CloudWatch publication gates
+- **4** — `diagram-ac-phase6-health-classifier.svg`; Generic process-discovery safety acceptance
 
 
 All SVG files use the same white/navy/teal theme as previous pages. The diagrams represent **logical control and data flows**, not an approved low-level network topology.
@@ -621,16 +621,16 @@ All SVG files use the same white/navy/teal theme as previous pages. The diagrams
 
 ### 16.3 Adjacent pages
 
-- [00 — Architecture and Implementation Overview](00-overview.md)
-- [01 — Detailed Solution Architecture](01-executive-architecture.md)
-- [02 — Phase 1 Deployment Model](02-phase1-deployment-model.md)
-- [03 — Phase 2 AWS Infrastructure](03-phase2-aws-prerequisites.md)
-- [04 — Phase 3 Argo CD and GitOps](04-phase3-argocd-gitops.md)
-- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md)
-- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md)
-- [08 — PostgreSQL → SQL Server CDC Validation](08-pg-to-mssql-replication.md) 
-- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
-- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
+- 00 — Architecture and Implementation Overview
+- 01 — Detailed Solution Architecture
+- 02 — Phase 1 Deployment Model
+- 03 — Phase 2 AWS Infrastructure
+- 04 — Phase 3 Argo CD and GitOps
+- 05 — Phase 4 Platform, Security & Observability
+- 06 — Phase 5 GoldenGate Runtime Deployment
+- 08 — PostgreSQL → SQL Server CDC Validation 
+- 09 — Operations, Troubleshooting & Recovery 
+- 10 — POC Results & Production Readiness 
 
 
 ### 16.4 Change log

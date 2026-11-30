@@ -11,7 +11,7 @@
 - **Environment** — DEV POC; AWS `eu-west-1`; EKS `gg-poc-dev`; namespace `argocd`
 - **Reviewed source** — [`AbuDhabiCommercialBank/goldengate-eks-app`](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; use the approved workflow run to identify the exact deployed revision
 - **Manager references** — GoldenGate EKS POC extracted document; current-state, conceptual pod and AWS target architecture diagrams
-- **Related documents** — [00 — Overview](00-overview.md) · [01 — Detailed Architecture](01-executive-architecture.md) · [02 — Phase 1](02-phase1-deployment-model.md) · [03 — Phase 2](03-phase2-aws-prerequisites.md)
+- **Related documents** — 00 — Overview · 01 — Detailed Architecture · 02 — Phase 1 · 03 — Phase 2
 - **Corporate execution evidence** — MAIN run #92, 05-Nov-2026, six phases successful; detailed Phase 3 screenshots/logs to attach
 
 
@@ -38,7 +38,7 @@
 
 ---
 
-**Reading guide:** [Start here](../README.md) · [Publication and real screenshot requirements](PUBLICATION_GUIDE.md) · [Original evidence register](EVIDENCE_REGISTER.md). Explanatory SVG diagrams are not substitutes for live evidence.
+**Reading guide:** Start here · Publication and real screenshot requirements · Original evidence register. Explanatory SVG diagrams are not substitutes for live evidence.
 
 ## 1. Purpose and expected result
 
@@ -532,9 +532,9 @@ The manager's illustrative diagram contains runtime utility/Fluent Bit sidecars,
 
 **Figure details**
 
-- **1** — [`diagram-p-phase3-control-flow.svg`](assets/diagrams/diagram-p-phase3-control-flow.svg); Ownership, approval, reconciliation and strict acceptance
-- **2** — [`diagram-q-phase3-oci-private-ecr.svg`](assets/diagrams/diagram-q-phase3-oci-private-ecr.svg); Private ECR chart publication and in-cluster token refresh
-- **3** — [`diagram-r-phase3-alb-and-drift.svg`](assets/diagrams/diagram-r-phase3-alb-and-drift.svg); Argo CD resident internal ALB ingress and post-reconcile health
+- **1** — `diagram-p-phase3-control-flow.svg`; Ownership, approval, reconciliation and strict acceptance
+- **2** — `diagram-q-phase3-oci-private-ecr.svg`; Private ECR chart publication and in-cluster token refresh
+- **3** — `diagram-r-phase3-alb-and-drift.svg`; Argo CD resident internal ALB ingress and post-reconcile health
 
 
 All diagrams follow the documentation set's white/navy/teal visual theme and are embedded as **complete native SVG illustrations**. The three files were rebuilt in revision 1.1 after an SVG-generation defect escaped portions of the diagram markup into a footer text field. Diagram content now includes its intended panels, connectors and labels as native SVG elements. Export to approved Confluence formats as needed.
@@ -559,16 +559,16 @@ All diagrams follow the documentation set's white/navy/teal visual theme and are
 
 ### 16.3 Related pages
 
-- [00 — Architecture & Implementation Overview](00-overview.md)
-- [01 — Detailed Solution Architecture](01-executive-architecture.md)
-- [02 — Phase 1 Deployment Model](02-phase1-deployment-model.md)
-- [03 — Phase 2 AWS Infrastructure](03-phase2-aws-prerequisites.md)
-- [05 — Phase 4 Platform, Security & Observability](05-phase4-platform-observability.md) 
-- [06 — Phase 5 GoldenGate Runtime Deployment](06-phase5-runtime-deployment.md) 
-- [07 — Phase 6 Monitoring & Final Acceptance](07-phase6-monitor-acceptance.md) 
-- [08 — PostgreSQL → SQL Server CDC](08-pg-to-mssql-replication.md) 
-- [09 — Operations, Troubleshooting & Recovery](09-operations-troubleshooting-recovery.md) 
-- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
+- 00 — Architecture & Implementation Overview
+- 01 — Detailed Solution Architecture
+- 02 — Phase 1 Deployment Model
+- 03 — Phase 2 AWS Infrastructure
+- 05 — Phase 4 Platform, Security & Observability 
+- 06 — Phase 5 GoldenGate Runtime Deployment 
+- 07 — Phase 6 Monitoring & Final Acceptance 
+- 08 — PostgreSQL → SQL Server CDC 
+- 09 — Operations, Troubleshooting & Recovery 
+- 10 — POC Results & Production Readiness 
 
 
 ### 16.4 Change history

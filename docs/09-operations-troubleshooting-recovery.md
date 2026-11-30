@@ -12,33 +12,33 @@
 - **Runtime namespace / monitor** — `goldengate-dev` / `goldengate-monitoring`
 - **Reviewed source** — [AbuDhabiCommercialBank/goldengate-eks-app](https://github.com/AbuDhabiCommercialBank/goldengate-eks-app), corporate `main`; each deployment revision is traceable through its corporate workflow run
 - **Manager's source** — Supplied GoldenGate EKS POC document, existing Oracle19c architecture and proposed EKS/multi-account diagrams
-- **Related documentation** — [00 Overview](00-overview.md) · [01 Architecture](01-executive-architecture.md) · [02 Phase 1](02-phase1-deployment-model.md) · [03 Phase 2](03-phase2-aws-prerequisites.md) · [04 Phase 3](04-phase3-argocd-gitops.md) · [05 Phase 4](05-phase4-platform-observability.md) · [06 Phase 5](06-phase5-runtime-deployment.md) · [07 Phase 6](07-phase6-monitor-acceptance.md) · [08 CDC Evidence](08-pg-to-mssql-replication.md)
+- **Related documentation** — 00 Overview · 01 Architecture · 02 Phase 1 · 03 Phase 2 · 04 Phase 3 · 05 Phase 4 · 06 Phase 5 · 07 Phase 6 · 08 CDC Evidence
 
 
 **Read before running commands:** This page is an operational *diagnostic and escalation guide*, not permission to run destructive recovery commands. The manager's POC requires successful restart/rescheduling, backup/restore, rollback, monitoring, alerts and production recommendations. The reviewed code implements useful safeguards, but **the successful six-phase POC run and single-row CDC demonstration do not prove that node failure, GoldenGate process replay, database cutover, EFS restoration or alert delivery have been tested**.
 
-**Reading guide:** [Start here](../README.md) · [Publication requirements](PUBLICATION_GUIDE.md) · [Evidence register and original screenshot checklist](EVIDENCE_REGISTER.md). Use actual approved environment screenshots where they establish live behavior, not generated illustrations.
+**Reading guide:** Start here · Publication requirements · Evidence register and original screenshot checklist. Use actual approved environment screenshots where they establish live behavior, not generated illustrations.
 
 **Evidence correction (06-Nov-2026):** The actual GoldenGate Receiver statistics image `image(20261105-171713).png` reports **Transfer Protocol: WS**, while source Distribution statistics are separately shown in `image(20261105-171443).png`. Port 443 alone does not prove WSS/TLS end-to-end. Treat the observed transport as **WebSocket (WS in the Receiver UI)** and require network/PKI verification of TLS termination and certificate validation. Original screenshots are held in the current project files, but **not yet committed or approved for GitHub/Confluence publication**.
 
 ## Contents
 
-1. [Purpose and incident priorities](#1-purpose-and-incident-priorities)
-2. [Glossary and component ownership](#2-glossary-and-component-ownership)
-3. [First-response triage checklist](#3-first-response-triage-checklist)
-4. [Identity, access and environment checks](#4-identity-access-and-environment-checks)
-5. [GitHub Actions and Argo CD incidents](#5-github-actions-and-argo-cd-incidents)
-6. [EKS workload, ingress and runtime startup incidents](#6-eks-workload-ingress-and-runtime-startup-incidents)
-7. [EFS/PVC protection and storage incidents](#7-efspvc-protection-and-storage-incidents)
-8. [Secrets, certificates and database TLS](#8-secrets-certificates-and-database-tls)
-9. [GoldenGate process, trails and CDC incidents](#9-goldengate-process-trails-and-cdc-incidents)
-10. [Monitoring, DynamoDB, logs and metrics](#10-monitoring-dynamodb-logs-and-metrics)
-11. [Approved lifecycle operations and change controls](#11-approved-lifecycle-operations-and-change-controls)
-12. [Recovery decision tree and untested scenarios](#12-recovery-decision-tree-and-untested-scenarios)
-13. [Operational validation and shift handover](#13-operational-validation-and-shift-handover)
-14. [Incident record and evidence templates](#14-incident-record-and-evidence-templates)
-15. [Manager POC requirements and production gaps](#15-manager-poc-requirements-and-production-gaps)
-16. [Source references, diagram register and history](#16-source-references-diagram-register-and-history)
+1. Purpose and incident priorities
+2. Glossary and component ownership
+3. First-response triage checklist
+4. Identity, access and environment checks
+5. GitHub Actions and Argo CD incidents
+6. EKS workload, ingress and runtime startup incidents
+7. EFS/PVC protection and storage incidents
+8. Secrets, certificates and database TLS
+9. GoldenGate process, trails and CDC incidents
+10. Monitoring, DynamoDB, logs and metrics
+11. Approved lifecycle operations and change controls
+12. Recovery decision tree and untested scenarios
+13. Operational validation and shift handover
+14. Incident record and evidence templates
+15. Manager POC requirements and production gaps
+16. Source references, diagram register and history
 
 ---
 
@@ -413,7 +413,7 @@ SELECT id, customer_name, transaction_ref, amount, status, created_at
 FROM gg_poc.replication_test WHERE id=1001;
 ```
 
-The accepted November 5 single-row test ended in source and target **zero rows** after DELETE, preceded by matching target INSERT/UPDATE observations. That prior result is **historical functional proof**, not a guarantee of current state after a new incident. See [08 — CDC Validation](08-pg-to-mssql-replication.md) for exact recorded test and limits.
+The accepted November 5 single-row test ended in source and target **zero rows** after DELETE, preceded by matching target INSERT/UPDATE observations. That prior result is **historical functional proof**, not a guarantee of current state after a new incident. See 08 — CDC Validation for exact recorded test and limits.
 
 ### 9.4 GoldenGate recovery must be separately approved
 
@@ -659,10 +659,10 @@ The supplied manager document explicitly calls for **container recovery after po
 
 | Figure | Repository SVG | Purpose |
 | --- | --- | --- |
-| 1 | [`diagram-a9-operations-triage.svg`](assets/diagrams/diagram-a9-operations-triage.svg) | Read-only incident triage and owning-team handoff |
-| 2 | [`diagram-b9-state-safety.svg`](assets/diagrams/diagram-b9-state-safety.svg) | EFS/PVC/CSI storage identity and lifecycle protection |
-| 3 | [`diagram-d9-operational-observability.svg`](assets/diagrams/diagram-d9-operational-observability.svg) | Control-plane/GoldenGate/data-parity monitoring layers |
-| 4 | [`diagram-c9-recovery-decision.svg`](assets/diagrams/diagram-c9-recovery-decision.svg) | Recovery classification and explicit stop/escalation conditions |
+| 1 | `diagram-a9-operations-triage.svg` | Read-only incident triage and owning-team handoff |
+| 2 | `diagram-b9-state-safety.svg` | EFS/PVC/CSI storage identity and lifecycle protection |
+| 3 | `diagram-d9-operational-observability.svg` | Control-plane/GoldenGate/data-parity monitoring layers |
+| 4 | `diagram-c9-recovery-decision.svg` | Recovery classification and explicit stop/escalation conditions |
 
 The diagrams are **logical engineering guidance**, not low-level network documentation or recorded recovery evidence. All are actual repository-hosted SVG files using the established restrained white/navy/teal style. Export bank-approved versions for Confluence as required.
 
@@ -692,7 +692,7 @@ The diagrams are **logical engineering guidance**, not low-level network documen
 
 ### 16.3 Related next chapter
 
-- [10 — POC Results & Production Readiness](10-poc-results-production-readiness.md) 
+- 10 — POC Results & Production Readiness 
 
 Other chapters 00–08 are cross-linked in the document control table.
 

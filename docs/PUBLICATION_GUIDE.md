@@ -85,7 +85,7 @@ A markup/link check is **not** a substitute for human browser/Confluence visual 
 ## 4. Link and navigation standards
 
 - Each page should start with a plain-English overview and a **next action** rather than a wall of metadata.
-- Provide one link back to the [Start here / documentation index](../README.md).
+- Provide one link back to the Start here / documentation index.
 - Use relative Markdown links inside the docs repository and check for broken links/fragment anchors.
 - In Confluence, replace relative GitHub Markdown links with approved parent/child Confluence URLs.
 - Use descriptive titles; avoid giant, repeated source tables at the beginning of a chapter.
@@ -112,4 +112,4 @@ The document set is **authored and version-controlled**, but not yet bank-approv
 
 ---
 
-**Maintenance:** Update this guide when Confluence publishing rules, bank classification controls or repository structure change. Keep the [Evidence attachment register](EVIDENCE_REGISTER.md) synchronized with real accepted artifacts.
+**Maintenance:** Update this guide when Confluence publishing rules, bank classification controls or repository structure change. Keep the Evidence attachment register synchronized with real accepted artifacts.
